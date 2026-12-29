@@ -2110,6 +2110,48 @@ window.onload = function () {
       return false;
     }
 
+    /* Tıkla-yürü yol bulma: ızgarada BFS, sonra düz yürünebilen en uzak noktaya kısaltma */
+    function walkClear(ax, az, bx, bz) {
+      var d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 0.3);
+      for (var i = 1; i <= n; i++) if (isBlocked(ax + (bx - ax) * i / n, az + (bz - az) * i / n, 0.42)) return false;
+      return true;
+    }
+    function findPath(ax, az, bx, bz) {
+      var n = state.gridSize, g = state.grid, prev = new Int32Array(n * n).fill(-2);
+      var sx = Math.floor(ax / TILE_SIZE + 0.5), sz = Math.floor(az / TILE_SIZE + 0.5), start = sz * n + sx, q = [start], best = start, bestD = 1e9;
+      prev[start] = -1;
+      for (var h = 0; h < q.length; h++) {
+        var c = q[h], cx = c % n, cz = (c / n) | 0, d = Math.hypot(cx * TILE_SIZE - bx, cz * TILE_SIZE - bz);
+        if (d < bestD - 0.01) { bestD = d; best = c; } // hedef duvarsa ona en yakın ulaşılabilir karo
+        if (d < TILE_SIZE * 0.5) break;
+        var nb = [c + 1, c - 1, c + n, c - n];
+        for (var k = 0; k < 4; k++) if (prev[nb[k]] === -2 && g[nb[k]] === TILE.FLOOR) { prev[nb[k]] = c; q.push(nb[k]); }
+      }
+      var path = [];
+      for (var p = best; p !== -1; p = prev[p]) path.push({ x: (p % n) * TILE_SIZE, z: ((p / n) | 0) * TILE_SIZE });
+      return path.reverse();
+    }
+    function pathStep(mt, tx, tz, dt) {
+      mt.wait = (mt.wait || 0) - dt;
+      if (mt.step && mt.wait > 0 && Math.hypot(mt.step.x - player.x, mt.step.z - player.z) > 0.25) return mt.step;
+      mt.wait = 0.2;
+      if (walkClear(player.x, player.z, tx, tz)) return (mt.step = { x: tx, z: tz });
+      var path = findPath(player.x, player.z, tx, tz), end = path[path.length - 1];
+      if (!mt.enemy && !mt.barrel) {
+        // Zemine tıklandıysa ve nokta yürünemiyorsa hedefi en yakın karoya çek
+        if (isBlocked(tx, tz, 0.42)) {
+          mt.x = end.x + Math.max(-0.55, Math.min(0.55, tx - end.x));
+          mt.z = end.z + Math.max(-0.55, Math.min(0.55, tz - end.z));
+          if (isBlocked(mt.x, mt.z, 0.42)) { mt.x = end.x; mt.z = end.z; } // sütun dibi
+          if (state.moveMarker) state.moveMarker.position.set(mt.x, 0.06, mt.z);
+        }
+        path.push({ x: mt.x, z: mt.z });
+      }
+      var pick = path[1] || path[0];
+      for (var i = 1; i < path.length; i++) { if (walkClear(player.x, player.z, path[i].x, path[i].z)) pick = path[i]; else if (i > 1) break; }
+      return (mt.step = pick);
+    }
+
     function moveWithSlide(entity, dx, dz, radius) {
       if (!isBlocked(entity.x + dx, entity.z, radius)) entity.x += dx;
       if (!isBlocked(entity.x, entity.z + dz, radius)) entity.z += dz;
@@ -2133,6 +2175,7 @@ window.onload = function () {
       state.shrines = [];
       state.stairs = null;
       state.enemies = [];
+      deadQueue.length = 0;
       state.boss = null;
       state.projectiles = [];
       state.loots = [];
@@ -2456,7 +2499,7 @@ window.onload = function () {
           if (other !== e && other.hp > 0) {
             var d2 = (other.x - e.x) * (other.x - e.x) + (other.z - e.z) * (other.z - e.z);
             if (d2 < 20) {
-              other.hp -= Math.round(dmg * 0.45);
+              rawDamage(other, Math.round(dmg * 0.45));
               FX.streaks(other.x, 1.2, other.z, PAL.emberLt, 6, 7); FX.flash(other.x, 1.2, other.z, 5, PAL.emberLt, 1, 0.18);
               break;
             }
@@ -2477,7 +2520,26 @@ window.onload = function () {
       if (e.hp <= 0) killEnemy(e);
     }
 
+    // Ölümler kuyruğa girer ve düşman dizisini dolaşan döngüler bitince işlenir;
+    // bir ölümün patlaması başkalarını öldürse de dizi dolaşılırken kısalmaz.
+    var deadQueue = [];
     function killEnemy(e) {
+      if (e.dead) return;
+      e.dead = true;
+      e.hp = Math.min(0, e.hp);
+      deadQueue.push(e);
+    }
+    // Vuruş tepkisi olmayan hasar (yanık, iz, kıvılcım, kemik): can biterse ölüm garanti
+    function rawDamage(e, amount) {
+      if (e.hp <= 0) return;
+      e.hp -= amount;
+      if (e.hp <= 0) killEnemy(e);
+    }
+    function processDeaths() {
+      while (deadQueue.length) finishDeath(deadQueue.shift());
+    }
+
+    function finishDeath(e) {
       FX.crumble(e); // beden küle döner
       var idx = state.enemies.indexOf(e);
       if (idx !== -1) state.enemies.splice(idx, 1);
@@ -2493,15 +2555,16 @@ window.onload = function () {
       spawnFloatingText(e.x, 1.4, e.z, '+' + gGain + ' Altın', 'gold');
 
       // Bloat zombie or Mutator explosion
+      // Lanetin patlaması oyuncuya yalnızca düşmanın dibindeyken değer; kılıç menzilinden vuran güvende
       if (e.type === 'bloat_zombie' || state.mutator === 'explosive_bones') {
-        triggerExplosion(e.x, e.z, 3.2, Math.round(24 * (1 + (state.floor - 1) * 0.2)), true);
+        triggerExplosion(e.x, e.z, 3.2, Math.round(24 * (1 + (state.floor - 1) * 0.2)), true, e.type === 'bloat_zombie' ? 3.2 : CURSE_PLAYER_RADIUS);
       }
       // Corpse shatter unique
       if (getPlayerStats().uniques.corpse_shatter) {
         for (var k = 0; k < state.enemies.length; k++) {
           var o = state.enemies[k];
-          if ((o.x - e.x) * (o.x - e.x) + (o.z - e.z) * (o.z - e.z) < 6.2) {
-            o.hp -= 16;
+          if (o.hp > 0 && (o.x - e.x) * (o.x - e.x) + (o.z - e.z) * (o.z - e.z) < 6.2) {
+            rawDamage(o, 16);
             spawnFloatingText(o.x, 1.6, o.z, '16', '');
           }
         }
@@ -2522,12 +2585,13 @@ window.onload = function () {
       updateHUD();
     }
 
-    function triggerExplosion(x, z, radius, dmg, friendlyFire) {
+    var CURSE_PLAYER_RADIUS = 1.5; // yakın dövüş menzilinden (1.65+) kısa
+    function triggerExplosion(x, z, radius, dmg, friendlyFire, playerRadius) {
       AudioSys.play('boom');
       addShake(0.38, 1, 0);
       explosionFx(x, z, radius);
       smashBarrelsNear(x, z, radius);
-      if (Math.hypot(player.x - x, player.z - z) < radius) {
+      if (Math.hypot(player.x - x, player.z - z) < (playerRadius || radius)) {
         damagePlayer(dmg);
       }
       if (friendlyFire) {
@@ -3261,9 +3325,9 @@ window.onload = function () {
       if (cdDashEl) cdDashEl.style.height = Math.max(0, (player.dashCd / BALANCE.playerBase.dashCooldown) * 100) + '%';
 
       var comboBox = document.getElementById('combo-box');
-      if (state.combo > 1 && state.comboTimer > 0) {
+      if (state.combo > 0 && state.comboTimer > 0) {
         state.comboTimer -= dt;
-        comboBox.style.display = 'block';
+        comboBox.style.display = state.combo > 1 ? 'block' : 'none'; // ilk ölüm seriyi başlatır, kutu ikincide görünür
         document.getElementById('combo-text').textContent = state.combo + 'x SERİ!';
         document.getElementById('combo-sub').textContent = '+%' + Math.min(150, state.combo * 10) + ' Altın';
         document.getElementById('combo-fill').style.width = Math.max(0, (state.comboTimer / 4.0) * 100) + '%';
@@ -3319,8 +3383,10 @@ window.onload = function () {
           var tdist = Math.hypot(tdx, tdz);
           var engageRange = (mt.enemy || mt.barrel) ? (st.range + (mt.enemy && mt.enemy.isBoss ? 0.75 : 0.25)) : 0.35;
           if (tdist > engageRange) {
-            mx = tdx / tdist;
-            mz = tdz / tdist;
+            var wp = pathStep(mt, tx, tz, dt);
+            var wdx = wp.x - player.x, wdz = wp.z - player.z, wd = Math.hypot(wdx, wdz) || 1;
+            mx = wdx / wd;
+            mz = wdz / wd;
             player.rotY = Math.atan2(mx, mz);
             if (mt.sprint) clickSprintMult = 1.48;
           } else {
@@ -3416,18 +3482,21 @@ window.onload = function () {
       if (heroFx.bash > 0) heroFx.bash -= dt;
       animRig(player.mesh, player.x, player.z, dt, state.time, { spin: player.whirlwindTimer > 0, bash: heroFx.bash, dash: player.dashTimer > 0 });
 
+      processDeaths();
+
       // Update Enemies & Boss AI
       var mutSpd = state.mutator === 'blood_haste' ? 1.25 : 1.0;
       for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
         var e = state.enemies[ei];
+        if (e.dead) continue;
         var vis = hasLineOfSight(player.x, player.z, e.x, e.z, st.torchRadius);
         e.mesh.visible = vis;
         if (vis) { e.mesh.position.set(e.x, 0, e.z); animRig(e.mesh, e.x, e.z, dt, state.time, { fuse: e.fuseTimer > 0 ? 1 - e.fuseTimer / 0.95 : 0 }); }
 
         if (e.burnTimer > 0) {
           e.burnTimer -= dt;
-          e.hp -= e.burnDps * dt;
-          if (e.hp <= 0) { killEnemy(e); continue; }
+          rawDamage(e, e.burnDps * dt);
+          if (e.dead) continue;
         }
         if (e.stun > 0) { e.stun -= dt; continue; }
 
@@ -3534,6 +3603,7 @@ window.onload = function () {
         }
         e.mesh.position.set(e.x, 0, e.z);
       }
+      processDeaths();
 
       // Projectiles
       for (var pi = state.projectiles.length - 1; pi >= 0; pi--) {
@@ -3549,6 +3619,7 @@ window.onload = function () {
           smashBarrelsNear(pr.x, pr.z, 0.9);
           for (var pe = state.enemies.length - 1; pe >= 0; pe--) {
             var te = state.enemies[pe];
+            if (te.dead) continue;
             if (Math.hypot(te.x - pr.x, te.z - pr.z) < (te.isBoss ? 1.1 : 0.65)) {
               damageEnemy(te, pr.dmg, pr.isCrit, pr.vx * 0.05, pr.vz * 0.05, 0);
               hit = true; break;
@@ -3574,12 +3645,12 @@ window.onload = function () {
         for (var he = state.enemies.length - 1; he >= 0; he--) {
           var hen = state.enemies[he];
           if (Math.hypot(hen.x - hz.x, hen.z - hz.z) < hz.r) {
-            hen.hp -= hz.dps * dt;
-            if (hen.hp <= 0) killEnemy(hen);
+            rawDamage(hen, hz.dps * dt);
           }
         }
         if (hz.life <= 0) state.hazards.splice(hi, 1);
       }
+      processDeaths();
 
       // Loots & Shrines Visibility / Bobbing
       for (var li = 0; li < state.loots.length; li++) {
