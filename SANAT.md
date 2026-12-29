@@ -52,4 +52,4 @@ Görüntü kalitesi menüden ve duraklat ekranından seçilir. "Otomatik", hızl
 
 - Modeller, dokular, simgeler, efektler, sesler ve müzik: tamamı bu dosyada kodla üretilir, dışarıdan varlık yok.
 - Grenze ve Grenze Gotisch (Omnibus-Type): SIL Open Font License 1.1, Google Fonts üzerinden yüklenir.
-- Three.js r128: MIT, cdnjs üzerinden yüklenir (önceden olduğu gibi).
+- Three.js 0.187.0 (r187): MIT, npm paketinden jsDelivr üzerinden ES modülü olarak yüklenir, sürüm sabittir. Renk yönetimi kapalıdır, çünkü renkler gölgelendiricilerde elle ayarlıdır.
