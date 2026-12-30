@@ -48,8 +48,8 @@ Derine indikçe düşman sayısı, çeşidi ve gücü birlikte artar. İlk kat �
 |---|---|---|---|---|---|
 | 1. kat | 1-2 | Kefenli | Kefenli Bekçi | %80 | %75 |
 | 2. kat | 2-3 | Kör Okçu, Sürünen | Kör Okçu Bekçi | %110 | %100 |
-| 3. kat | 3-4 | Şişkin, Kapak Taşıyan, seçkinler, pusu | Kapak Taşıyan Bekçi | %145 | %120 |
-| 4. kat | 3-5 | Ağıtçı | Mahzen Gardiyanı | %180 | %140 |
+| 3. kat | 3-4 | Şişkin, Kapak Taşıyan, seçkinler, pusu | Kapak Taşıyan Bekçi | %140 | %112 |
+| 4. kat | 3-5 | Ağıtçı | Mahzen Gardiyanı | %180 | %145 |
 
 - **Hızlı:** 1. katta Kefenli ve az sayıda Kör Okçu, 2. katta Şişkin, Sürünen, seçkinler, bir pusu ve Mahzen Gardiyanı.
 - **Sonsuz:** Standart'ın dört katıyla başlar, sonra her katta can 28, hasar 18 puan artar ve odalar yavaşça kalabalıklaşır (en çok 7), seçkinler sıklaşır. Gardiyan dört katta bir çıkar.

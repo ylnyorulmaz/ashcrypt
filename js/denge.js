@@ -30,8 +30,8 @@ var BALANCE = {
     standard: [
       { count: [1, 2], mix: { skeleton_warrior: 1 }, keeper: 'skeleton_warrior', guards: 0, hp: 0.80, dmg: 0.75 },
       { count: [2, 3], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2 }, intro: ['bone_archer', 'crawler'], keeper: 'bone_archer', guards: 1, hp: 1.10, dmg: 1.00 },
-      { count: [3, 4], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2, bloat_zombie: 2, lid_bearer: 1 }, intro: ['bloat_zombie', 'lid_bearer'], keeper: 'lid_bearer', guards: 1, hp: 1.45, dmg: 1.20, elite: 0.08, ambush: 1 },
-      { count: [3, 5], mix: { skeleton_warrior: 3, bone_archer: 3, crawler: 2, bloat_zombie: 2, lid_bearer: 2, mourner: 1 }, intro: ['mourner'], keeper: 'crypt_warden', guards: 0, hp: 1.80, dmg: 1.40, elite: 0.14, ambush: 1 }
+      { count: [3, 4], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2, bloat_zombie: 2, lid_bearer: 1 }, intro: ['bloat_zombie', 'lid_bearer'], keeper: 'lid_bearer', guards: 1, hp: 1.40, dmg: 1.12, elite: 0.05, ambush: 1 },
+      { count: [3, 5], mix: { skeleton_warrior: 3, bone_archer: 3, crawler: 2, bloat_zombie: 2, lid_bearer: 2, mourner: 1 }, intro: ['mourner'], keeper: 'crypt_warden', guards: 0, hp: 1.80, dmg: 1.45, elite: 0.14, ambush: 1 }
     ],
     // Sonsuz, Standart'ın dört katıyla başlar. Sonrası: her katta can, hasar ve seçkin oranı (en çok maxElite) artar, iki katta bir oda bir kişi kalabalıklaşır (en çok maxCount), dört katta bir gardiyan çıkar.
     endless: { hp: 0.28, dmg: 0.18, maxCount: 7, elite: 0.03, maxElite: 0.35, wardenEvery: 4, keepers: ['skeleton_warrior', 'bone_archer', 'lid_bearer'] }
