@@ -291,7 +291,14 @@
   .mode-grid .choice-card:hover, .mode-grid .choice-card:focus-visible { background: linear-gradient(90deg, rgba(185, 87, 28, .20), rgba(185, 87, 28, 0)); } .mode-grid .choice-card:hover .c-icon { background: none; color: var(--ember-lt); }
   .best-score-pill { font-weight: 400; } .controls-hint b { font-weight: 500; }
   .mutator-grid .choice-card::before, .mutator-grid .choice-card::after { clip-path: none; } .mutator-grid .choice-card::before { opacity: .4; } .mutator-grid .choice-card::after { inset: 1px; background: linear-gradient(180deg, #150b08, #070505); } .mutator-grid .c-name { font-weight: 500; }
-  @media (max-width: 680px) { .title-foot { gap: 4px 12px; } .title-foot .best-score-pill, .title-foot .gfx-btn { font-size: 15px; white-space: nowrap; } }
+  /* Geri bildirim */
+  #feedback-screen { align-items: flex-start; background: var(--ink); } #feedback-screen .sheet { margin: auto; }
+  #fb-text { display: block; width: 100%; height: 112px; padding: 10px 12px; resize: none; font: 400 19px/1.3 var(--text); color: var(--bone); background: #0c0a09; border: 1px solid rgba(201, 189, 166, .35); border-radius: 0; outline: none; user-select: text; -webkit-user-select: text; } #fb-text:focus { border-color: var(--ember); } #fb-text::placeholder { color: var(--bone-dim); }
+  #fb-info { margin: 10px 0 14px; padding-left: 12px; border-left: 1px solid rgba(201, 189, 166, .25); text-align: left; font: 400 16px/1.3 var(--text); color: var(--bone-dim); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+  .fb-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .fb-row .primary-btn { min-width: 0; padding: 10px 22px; } a.primary-btn { display: inline-flex; align-items: center; text-decoration: none; }
+  #fb-note { margin-top: 12px; font-size: 16px; line-height: 1.3; color: var(--bone-dim); } #fb-note b { font-weight: 500; color: var(--bone); user-select: text; -webkit-user-select: text; }
+  @media (max-height: 480px) and (min-width: 560px) { #start-screen .fb-btn { position: fixed; right: calc(20px + var(--sr)); bottom: calc(12px + var(--sb)); } #fb-text { height: 66px; } #feedback-screen .game-title { font-size: 32px; } #feedback-screen .game-sub { margin: 0 0 6px; } #fb-info { margin: 8px 0 10px; font-size: 14px; line-height: 1.2; } #fb-note { margin-top: 8px; font-size: 14px; } }
+  @media (max-width: 680px) { #start-screen .fb-btn { margin: 0 auto; } .title-foot { gap: 4px 12px; } .title-foot .best-score-pill, .title-foot .gfx-btn { font-size: 15px; white-space: nowrap; } }
   @media (max-width: 680px) { #start-screen { background: linear-gradient(180deg, rgba(3, 2, 2, .5) 0%, rgba(3, 2, 2, 0) 26%, rgba(3, 2, 2, 0) 48%, rgba(3, 2, 2, .86) 64%); } .star-seal b { font-size: 25px; } #boss-name { font-size: 19px; } .big-btn .b-lbl { font-size: 12.5px; } .big-btn.special-main .b-lbl { font-size: 13.5px; } #hp-orb-text { font-size: 27px; } .mode-grid .c-name { font-size: 24px; } .mode-grid .c-icon { width: 30px; } #banner-toast { top: 24%; font-size: 21px; padding: 0 30px; } }
 </style>
 </head>
@@ -442,6 +449,7 @@
     <div class="title-foot">
       <div class="best-score-pill" id="best-score-ui">En Yüksek Skor: 0</div>
       <button class="gfx-btn" type="button">Görüntü: Otomatik</button>
+      <button class="gfx-btn fb-btn" type="button">Geri bildirim</button>
     </div>
     <div class="controls-hint"></div>
   </div>
@@ -465,6 +473,7 @@
       <button class="primary-btn" id="resume-btn">Devam Et</button>
       <button class="primary-btn secondary" id="quit-btn">Ana Menü</button>
       <button class="gfx-btn" type="button">Görüntü: Otomatik</button>
+      <button class="gfx-btn fb-btn" type="button">Geri bildirim</button>
       <div class="controls-hint"></div>
     </div>
   </div>
@@ -480,7 +489,24 @@
     <div class="btn-stack">
       <button class="primary-btn" id="restart-btn">Tekrar Oyna</button>
       <button class="primary-btn secondary" id="end-menu-btn">Ana Menü</button>
+      <button class="gfx-btn fb-btn" type="button">Geri bildirim</button>
     </div>
+  </div>
+</div>
+
+<!-- Geri bildirim: kendiliğinden hiçbir şey göndermez, oyuncunun e-posta uygulamasını açar ya da metni kopyalar -->
+<div class="overlay-screen hidden" id="feedback-screen">
+  <div class="sheet">
+    <div class="game-title">Geri bildirim</div>
+    <div class="game-sub">Ne oldu, ne düşündün? Bir iki cümle yeter.</div>
+    <textarea id="fb-text" maxlength="500" aria-label="Yorumun" placeholder="Örnek: 2. katta merdiven açılmadı."></textarea>
+    <div id="fb-info"></div>
+    <div class="fb-row">
+      <a class="primary-btn" id="fb-mail">E-postada aç</a>
+      <button class="primary-btn secondary" id="fb-copy" type="button">Metni kopyala</button>
+      <button class="primary-btn secondary" id="fb-close" type="button">Geri</button>
+    </div>
+    <div id="fb-note"></div>
   </div>
 </div>
 
@@ -549,6 +575,8 @@ window.onload = function () {
         },
         goldDrop: [65, 95]
       },
+      // "Patlayan Ölüler" laneti. radius: oyuncuya değdiği yer (yerdeki halka), blastRadius: düşman ve küplere
+      curseBlast: { fuseSec: 0.70, radius: 1.5, blastRadius: 3.2, damage: 24 },
       rarities: {
         common: { label: 'Beyaz', color: '#dcdcdc', hex: 0xd8d8d8, weight: 58, affixes: 0, mult: 1.0, salvage: 12 },
         magic:  { label: 'Mavi',  color: '#52a8ff', hex: 0x52a8ff, weight: 30, affixes: 1, mult: 1.15, salvage: 28 },
@@ -580,7 +608,7 @@ window.onload = function () {
       ],
       mutators: [
         { id: 'blind_dark', icon: 'dark', name: 'Kör Karanlık', desc: 'Fener menzili %30 azalır, Sarı eşya şansı %100 artar.' },
-        { id: 'explosive_bones', icon: 'boom', name: 'Patlayan Ölüler', desc: 'Ölen her düşman patlar, Altın ve Hasar +%35.' },
+        { id: 'explosive_bones', icon: 'boom', name: 'Patlayan Ölüler', desc: 'Ölen her düşman az sonra patlar, halkasından çık. Altın ve Hasar +%35.' },
         { id: 'blood_haste', icon: 'haste', name: 'Kanlı Acele', desc: 'Sen ve tüm düşmanlar %25 daha hızlı hareket eder.' },
         { id: 'treasure_curse', icon: 'crown', name: 'Hazine Laneti', desc: 'Düşmanlar +%25 daha sert vurur, Altın ve Eşya şansı +%60.' }
       ]
@@ -893,6 +921,8 @@ window.onload = function () {
       projectiles: [],
       loots: [],
       hazards: [],
+      curseBlasts: [],
+      outcome: '', // son koşunun sonucu; boşsa henüz koşu yok
       nearbyInteract: null,
       rangeRingMesh: null,
       targetRingMesh: null,
@@ -2491,6 +2521,7 @@ window.onload = function () {
       state.projectiles = [];
       state.loots = [];
       state.hazards = [];
+      state.curseBlasts = [];
       state.moveTarget = null;
       state.moveMarker = null;
     }
@@ -3045,10 +3076,8 @@ window.onload = function () {
       AudioSys.play('gold', { x: e.x, z: e.z, rate: 1 + Math.min(12, state.combo) * 0.045 }); // seri uzadıkça tizleşir
 
       // Bloat zombie or Mutator explosion
-      // Lanetin patlaması oyuncuya yalnızca düşmanın dibindeyken değer; kılıç menzilinden vuran güvende
-      if (e.type === 'bloat_zombie' || state.mutator === 'explosive_bones') {
-        triggerExplosion(e.x, e.z, BALANCE.enemies.bloat_zombie.explosionRadius, Math.round(24 * (1 + (state.floor - 1) * 0.2)), true, e.type === 'bloat_zombie' ? BALANCE.enemies.bloat_zombie.explosionRadius : CURSE_PLAYER_RADIUS, e.type === 'bloat_zombie' ? 'Şişkinin patlaması' : 'Patlayan Ölüler laneti');
-      }
+      if (e.type === 'bloat_zombie') triggerExplosion(e.x, e.z, BALANCE.enemies.bloat_zombie.explosionRadius, floorBlast(24), true, 0, 'Şişkinin patlaması');
+      else if (state.mutator === 'explosive_bones') lightCurse(e.x, e.z);
       // Corpse shatter unique
       if (getPlayerStats().uniques.corpse_shatter) {
         for (var k = 0; k < state.enemies.length; k++) {
@@ -3075,7 +3104,22 @@ window.onload = function () {
       updateHUD();
     }
 
-    var CURSE_PLAYER_RADIUS = 1.5; // yakın dövüş menzilinden (1.65+) kısa
+    function floorBlast(base) { return Math.round(base * (1 + (state.floor - 1) * 0.2)); }
+    // Lanet: düşen beden hemen patlamaz. Külü tutuşur, halkası dolar, sonra patlar. Süre oyun saatinde akar.
+    function lightCurse(x, z) {
+      var c = BALANCE.curseBlast;
+      addTelegraph(x, z, c.radius, c.fuseSec, 0xff2211);
+      AudioSys.play('fuse', { x: x, z: z, rate: 0.95 / c.fuseSec });
+      state.curseBlasts.push({ x: x, z: z, t: c.fuseSec, dmg: floorBlast(c.damage), ember: 0 });
+    }
+    function stepCurse(dt) {
+      var c = BALANCE.curseBlast;
+      for (var i = state.curseBlasts.length - 1; i >= 0; i--) {
+        var b = state.curseBlasts[i]; b.t -= dt; b.ember -= dt;
+        if (b.t <= 0) { state.curseBlasts.splice(i, 1); triggerExplosion(b.x, b.z, c.blastRadius, b.dmg, true, c.radius, 'Patlayan Ölüler laneti'); }
+        else if (b.ember <= 0) { b.ember = 0.09; FX.burst(b.x, 0.3, b.z, PAL.emberLt, 3, { kind: 0, sp: 0.5, up: 2.4, g: -1, s: 0.13, life: 0.5, drag: 1, r: 0.35 }); } // külden yükselen köz
+      }
+    }
     function triggerExplosion(x, z, radius, dmg, friendlyFire, playerRadius, by) {
       AudioSys.play('boom', { x: x, z: z });
       addShake(0.38, 1, 0);
@@ -3705,6 +3749,7 @@ window.onload = function () {
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     window.addEventListener('keydown', function (e) {
+      if (fbOpen()) { if (e.code === 'Escape') closeFeedback(); return; } // yazarken oyun tuşları çalışmasın
       keys[e.code] = true;
       if (e.code === 'Escape' && (state.phase === 'playing' || state.phase === 'paused')) {
         setPause(state.phase === 'playing');
@@ -3761,6 +3806,7 @@ window.onload = function () {
       state.combo = 0;
       state.comboTimer = 0;
       state.killedBy = '';
+      state.outcome = 'Sürüyor';
       focusEnemy = null;
       state.phase = 'playing';
       AudioSys.play('descend');
@@ -3809,6 +3855,7 @@ window.onload = function () {
 
     function endGame(victory) {
       state.phase = 'gameover';
+      state.outcome = victory ? 'Sağ çıktı' : 'Düştü' + (state.killedBy ? ', öldüren: ' + state.killedBy : '');
       if (!victory) { heroFall(); AudioSys.play('heroDeath'); }
       setTimeout(function () { if (state.phase === 'gameover') AudioSys.play(victory ? 'win' : 'lose'); }, victory ? 900 : 1300);
       endJoystick();
@@ -3833,7 +3880,7 @@ window.onload = function () {
     }
 
     // UI Event Wiring
-    var gfxBtns = document.querySelectorAll('.gfx-btn');
+    var gfxBtns = document.querySelectorAll('.gfx-btn:not(.fb-btn)');
     function paintGfx() { for (var i = 0; i < gfxBtns.length; i++) gfxBtns[i].textContent = 'Görüntü: ' + GFX_LABEL[GFX.mode]; }
     for (var gb = 0; gb < gfxBtns.length; gb++) gfxBtns[gb].addEventListener('click', function () {
       var order = ['auto', 'high', 'medium', 'low'], next = order[(order.indexOf(GFX.mode) + 1) % 4];
@@ -3865,6 +3912,7 @@ window.onload = function () {
     document.getElementById('resume-btn').addEventListener('click', function () { setPause(false); });
     function goMenu() {
       state.phase = 'menu';
+      if (state.outcome === 'Sürüyor') state.outcome = 'Yarıda bırakıldı';
       buildTitleScene();
       endJoystick();
       document.getElementById('pause-screen').classList.add('hidden');
@@ -3879,6 +3927,51 @@ window.onload = function () {
       var muted = AudioSys.toggleMute();
       this.innerHTML = icon(muted ? 'mute' : 'sound');
     });
+
+    /* ---------- Geri bildirim ----------
+       Sunucu yok. Metni oyuncu görür, e-postasında açar ya da kopyalar; göndermek onun elindedir. */
+    var FEEDBACK_MAIL = 'yorulmazyln@gmail.com';
+    var fbScreen = document.getElementById('feedback-screen'), fbText = document.getElementById('fb-text'), fbMail = document.getElementById('fb-mail');
+    function fbOpen() { return !fbScreen.classList.contains('hidden'); }
+    function feedbackInfo() {
+      var L = [], card = document.querySelector('[data-mode="' + state.mode + '"] .c-name');
+      if (state.outcome) {
+        L.push('Mod: ' + card.textContent + ', kat ' + state.floor + (state.mode === 'endless' ? '' : ' / ' + state.maxFloors));
+        L.push('Silah: ' + player.weapons[player.activeSlot].name);
+        BALANCE.mutators.forEach(function (m) { if (m.id === state.mutator) L.push('Lanet: ' + m.name); });
+        L.push('Koşu: ' + state.outcome);
+      }
+      L.push('Ekran: ' + window.innerWidth + 'x' + window.innerHeight + ' (x' + Math.round(window.devicePixelRatio * 100) / 100 + '), görüntü ' + GFX_LABEL[GFX.mode] + ', parlaklık ' + LUM_LABEL[lumI]);
+      L.push('Tarayıcı: ' + navigator.userAgent);
+      return L.join('\n');
+    }
+    function feedbackBody() { return fbText.value.trim() + '\n\n' + document.getElementById('fb-info').textContent; }
+    function paintFeedback() { fbMail.href = 'mailto:' + FEEDBACK_MAIL + '?subject=' + encodeURIComponent('ASHCRYPT geri bildirim') + '&body=' + encodeURIComponent(feedbackBody().replace(/\n/g, '\r\n')); }
+    function openFeedback() {
+      document.getElementById('fb-info').textContent = feedbackInfo();
+      document.getElementById('fb-note').innerHTML = 'Oyun kendiliğinden bir şey göndermez. E-postan <b>' + FEEDBACK_MAIL + '</b> adresine hazır açılır, göndermek sana kalır. Açılmazsa metni kopyala, oyunu sana yollayan kişiye mesaj at.';
+      document.getElementById('fb-copy').textContent = 'Metni kopyala';
+      paintFeedback();
+      showScreen('feedback-screen');
+      fbScreen.scrollTop = 0;
+      if (!document.body.classList.contains('touch')) fbText.focus();
+      AudioSys.play('select');
+    }
+    function closeFeedback() { fbText.blur(); fbScreen.classList.add('hidden'); }
+    function copyFeedback() {
+      var btn = this, t = feedbackBody();
+      function done(ok) { btn.textContent = ok ? 'Kopyalandı' : 'Kopyalanamadı'; }
+      function old() { // güvenli bağlantı yoksa (dosyadan açılınca) pano arayüzü çalışmaz
+        var a = document.createElement('textarea'), ok = false; a.value = t; a.style.cssText = 'position:fixed;opacity:0;user-select:text;-webkit-user-select:text'; fbScreen.appendChild(a); a.select();
+        try { ok = document.execCommand('copy'); } catch (err) { /* kopyalanamadı */ }
+        a.remove(); done(ok);
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { done(true); }, old); else old();
+    }
+    document.querySelectorAll('.fb-btn').forEach(function (b) { b.addEventListener('click', openFeedback); });
+    fbText.addEventListener('input', function () { paintFeedback(); document.getElementById('fb-copy').textContent = 'Metni kopyala'; });
+    document.getElementById('fb-copy').addEventListener('click', copyFeedback);
+    document.getElementById('fb-close').addEventListener('click', closeFeedback);
 
     /* =========================================================
        14. MAIN UPDATE & ANIMATION LOOP
@@ -4155,6 +4248,7 @@ window.onload = function () {
         }
         if (hz.life <= 0) state.hazards.splice(hi, 1);
       }
+      stepCurse(dt);
       processDeaths();
 
       // Loots & Shrines Visibility / Bobbing

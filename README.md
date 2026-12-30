@@ -107,7 +107,7 @@ Katın ortalarındaki bir odada, diz çökmüş bir kefenli olarak durur. Hangis
 | Lanet | Etkisi |
 |---|---|
 | Kör Karanlık | Fener menzili %30 azalır, sarı eşya şansı neredeyse iki katına çıkar |
-| Patlayan Ölüler | Ölen her düşman patlar, altın ve hasarın %35 artar |
+| Patlayan Ölüler | Ölen her düşman 0,7 saniye sonra olduğu yerde patlar, önce yerde kızaran halka görünür. Halkadan çıkarsan vurulmazsın, içindeki ve yakınındaki düşmanlar hasar alır. Altın ve hasarın %35 artar |
 | Kanlı Acele | Sen ve düşmanlar %25 hızlanırsınız |
 | Hazine Laneti | %25 fazla hasar alırsın, altın ve eşya şansı yaklaşık %60 artar |
 
@@ -124,6 +124,12 @@ Düşman öldürmek 25 puan ve seri başına 5 puan, gardiyan 500 puan verir. Se
 
 Rekor, ayarlar ve ilk oyun ipuçlarının gösterilip gösterilmediği yalnız kendi tarayıcında (`localStorage`) durur. Koşunun ortasında kayıt yoktur: sayfayı kapatırsan koşu biter.
 
+## Geri bildirim
+
+Ana menüde, duraklat ekranında ve bitiş ekranında **Geri bildirim** var. Yorumunu yazarsın, altında eklenecek bilgileri görürsün: mod, kat, silah, lanet, koşunun nasıl bittiği, ekran boyutu, görüntü ayarları ve tarayıcı.
+
+Oyun kendiliğinden bir şey göndermez. **E-postada aç** metni e-posta uygulamanda hazır açar, göndermek sana kalır. **Metni kopyala** ile başka bir uygulamadan da yollayabilirsin.
+
 ## Proje düzeni
 
 | Dosya | İçinde ne var |
@@ -139,7 +145,6 @@ Düz JavaScript ve [Three.js](https://threejs.org/) 0.187.0 kullanır. Koda doku
 
 - Dokunmatik kontroller masaüstünde benzetimle denendi. Gerçek telefonda ve gerçek ekran kartında hız ölçülmedi, seslerin kulağa gelişi değerlendirilmedi.
 - Her katta aynı gardiyan çıkar ve bazen başlangıç odasına yakın olur.
-- "Patlayan Ölüler" lanetinin patlaması yerde önceden işaret vermez.
 - Otomatik test yok.
 
 ## Lisanslar
