@@ -101,8 +101,8 @@ var BALANCE = {
   // Kürek baltanın yuvasına girer. blunt: Kefenliye hasar çarpanı, knock: savurma, bury: Göm'ün toprağa soktuğu can oranı
   shovel: { kind: 'shovel', slot: 1, name: 'Mezarcı Küreği', icon: 'shovel', spLabel: 'GÖM', baseDmg: [23, 31], atkSpd: 0.95, range: 2.6, cd: 5.0, blunt: 1.35, knock: 2.0, bury: 0.30, buryRadius: 2.5 },
   // Elde taşınanlar. dps: vuruş başına hasar, o anki silahın saniyelik hasarının katı
-  candle: { hits: 8, atkSpd: 1.7, range: 2.35, dps: 0.60, burnSec: 3, burn: 0.30, light: 1.2 },
-  barrel: { atkSpd: 2, range: 7, speed: 13, dps: 1.7, radius: 1.9, stun: 1.3, slow: 0.82 },
+  candle: { hits: 8, atkSpd: 1.7, range: 2.35, dps: 0.90, burnSec: 3, burn: 0.35, light: 1.2 },
+  barrel: { atkSpd: 2, range: 7, speed: 13, dps: 2.4, radius: 2.0, stun: 1.5, slow: 0.9 },
   // Ustalık: her kademe için gereken puan (vurulan düşman başına 1, şamdan 2, fıçı 6) ve kademe başına hasar
   mastery: { need: [30, 90, 200, 380, 640], dmg: 0.03 },
   rings: [

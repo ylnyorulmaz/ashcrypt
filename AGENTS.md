@@ -70,7 +70,8 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 | `harita.js` | Harita üretimi, çarpışma, yol bulma | `generateDungeon`, `hasLineOfSight`, `isBlocked`, `walkClear`, `findPath`, `moveWithSlide`, `clearWorld` |
 | `kat.js` | Katı planla, kur ve doldur | `floorPlan`, `buildFloor` |
 | `dusman.js` | Düşmanlar, saldırılar, gardiyan, ganimet | `spawnEnemy`, `spawnKeeper`, `beginAttack`, `stepAttack`, `chase`, `spawnMaybeElite`, `stepRisers`, `skeletonAI`, `archerAI`, `zombieAI`, `crawlerAI`, `lidAI`, `mournerAI`, `bossAI`, `spawnLoot` |
-| `dovus.js` | Dövüş ve hasar | `damagePlayer`, `damageEnemy`, `rawDamage`, `killEnemy`, `processDeaths`, `lightCurse`, `stepCurse`, `performBasicAttack`, `performSpecial`, `performDash` |
+| `dovus.js` | Dövüş ve hasar | `damagePlayer`, `damageEnemy`, `rawDamage`, `killEnemy`, `processDeaths`, `lightCurse`, `stepCurse`, `performBasicAttack`, `performSpecial`, `performDash`, `paintGear` |
+| `alet.js` | Elde taşınanlar (şamdan, fıçı), küreğin Göm'ü, ustalık | `gearKind`, `takeTool`, `dropHeld`, `throwBarrel`, `shovelBury`, `train`, `skillLevel`, `skillText` |
 | `arayuz.js` | Etkileşim kartı ve HUD | `interactPrimary`, `updateInteractCard`, `updateHUD`, `showBanner`, `updateGoal` |
 | `arayuz.js` | Mini harita | `updateMinimap` |
 | `girdi.js` | Girdi | `keys`, `joy`, `control`, `readMoveDir`, `paintControls`, `issueDesktopClick` |
@@ -109,6 +110,10 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 `wind` uyarı süresi, `rest` vuruştan sonraki açık an, `gap` sonraki saldırıya kadar bekleme. İsteğe bağlı `during` uyarı sırasında, `after` vuruştan sonra her karede çalışır (Sürünen `after` içinde atılır). Seçkinin ikinci saldırısını `twice(e)` ayarlar. Süreler oyun saatinde akar, duraklatınca durur. Sersemleyen düşmanın saldırısı `cancelAttack` ile düşer. Şişkin bunun yerine fitil kullanır (`lightFuse`).
 
 **Kapak.** `damageEnemy`, hasarı `guardOf(e, kx, kz)` ile çarpar. Kapak Taşıyan saldırmıyorken önden gelen vuruşun `guard` kadarı geçer. Yönsüz hasar (kasırga, patlama, yanık) kapağı aşar. Yeni bir saldırı eklerken vuruşun yönünü ver ki kapak çalışsın.
+
+**Eldeki şey.** `gearKind()` o an neyle vurulduğunu söyler: `sword`, `axe`, `shovel`, `staff`, `candle`, `barrel`. Kürek, baltanın yuvasına giren bir silahtır (`item.kind`). Şamdan ve fıçı `player.held`'dedir ve silahın önüne geçer. Güçlerini `heldStats` o anki silahtan hesaplar. Silaha göre ayrım yazarken `activeSlot` yerine `gearKind()` kullan.
+
+**Ustalık.** Vuran her yer `train(tür, puan)` çağırır. Puan `state.hero.skill`'de durur, `getPlayerStats` kademeyi hasara çevirir. Biten koşunun boş kaydı (`empty: true`) karakteri de taşır, `lastHero` onu menüde geri verir.
 
 **Ölüm.** `killEnemy` düşmanı kuyruğa koyar, `processDeaths` döngüler bitince `finishDeath` ile işler. Şişkin ilk ölümde patlamaz: önce şişer, süre dolunca ölür ve patlar.
 
@@ -183,7 +188,9 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Yeni efekt ağı.** `FX` içinde ağı kurmak yetmez, `attach` ve `meshes` listelerine de ekle. Yoksa hesaplanır ama hiç çizilmez.
 
-**Yeni silah.** Üç silah yeri birçok yerde sabittir (`resetPlayer`, `switchWeapon`, `performBasicAttack`, `performSpecial`, `weaponGeo`, HUD sekmeleri, tuşlar). Küçük bir ekleme değildir, önce sor.
+**Yeni silah.** Üç silah yeri birçok yerde sabittir, dördüncü yer küçük bir ekleme değildir, önce sor. Var olan yere yeni tür eklemek için kürek örnektir: `BALANCE.shovel`, `weaponGeo`'da `kind`, `performBasicAttack`, `performSpecial`, `paintGear`, `SKILL`, `spawnLoot`.
+
+**Yeni taşınan şey.** `BALANCE`'a sayıları, `alet.js`'te `takeTool` ve `dropHeld`, `updateHeroWeaponMesh`'e görüntüsü, `updateInteractCard`'a kartı, `SKILL`'e ustalığı.
 
 ## Test
 
@@ -200,7 +207,7 @@ Otomatik test yok. "Çalışıyor" demek için oyunu açıp denemek gerekir.
 | Değişen | Ayrıca dene |
 |---|---|
 | Kontroller, HUD, ekranlar | 1366x768, 390x844 ve 844x390 boyutları. Dokunma benzetiminde çubuk basılıyken bütün butonlar |
-| Dövüş, düşman, denge | Üç mod, bir pusu, bir seçkin, üç silah, bir gardiyan dövüşü, dövüş ortasında duraklatma |
+| Dövüş, düşman, denge | Üç mod, bir pusu, bir seçkin, dört silah, şamdan, fıçı, bir gardiyan dövüşü, dövüş ortasında duraklatma |
 | Harita, kat geçişi | Birkaç kat üst üste inme, merdiven ve lanet ekranı, Ana Menü'ye dönüp yeniden başlama |
 | Kayıt, `state`, `player`, düşman alanları | Dövüşte, yarı canlı gardiyanda, merdiven açıkken ve lanet ekranında sekmeyi gerçekten kapatıp açma. Dexie engelliyken ve depo kapalıyken açılış. Ölümden sonra Devam Et'in kalkması |
 | Görsel | Üç parlaklık, "Düşük" görüntü, karanlıktaki düşmanın gözü ve yerdeki işaretler |

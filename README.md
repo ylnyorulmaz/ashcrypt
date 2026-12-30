@@ -67,7 +67,8 @@ Ganimet de her katta %18 güçlenir.
 | Özel yetenek | Sağ tık ya da `Shift` | Büyük buton |
 | İksir | `Q` | **İKSİR** |
 | Silah değiştir | `1` `2` `3` | Silah sekmeleri |
-| Kuşan, sunağı kullan, merdivenden in | `E` | Karttaki ilk buton |
+| Kuşan, kaldır, sunağı kullan, merdivenden in | `E` | Karttaki ilk buton |
+| Elindeki şamdanı ya da fıçıyı bırak | Sağ tık ya da `Shift` | **BIRAK** (büyük buton) |
 | Yerdeki eşyayı altına çevir | `F` | **ALTIN YAP** |
 | Duraklat | `Esc` | Üstteki duraklat butonu |
 | Sesi kapat ya da aç | `M` | Üstteki ses butonu |
@@ -76,15 +77,29 @@ Kaçın gittiğin yöne atılır. Durduğunda yakındaki düşmanlardan uzağa a
 
 ### Silahlar
 
-Üçü de baştan sende, istediğin an geçersin.
+İlk üçü baştan sende, istediğin an geçersin. Küreği ilk odada yerde bulursun, baltanın yerini alır.
 
 | Silah | Hasar | Saniyede vuruş | Menzil | Özel yetenek |
 |---|---|---|---|---|
 | Kılıç & Kalkan | 14-18 | 1,65 | 2,35 | **Kalkan:** yakındakileri iter ve sersemletir (4,5 sn) |
 | Cellat Baltası | 24-32 | 0,95 | 2,75 | **Kasırga:** 1,5 saniye dönerek vurur (5,5 sn) |
 | Köz Asası | 16-21 | 1,30 | 9,2 | **Alev:** çevredekilere vurur ve yakar (5 sn) |
+| Mezarcı Küreği | 23-31 | 0,95 | 2,6 | **Göm:** önündekileri ezer ve sersemletir, canı %30'un altına ineni toprağa gömer (5 sn) |
 
-Parantezdeki süre, yeteneğin yeniden dolma süresidir. Gardiyan sersemlemez.
+Parantezdeki süre, yeteneğin yeniden dolma süresidir. Gardiyan sersemlemez. Kürek Kefenliye %35 fazla vurur ve her vuruşta savurur. Bekçi ve gardiyan gömülmez, gömülen Şişkin patlamaz.
+
+### Eline ne geçerse
+
+İkisi de elindeki silahın yerine geçer, bırakınca ya da bitince silahına dönersin. Güçleri o anki silahından gelir, bu yüzden aşağıda da işe yararlar.
+
+- **Şamdan:** odalarda yanar. Vurduğunu tutuşturur, çevreni aydınlatır, 8 vuruşta kırılır.
+- **Fıçı:** tahta fıçıyı kaldır ve düşmana fırlat. Düştüğü yerdeki herkesi 1,5 saniye sersemletir, Kapak Taşıyan'ın kapağını da aşar. Toprak küpler kaldırılmaz, eskisi gibi kırılır.
+
+### Ustalık
+
+Neyi kullanırsan onda gelişirsin: kılıç, balta, kürek, asa, şamdan ve fıçı ayrı sayılır. Beş kademe var (Eli yatkın, Kalfa, Usta, Azılı, Efsane), her biri o şeyle verdiğin hasarı %3 artırır. Kademelerin duraklat ve bitiş ekranında yazar.
+
+Ustalık karakterine aittir. Ölünce eşyan gider, ustalığın kalır: **Tekrar Oyna** aynı karakterle başlar. Sıfırlamak için menüde **Yeni karakter**'e bas.
 
 ### Düşmanlar
 
@@ -110,7 +125,7 @@ Her saldırı vurmadan önce haber verir: beden gerilir, gözler kızarır, yerd
 
 - **Nadirlik:** beyaz, mavi (bir ek özellik) ve sarı (iki ek özellik ve bir benzersiz güç). Bekçi ve gardiyan her zaman sarı eşya düşürür.
 - **Benzersiz güçler:** vuruşta can çalma, atılınca alev izi bırakma, kritik vuruşta sıçrayan kıvılcım, ölen düşmandan saçılan kemik.
-- **Yer:** her silah türü için bir yer, bir de yüzük. Yenisini kuşanınca eskisi kaybolur.
+- **Yer:** üç silah yeri (kürek ile balta aynı yeri paylaşır), bir de yüzük. Yenisini kuşanınca eskisi kaybolur.
 - **İksir:** üç tane ile başlarsın, her biri en yüksek canının %45'ini doldurur. Küp ve fıçılardan da çıkar.
 - **Altın:** şimdilik yalnız sayılır, harcanacak yeri yok ve skora girmez.
 
@@ -150,7 +165,7 @@ Rekor, ayarlar ve ilk oyun ipuçlarının gösterilip gösterilmediği yalnız k
 
 - **Otomatik:** beş saniyede bir, kat değişince, merdiven açılınca, duraklatınca ve sayfadan çıkarken. Menüdeki **Devam Et** aynı karaktere, aynı kata ve aynı yere döner: canın, eşyaların, düşmanların kalan canı, açtığın harita ve yerdeki ganimet olduğu gibi durur.
 - **Elle:** duraklat ekranındaki **Kaydet / Yükle** ile üç yer. Yükleme menüden ve ölüm ekranından da yapılır.
-- **Yeni Oyun:** yeni bir karakterle en baştan başlar. Otomatik kaydın yerini alır, elle kaydettiklerin kalır.
+- **Yeni Oyun:** süren koşun varsa yeni bir karakterle en baştan başlar ve onun yerini alır. Koşun bittiyse aynı karakterin ustalığıyla yeni koşuya çıkarsın. Elle kaydettiklerin kalır.
 - **Ölünce ya da kazanınca** otomatik kayıt silinir, çünkü koşu bitmiştir. Elle kaydettiklerin kalır ve yeniden yüklenebilir.
 - **Dövüşün ortasında kapatırsan** dövüşe dönersin: havadaki oklar ve yarım kalmış saldırılar silinir, 1,5 saniye hasar almazsın. Telefon tarayıcıyı habersiz öldürürse en çok son beş saniye kaybolur.
 - **Lanet ekranında kapatırsan** aynı iki lanet gelir.
