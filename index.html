@@ -486,22 +486,28 @@ window.onload = function () {
       enemies: {
         skeleton_warrior: {
           name: 'İskelet Savaşçı', hp: 55, damage: 12, moveSpeed: 4.1,
-          aggroRange: 10.5, attackRange: 1.65, telegraphSec: 0.40, attackCooldown: 1.15,
+          aggroRange: 10.5, attackRange: 1.65, telegraphSec: 0.45, recoverSec: 0.35, attackCooldown: 0.40,
           goldDrop: [4, 9], lootChance: 0.18
         },
         bone_archer: {
           name: 'Kemik Okçu', hp: 38, damage: 10, moveSpeed: 3.5,
-          aggroRange: 13.0, attackRange: 8.5, retreatDist: 3.5, telegraphSec: 0.55,
-          attackCooldown: 1.85, projSpeed: 11.5, goldDrop: [6, 12], lootChance: 0.22
+          aggroRange: 13.0, attackRange: 8.5, retreatDist: 3.5, telegraphSec: 0.65, recoverSec: 0.30,
+          attackCooldown: 0.90, projSpeed: 11, goldDrop: [6, 12], lootChance: 0.22
         },
         bloat_zombie: {
           name: 'Patlayan Zombi', hp: 72, damage: 28, moveSpeed: 2.9,
-          aggroRange: 9.5, triggerRange: 2.2, fuseSec: 0.95, explosionRadius: 3.3,
+          aggroRange: 9.5, triggerRange: 2.2, fuseSec: 0.95, deathFuseSec: 0.55, explosionRadius: 3.2,
           friendlyFireRatio: 0.5, goldDrop: [7, 14], lootChance: 0.25
         }
       },
       boss: {
         name: 'Mahzen Gardiyanı', hp: 520, moveSpeed: 3.4, aggroRange: 15.0,
+        // telegraphSec: vuruştan önceki uyarı, recoverSec: vuruştan sonra açık kaldığı an, gap: sonraki saldırıya kadar yürüyüş
+        attacks: {
+          slam: { telegraphSec: 0.62, recoverSec: 0.45, gap: 0.45 },
+          orbs: { telegraphSec: 0.80, recoverSec: 0.35, gap: 0.55 },
+          leap: { telegraphSec: 1.00, recoverSec: 0.60, gap: 0.50 }
+        },
         goldDrop: [65, 95]
       },
       rarities: {
@@ -622,6 +628,9 @@ window.onload = function () {
         hurt: [3, 0.72, 0.12, 0.1, function () { var b = thump(0.4, 165, 52, 0.09, 0.03); mix(b, modal(0.35, KALKAN.map(function (m) { return [m[0] * 0.82, m[1], m[2] * 0.55]; }), 0.06), 0, 0.30); mix(b, growl(0.3, 128, 92, [[520, 4, 1], [980, 5, 0.5]]), 0.015, 0.34); return sat(shape(b, function (t) { return Math.min(1, (0.4 - t) * 12); }), 1.5); }],
         heroDeath: [1, 0.85, 0.45, 1, function () { var b = buf(2.4); mix(b, thump(1.4, 120, 34, 0.32, 0.06), 0, 1.6); mix(b, modal(0.9, KALKAN, 0.03), 0.28, 0.22); mix(b, modal(0.8, KALKAN, 0.08), 0.62, 0.12); mix(b, shape(filt(noise(2.4), function (t) { return 1500 * Math.exp(-t * 1.6) + 120; }, 0.8, 0), function (t) { return Math.min(1, t * 2) * Math.exp(-t * 1.5); }), 0, 0.7); return b; }],
         boneSwing: [3, 0.36, 0.12, 0.08, function () { var b = whoosh(0.28, 380, 1500, 480, 1.4, 0.6); mix(b, boneClick(0.8), 0.02, 0.4); mix(b, boneClick(1.1), 0.09, 0.25); return b; }],
+        // saldırı öncesi: kalkan kemik kol, gerilen yay
+        tellBone: [3, 0.34, 0.14, 0.08, function () { var b = whoosh(0.36, 260, 700, 1300, 1.6, 1.5); shape(b, function () { return 0.45; }); [0, 0.08, 0.15, 0.21].forEach(function (t, i) { mix(b, boneClick(0.7 + i * 0.16), t, 0.55 + i * 0.15); }); return b; }],
+        tellBow: [3, 0.30, 0.14, 0.08, function () { var b = shape(filt(noise(0.55), function (t) { return 500 + 1500 * t; }, 7, 1), function (t) { return t / 0.55 * Math.min(1, (0.55 - t) * 20); }); for (var i = 0; i < 9; i++) mix(b, modal(0.05, [[420 + i * 65, 1, 0.008], [1150 + i * 120, 0.5, 0.005]]), 0.02 + i * 0.052 + rr(0, 0.012), 0.35 + i * 0.05); return b; }],
         bow: [3, 0.42, 0.16, 0.06, function () { var b = pluck(0.36, rr(96, 112), 0.62, 0.7); shape(b, perc(0.001, 0.07)); return mix(b, whoosh(0.3, 2400, 3400, 1200, 1.8, 0.4), 0.02, 0.8); }],
         arrowHit: [3, 0.34, 0.14, 0.05, function () { var b = modal(0.16, [[540, 1, 0.022], [1130, 0.6, 0.015], [2300, 0.3, 0.008]], 0.08); return mix(b, filt(shape(noise(0.08), perc(0.001, 0.01)), 2400, 1, 1), 0, 0.7); }],
         orbs: [2, 0.62, 0.34, 0.2, function () { var b = buf(1.2); [146.8, 155.6, 220, 73.4].forEach(function (f, i) { mix(b, reed(1.2, f, 0.006, 0.4, bell(1.2, 0.36), [1, 0.5, 0.42, 0.2, 0.16, 0.1]), 0, i === 1 ? 0.4 : 0.55); }); mix(b, whoosh(0.8, 300, 1900, 500, 1.2, 0.5), 0, 0.7); return b; }],
@@ -2023,7 +2032,7 @@ window.onload = function () {
       } else if (bloat) {
         p.armL.rotation.set(-0.9 + s * 0.3, 0, 0.35); p.armR.rotation.set(-0.7 - s * 0.3, 0, -0.35); T.rotation.y = 0; T.scale.setScalar(1 + (e.fuse || 0) * (0.12 + 0.06 * Math.sin(t * 34))); p.zombieSacs.scale.setScalar(1 + (e.fuse || 0) * 0.55 + Math.sin(t * 3 + r.ph) * 0.03); r.mat.uniforms.uHeat.value = e.fuse || 0;
       } else if (r.type === 'bone_archer') {
-        p.armL.rotation.set(-1.35, 0.25, 0); p.bow.rotation.set(1.35, 0, 0.06); p.armR.rotation.set(-0.9 + aR, 0, -0.1); p.torso.rotation.y = -0.35; yaw = -0.35; if (r.atk > 0) { p.armR.rotation.set(-1.5, -0.7 * (1 - k), 0); yaw = -0.75 + k * 0.4; }
+        p.armL.rotation.set(-1.35, 0.25, 0); p.bow.rotation.set(1.35, 0, 0.06); p.armR.rotation.set(-0.9 + aR, 0, -0.1); p.torso.rotation.y = -0.35; yaw = -0.35; if (r.atk > 0) { var dr = k < 0.45 ? ease(k / 0.28) : 1 - ease((k - 0.45) / 0.14); p.armR.rotation.set(lerp(-0.9, -1.55, dr), -1.0 * dr, -0.5 * dr); p.armL.rotation.x = -1.35 - 0.2 * dr; T.rotation.x = lean - 0.32 * dr; p.head.rotation.x = 0.2 * dr; yaw = -0.35 - 0.45 * dr; }
       } else {
         p.armL.rotation.set(-0.95 + aL * 0.4, 0.3, 0.1); p.armR.rotation.set(-0.7 + aR, 0, -0.1); p.weapon.rotation.set(0.9, 0, 0);
         if (r.atk > 0) { p.armR.rotation.x = lerp(-2.8, -0.7, (a + 1) / 2); p.weapon.rotation.x = lerp(0.1, 1.7, (a + 1) / 2); yaw = -a * 0.7; T.rotation.x = lerp(-0.15, 0.4, (a + 1) / 2); }
@@ -2089,9 +2098,11 @@ window.onload = function () {
       var SLASH = 'void main(){ float r=length(v); float a=atan(v.x,v.y); float n=texture2D(uGrain,vec2(a*.35+uK,r*1.8)).r; float n2=texture2D(uGrain,vec2(a*.12+uK,r*4.5)).g; float s=(a+2.1)/4.2; float head=uP*1.55; float w=smoothstep(0.,.35,head-s)*(1.-smoothstep(.35,.95,head-s)); if(s<0.||s>1.||s>head) discard; float th=.40*sin(s*3.14159)*(.35+.65*w)+.015; float o=.97-(1.-s)*.05; float e=(r-(o-th))/th; if(e<0.||r>o||e<(n2-.35)*1.25*(1.-w*.55)+uP*.45) discard; float al=(1.-smoothstep(.62,1.,uP)); vec3 c=e>.80?uC2:mix(uC*.55,uC,step(.42+n*.25,e)); gl_FragColor=vec4(c*al,al*.92); }';
       var DANGER = 'float star(vec2 p,float R){ float a=atan(p.y,p.x); float k=3.14159/8.; a=abs(mod(a+k,2.*k)-k); return length(p)*cos(a)/R*1.0+abs(sin(a))*.62*length(p)/R; } void main(){ float r=length(v); if(r>1.) discard; float n=texture2D(uGrain,v*.5).r; float edge=smoothstep(.90,.93,r); float fill=step(r,uP); float hat=step(.5,fract((v.x+v.y)*5.+n*.5)); float st=star(v,.84); float sl=1.-smoothstep(.025,.05,abs(st-1.)); float a=max(max(edge,.95*sl),fill*(.30+.34*hat)); a=max(a,.13); a*=smoothstep(0.,.08,uP); vec3 c=mix(uC*.75,uC2,edge*step(.985,uP)); float fr=smoothstep(uP-.10,uP,r)*fill; c+=vec3(.6,.28,.12)*fr; gl_FragColor=vec4(c*a,a*.95); }';
       var WAVE = 'void main(){ float r=length(v); float a=atan(v.y,v.x)+uK; float k=3.14159/8.; float q=abs(mod(a+k,2.*k)-k); float sr=r*(cos(q)+sin(q)*.55); float f=1.-pow(1.-uP,2.6); float n=texture2D(uGrain,v*.4+uK).r; float d=f*.98-sr; if(d<0.||r>1.) discard; float th=.30*(1.-uP)+.02; float b=1.-d/th; if(b<n*.75) discard; float al=1.-smoothstep(.55,1.,uP); vec3 c=b>.8?uC2:uC; gl_FragColor=vec4(c*al,al*.6); }';
-      var pools = { slash: [], danger: [], wave: [] }, SRC = { slash: SLASH, danger: DANGER, wave: WAVE }, live = [];
+      // Nişan çizgisi: okçunun ve gardiyan kürelerinin gideceği yol
+      var AIM = 'void main(){ float y=v.y*.5+.5; float x=abs(v.x); float n=texture2D(uGrain,v*vec2(.2,2.)).r; float fill=step(y,uP*1.05); float hat=step(.45,fract(y*9.-x*.35-uT*1.6)); float core=1.-smoothstep(.16,.30,x); float edge=smoothstep(.72,.80,x)*(1.-smoothstep(.92,1.,x)); float a=max(edge*.55,max(core*(.35+.5*fill),fill*hat*.38*(1.-x))); a*=smoothstep(1.,.75,y)*smoothstep(0.,.10,uP)*(.8+.4*n); vec3 c=mix(uC,uC2,core*fill*step(.62,uP)); gl_FragColor=vec4(c*a,a*.9); }';
+      var pools = { slash: [], danger: [], wave: [], aim: [] }, SRC = { slash: SLASH, danger: DANGER, wave: WAVE, aim: AIM }, live = [];
       function area(kind, x, y, z, R, dur, hex, ry, follow) {
-        var m = pools[kind].pop(); if (!m) { m = new THREE.Mesh(ring, areaMat(SRC[kind])); m.renderOrder = kind === 'danger' ? 3 : 7; m.frustumCulled = false; }
+        var m = pools[kind].pop(); if (!m) { m = new THREE.Mesh(ring, areaMat(SRC[kind])); m.renderOrder = kind === 'danger' || kind === 'aim' ? 3 : 7; m.frustumCulled = false; }
         m.position.set(x, y, z); m.rotation.set(0, ry || 0, 0); m.scale.set(R, 1, R); var u = m.material.uniforms; u.uC.value.setHex(hex); u.uC2.value.setHex(0xfff0d0); u.uP.value = 0; u.uK.value = artRnd() * 6; worldGroup.add(m); var o = { m: m, k: kind, l: dur, L: dur, f: follow }; live.push(o); return o;
       }
       function updAreas(dt) { for (var i = live.length - 1; i >= 0; i--) { var o = live[i]; o.l -= dt; o.m.material.uniforms.uP.value = Math.min(1, 1 - o.l / o.L); if (o.f) { o.m.position.x = player.x; o.m.position.z = player.z; } if (o.l <= 0) { worldGroup.remove(o.m); pools[o.k].push(o.m); live.splice(i, 1); } } }
@@ -2373,9 +2384,9 @@ window.onload = function () {
     }
 
     /* Tıkla-yürü yol bulma: ızgarada BFS, sonra düz yürünebilen en uzak noktaya kısaltma */
-    function walkClear(ax, az, bx, bz) {
+    function walkClear(ax, az, bx, bz, r) {
       var d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 0.3);
-      for (var i = 1; i <= n; i++) if (isBlocked(ax + (bx - ax) * i / n, az + (bz - az) * i / n, 0.42)) return false;
+      for (var i = 1; i <= n; i++) if (isBlocked(ax + (bx - ax) * i / n, az + (bz - az) * i / n, r || 0.42)) return false;
       return true;
     }
     function findPath(ax, az, bx, bz) {
@@ -2409,9 +2420,12 @@ window.onload = function () {
         }
         path.push({ x: mt.x, z: mt.z });
       }
+      return (mt.step = farthestClear(player, path));
+    }
+    function farthestClear(o, path, r) { // yolda düz yürünebilen en uzak nokta
       var pick = path[1] || path[0];
-      for (var i = 1; i < path.length; i++) { if (walkClear(player.x, player.z, path[i].x, path[i].z)) pick = path[i]; else if (i > 1) break; }
-      return (mt.step = pick);
+      for (var i = 1; i < path.length; i++) { if (walkClear(o.x, o.z, path[i].x, path[i].z, r)) pick = path[i]; else if (i > 1) break; }
+      return pick;
     }
 
     function moveWithSlide(entity, dx, dz, radius) {
@@ -2576,12 +2590,12 @@ window.onload = function () {
         x: x, z: z, rotY: 0,
         hp: Math.round(cfg.hp * hpMult), maxHp: Math.round(cfg.hp * hpMult),
         damage: Math.round(cfg.damage * dmgMult),
-        moveSpeed: cfg.moveSpeed,
+        moveSpeed: cfg.moveSpeed, radius: type === 'bloat_zombie' ? 0.55 : 0.45,
         aggroRange: cfg.aggroRange,
         attackRange: cfg.attackRange || cfg.triggerRange,
         cd: 0.4 + Math.random() * 0.6,
         stun: 0, burnTimer: 0, burnDps: 0,
-        fuseTimer: -1,
+        fuseTimer: -1, act: null, hunt: 0,
         mesh: mesh
       });
     }
@@ -2601,12 +2615,179 @@ window.onload = function () {
         damage: Math.round(24 * dmgMult),
         moveSpeed: cfg.moveSpeed,
         aggroRange: cfg.aggroRange,
-        phase: 1, cd: 1.5, stun: 0, burnTimer: 0, burnDps: 0,
-        hitFlash: 0, activeAttack: null,
+        phase: 1, cd: 0.8, stun: 0, burnTimer: 0, burnDps: 0,
+        radius: 1.1, act: null, hunt: 0,
         mesh: mesh
       };
       state.enemies.push(boss);
       state.boss = boss;
+    }
+
+    var HUNT_SEC = 4;
+
+    /* ---------- Saldırı: kalkış → vuruş → dinlenme ----------
+       Düşmanlar ve gardiyan aynı yapıyı kullanır. Süreler oyun saatinde akar, duraklatınca durur.
+       Saldıran yürümez. Yerdeki işaret bedenle birlikte gider ve vuruş yalnız işaretin içine değer.
+       o: { wind, rest, gap, dx, dz, strike(e, a), during(e, a, dt) } */
+    function beginAttack(e, o) {
+      var r = e.mesh.userData.rig; r.side = -r.side;
+      o.t = 0; o.marks = o.marks || []; e.act = o;
+    }
+    function ringMark(e, a, off, radius) { // bedenin önünde, vuruşun değeceği halka
+      a.marks = [{ fx: addTelegraph(e.x + a.dx * off, e.z + a.dz * off, radius, a.wind), off: off }]; a.radius = radius;
+    }
+    function aimMark(e, dx, dz, dur) { // merminin gideceği çizgi
+      var len = 1.5; while (len < 10 && !isBlocked(e.x + dx * len, e.z + dz * len, 0.2)) len += 0.5;
+      var m = { fx: FX.area('aim', e.x, 0.06, e.z, 0.42, dur, 0xff3322) }; m.fx.m.scale.z = len / 2; pointAim(e, m, dx, dz); return m;
+    }
+    function pointAim(e, m, dx, dz) { var o = m.fx.m, h = o.scale.z; o.position.x = e.x + dx * h; o.position.z = e.z + dz * h; o.rotation.y = Math.atan2(dx, dz); }
+    function strikeHits(a) { var o = a.marks[0].fx.m.position; return Math.hypot(player.x - o.x, player.z - o.z) < a.radius; }
+    function cancelAttack(e) {
+      if (!e.act) return;
+      e.act.marks.forEach(function (m) { m.fx.l = 0; });
+      e.act = null; e.hop = 0; e.mesh.userData.rig.atk = 0; if (!e.isBoss) e.mesh.userData.rig.mat.uniforms.uHeat.value = 0;
+    }
+    function stepAttack(e, dt) {
+      var a = e.act, r = e.mesh.userData.rig, k; a.t += dt;
+      if (a.t < a.wind) {
+        if (a.during) a.during(e, a, dt);
+        a.marks.forEach(function (m) { if (m.off !== undefined) { m.fx.m.position.x = e.x + a.dx * m.off; m.fx.m.position.z = e.z + a.dz * m.off; } });
+      } else if (!a.done) { a.done = true; a.strike(e, a); }
+      // Beden saldırıyı anlatır: kalkışın çoğunda silah geride bekler, gözler kızarır, vuruş anında iner
+      k = a.t < a.wind ? 0.28 * Math.min(1, a.t / a.wind / 0.55) + 0.17 * Math.max(0, a.t / a.wind - 0.85) / 0.15 : 0.45 + 0.55 * Math.min(1, (a.t - a.wind) / a.rest);
+      r.atkDur = 1; r.atk = Math.max(0.001, 1 - k) + dt;
+      if (!e.isBoss) r.mat.uniforms.uHeat.value = a.done ? Math.max(0, 1 - (a.t - a.wind) * 5) : Math.min(1, a.t / a.wind * 2.5);
+      if (a.t >= a.wind + a.rest) { cancelAttack(e); e.cd = a.gap; }
+    }
+
+    function lightFuse(e, sec) {
+      e.fuseTimer = e.fuseDur = sec;
+      e.fuseMark = addTelegraph(e.x, e.z, BALANCE.enemies.bloat_zombie.explosionRadius, sec, 0xff2211);
+      AudioSys.play('fuse', { x: e.x, z: e.z, rate: 0.95 / sec });
+    }
+
+    /* ---------- Yürüyüş: duvar ve sütun dolaşan takip ---------- */
+    function stepAround(e, dx, dz, r) {
+      var x = e.x, z = e.z, l = Math.hypot(dx, dz), side = e.side || 1;
+      moveWithSlide(e, dx, dz, r);
+      if (l < 1e-5 || Math.hypot(e.x - x, e.z - z) > l * 0.35) return;
+      var turns = [0.8 * side, 1.45 * side, -0.8 * side, -1.45 * side]; // dayandı: yana dön, tarafını koru ki titremesin
+      for (var i = 0; i < 4; i++) {
+        var c = Math.cos(turns[i]), s = Math.sin(turns[i]); e.x = x; e.z = z;
+        moveWithSlide(e, dx * c - dz * s, dx * s + dz * c, r);
+        if (Math.hypot(e.x - x, e.z - z) > l * 0.5) { e.side = turns[i] > 0 ? 1 : -1; return; }
+      }
+    }
+    function chase(e, spd, r, dt) {
+      e.pathT = (e.pathT || 0) - dt;
+      if (e.pathT <= 0 || e.way && Math.hypot(e.way.x - e.x, e.way.z - e.z) < 0.3) {
+        e.pathT = 0.25;
+        e.way = walkClear(e.x, e.z, player.x, player.z, 0.42) ? null : farthestClear(e, findPath(e.x, e.z, player.x, player.z));
+      }
+      var w = e.way || player, dx = w.x - e.x, dz = w.z - e.z, d = Math.hypot(dx, dz) || 1;
+      e.rotY = Math.atan2(dx, dz);
+      stepAround(e, dx / d * spd * dt, dz / d * spd * dt, r);
+    }
+    function separateEnemies(dt) { // uyanık düşmanlar üst üste binmesin; saldıran yerinde kalır
+      var L = state.enemies, k = Math.min(1, dt * 9);
+      for (var i = 0; i < L.length; i++) for (var j = i + 1; j < L.length; j++) {
+        var a = L[i], b = L[j]; if (a.dead || b.dead || !(a.hunt > 0 && b.hunt > 0) || a.hop || b.hop) continue;
+        var dx = b.x - a.x, dz = b.z - a.z, min = a.radius + b.radius, d = Math.hypot(dx, dz); if (d >= min) continue;
+        if (d < 0.01) { dx = 0.01; dz = 0; d = 0.01; }
+        var wa = a.act || a.isBoss || a.burst ? 0 : 1, wb = b.act || b.isBoss || b.burst ? 0 : 1, q = (min - d) / d * k / (wa + wb || 1);
+        if (wa) moveWithSlide(a, -dx * q, -dz * q, 0.42);
+        if (wb) moveWithSlide(b, dx * q, dz * q, 0.42);
+      }
+    }
+
+    /* ---------- Düşman davranışları (dist, dx, dz: oyuncuya uzaklık ve yön) ---------- */
+    function skeletonAI(e, dist, dx, dz, vis, spd, dt) {
+      var c = BALANCE.enemies.skeleton_warrior;
+      if (dist > e.attackRange || !vis) return chase(e, spd, 0.42, dt);
+      if (e.cd > 0) return;
+      var a = { wind: c.telegraphSec, rest: c.recoverSec, gap: c.attackCooldown, dx: dx, dz: dz, strike: function (e, a) {
+        AudioSys.play('boneSwing', { x: e.x, z: e.z });
+        if (strikeHits(a)) damagePlayer(e.damage, 'İskelet Savaşçının kılıcı');
+      } };
+      ringMark(e, a, 0.95, 1.25); beginAttack(e, a);
+      AudioSys.play('tellBone', { x: e.x, z: e.z });
+    }
+
+    var AIM_LOCK = 0.22; // okçu son anda nişanı sabitler; yana adım atan kurtulur
+    function archerAI(e, dist, dx, dz, vis, spd, dt) {
+      var c = BALANCE.enemies.bone_archer;
+      if (e.seek > 0) e.seek -= dt;
+      if (dist > e.attackRange || !vis || e.seek > 0) chase(e, spd, 0.4, dt);
+      else if (dist < c.retreatDist) { stepAround(e, -dx * spd * dt, -dz * spd * dt, 0.4); e.rotY = Math.atan2(dx, dz); }
+      if (e.cd > 0 || dist > e.attackRange || !vis) return;
+      if (!walkClear(e.x, e.z, player.x, player.z, 0.2)) { e.cd = 0.15; e.seek = 0.4; return; } // önünde sütun var: yer değiştir
+      var a = { wind: c.telegraphSec, rest: c.recoverSec, gap: c.attackCooldown, dx: dx, dz: dz, during: function (e, a) {
+        if (a.t > a.wind - AIM_LOCK) return;
+        var x = player.x - e.x, z = player.z - e.z, d = Math.hypot(x, z) || 1; a.dx = x / d; a.dz = z / d; e.rotY = Math.atan2(x, z); pointAim(e, a.marks[0], a.dx, a.dz);
+      }, strike: function (e, a) {
+        AudioSys.play('bow', { x: e.x, z: e.z });
+        shootAt(e, 'arrow', a.dx, a.dz, c.projSpeed, e.damage, 1.5);
+      } };
+      a.marks = [aimMark(e, dx, dz, a.wind)]; beginAttack(e, a);
+      AudioSys.play('tellBow', { x: e.x, z: e.z });
+    }
+    function shootAt(e, kind, dx, dz, spd, dmg, life) {
+      var m = buildProjectile(kind, dx, dz); m.position.set(e.x, 1.1, e.z); worldGroup.add(m);
+      state.projectiles.push({ fromPlayer: false, mesh: m, x: e.x, z: e.z, vx: dx * spd, vz: dz * spd, dmg: dmg, life: life });
+    }
+
+    function zombieAI(e, dist, spd, dt) {
+      if (e.burst) return;
+      if (dist > 0.9) chase(e, spd * (e.fuseTimer > 0 ? 1.25 : 1), 0.45, dt);
+      if (!(e.fuseTimer > 0) && dist < e.attackRange) lightFuse(e, BALANCE.enemies.bloat_zombie.fuseSec);
+    }
+
+    function bossAI(e, dist, dx, dz, vis, spd, dt) {
+      if (dist > 2.6 || !vis) chase(e, spd * (e.phase === 2 ? 1.2 : 1), 0.7, dt);
+      if (e.cd > 0 || !vis) return;
+      var q = Math.random(), near = dist < 4, kind = near ? (q < 0.55 ? 'slam' : q < 0.8 ? 'orbs' : 'leap') : q < 0.5 ? 'orbs' : 'leap';
+      if (kind === e.lastKind && kind !== 'slam') kind = near ? 'slam' : kind === 'orbs' ? 'leap' : 'orbs';
+      e.lastKind = kind;
+      var c = BALANCE.boss.attacks[kind], a = { wind: c.telegraphSec, rest: c.recoverSec, gap: c.gap, dx: dx, dz: dz };
+      if (kind === 'slam') {
+        a.strike = function (e, a) {
+          AudioSys.play('slam', { x: e.x, z: e.z }); addShake(0.3, a.dx, a.dz);
+          FX.area('wave', e.x + a.dx * 1.7, 0.09, e.z + a.dz * 1.7, 3.0, 0.4, PAL.vermil);
+          if (strikeHits(a)) damagePlayer(e.damage, 'Mahzen Gardiyanının darbesi');
+        };
+        ringMark(e, a, 1.7, 2.9); AudioSys.play('windup', { x: e.x, z: e.z });
+      } else if (kind === 'orbs') {
+        var cnt = e.phase === 2 ? 10 : 8, a0 = Math.atan2(dx, dz), dirs = []; // ilk küre oyuncuya: yerinde duran vurulur
+        for (var i = 0; i < cnt; i++) dirs.push([Math.sin(a0 + i / cnt * Math.PI * 2), Math.cos(a0 + i / cnt * Math.PI * 2)]);
+        a.marks = dirs.map(function (d) { return aimMark(e, d[0], d[1], a.wind); });
+        a.strike = function (e) {
+          FX.flash(e.x, 2, e.z, 10, PAL.vermil, 1.2, 0.35);
+          dirs.forEach(function (d) { shootAt(e, 'orb', d[0], d[1], 8.5, Math.round(e.damage * 0.6), 2.0); });
+        };
+        AudioSys.play('orbs', { x: e.x, z: e.z });
+      } else {
+        var from = { x: e.x, z: e.z }, tx = player.x, tz = player.z;
+        a.land = landingSpot(tx, tz, dx, dz) || from;
+        a.marks = [{ fx: addTelegraph(tx, tz, 3.0, a.wind, 0xff2200) }];
+        a.during = function (e, a) { // önce çömelir, sonra yay çizerek iner
+          var u = Math.max(0, a.t / a.wind - 0.4) / 0.6; e.x = from.x + (a.land.x - from.x) * u; e.z = from.z + (a.land.z - from.z) * u; e.hop = 12 * u * (1 - u);
+        };
+        a.strike = function (e, a) {
+          e.x = a.land.x; e.z = a.land.z; e.hop = 0; a.land = null;
+          triggerExplosion(tx, tz, 3.0, Math.round(e.damage * 1.2), false, 3.0, 'Mahzen Gardiyanının sıçrayışı');
+        };
+        AudioSys.play('windup', { x: e.x, z: e.z, rate: 0.84 });
+      }
+      beginAttack(e, a);
+    }
+    // Gardiyan oyuncunun üstüne değil yanına iner; şövalyeyle kamera arasına girmemeyi seçer
+    function landingSpot(tx, tz, dx, dz) {
+      var best = null, bestS = -9;
+      for (var i = 0; i < 12; i++) {
+        var x = Math.sin(i * Math.PI / 6), z = Math.cos(i * Math.PI / 6), s = -(x * dx + z * dz) - Math.max(0, (x + z) * 0.7071) * 1.5;
+        if (s > bestS && !isBlocked(tx + x * 2.1, tz + z * 2.1, 0.75)) { bestS = s; best = { x: tx + x * 2.1, z: tz + z * 2.1 }; }
+      }
+      return best;
     }
 
     function rollRarity(guaranteedRare) {
@@ -2715,7 +2896,7 @@ window.onload = function () {
 
     // Zincifre yıldız: iç dolgu kenara değdiğinde darbe iner
     function addTelegraph(x, z, radius, duration, colorHex) {
-      FX.area('danger', x, 0.055, z, radius, duration, colorHex || 0xff3322);
+      return FX.area('danger', x, 0.055, z, radius, duration, colorHex || 0xff3322);
     }
 
     function addShake(mag, dx, dz) {
@@ -2778,8 +2959,7 @@ window.onload = function () {
         addShake(0.45, 0, 1);
         AudioSys.play('enrage');
         enrageBoss(e);
-        spawnEnemy('skeleton_warrior', e.x + 2, e.z);
-        spawnEnemy('skeleton_warrior', e.x - 2, e.z);
+        [2, -2].forEach(function (dx) { spawnEnemy('skeleton_warrior', isBlocked(e.x + dx, e.z, 0.45) ? e.x : e.x + dx, e.z); });
       }
 
       if (e.hp <= 0) killEnemy(e);
@@ -2790,6 +2970,11 @@ window.onload = function () {
     var deadQueue = [];
     function killEnemy(e) {
       if (e.dead) return;
+      if (e.type === 'bloat_zombie' && !e.burst) { // ölen zombi hemen patlamaz: şişer, halkası yanar, kaçacak an kalır
+        e.burst = true; e.hp = Math.min(0, e.hp);
+        if (!(e.fuseTimer > 0)) lightFuse(e, BALANCE.enemies.bloat_zombie.deathFuseSec);
+        return;
+      }
       e.dead = true;
       e.hp = Math.min(0, e.hp);
       deadQueue.push(e);
@@ -2805,6 +2990,8 @@ window.onload = function () {
     }
 
     function finishDeath(e) {
+      if (e.act && e.act.land) { e.x = e.act.land.x; e.z = e.act.land.z; } // havada ölen gardiyan sütuna düşmesin
+      cancelAttack(e);
       FX.crumble(e); // beden küle döner
       AudioSys.play(e.isBoss ? 'bossDeath' : e.type === 'bloat_zombie' ? 'deathFlesh' : 'deathBone', { x: e.x, z: e.z });
       var idx = state.enemies.indexOf(e);
@@ -3833,17 +4020,22 @@ window.onload = function () {
         if (e.dead) continue;
         var vis = hasLineOfSight(player.x, player.z, e.x, e.z, st.torchRadius);
         e.mesh.visible = vis;
-        if (vis) { e.mesh.position.set(e.x, 0, e.z); animRig(e.mesh, e.x, e.z, dt, state.time, { fuse: e.fuseTimer > 0 ? 1 - e.fuseTimer / 0.95 : 0 }); }
+        if (vis) { e.mesh.position.set(e.x, e.hop || 0, e.z); animRig(e.mesh, e.x, e.z, dt, state.time, { fuse: e.fuseTimer > 0 ? 1 - e.fuseTimer / e.fuseDur : 0 }); }
 
         if (e.burnTimer > 0) {
           e.burnTimer -= dt;
           rawDamage(e, e.burnDps * dt);
           if (e.dead) continue;
         }
-        if (e.stun > 0) { e.stun -= dt; continue; }
+        // Zombinin fitili sersemlese de görüşten çıksa da işler; halka hep bedenin altında
+        if (e.fuseTimer > 0) {
+          e.fuseTimer -= dt; e.fuseMark.m.position.x = e.x; e.fuseMark.m.position.z = e.z;
+          if (e.fuseTimer <= 0) { e.burst = true; killEnemy(e); continue; }
+        }
+        if (e.stun > 0) { e.stun -= dt; cancelAttack(e); continue; }
 
         var edx = player.x - e.x, edz = player.z - e.z;
-        var dist = Math.hypot(edx, edz);
+        var dist = Math.hypot(edx, edz) || 0.01; edx /= dist; edz /= dist;
 
         if (e.isBoss && vis) {
           document.getElementById('boss-bar-wrap').style.display = 'block';
@@ -3855,103 +4047,23 @@ window.onload = function () {
           }
         }
 
-        if (dist > e.aggroRange || !vis) continue;
-        e.rotY = Math.atan2(edx, edz);
-        e.mesh.rotation.y = e.rotY;
-        if (e.cd > 0) e.cd -= dt * (e.isBoss && e.phase === 2 ? 1.25 : 1.0);
-
-        if (e.type === 'bloat_zombie') {
-          if (e.fuseTimer > 0) {
-            e.fuseTimer -= dt;
-            moveWithSlide(e, (edx / dist) * e.moveSpeed * 1.25 * mutSpd * dt, (edz / dist) * e.moveSpeed * 1.25 * mutSpd * dt, 0.45);
-            if (e.fuseTimer <= 0) { killEnemy(e); continue; }
-          } else {
-            moveWithSlide(e, (edx / dist) * e.moveSpeed * mutSpd * dt, (edz / dist) * e.moveSpeed * mutSpd * dt, 0.45);
-            if (dist < e.attackRange) {
-              e.fuseTimer = 0.95;
-              AudioSys.play('fuse', { x: e.x, z: e.z });
-              addTelegraph(e.x, e.z, 3.2, 0.95, 0xff2211);
-            }
-          }
-        } else if (e.type === 'bone_archer') {
-          if (dist < 3.5) {
-            moveWithSlide(e, -(edx / dist) * e.moveSpeed * mutSpd * dt, -(edz / dist) * e.moveSpeed * mutSpd * dt, 0.4);
-          } else if (dist > e.attackRange) {
-            moveWithSlide(e, (edx / dist) * e.moveSpeed * mutSpd * dt, (edz / dist) * e.moveSpeed * mutSpd * dt, 0.4);
-          }
-          if (e.cd <= 0 && dist <= e.attackRange) {
-            e.cd = 1.85;
-            var arr = buildProjectile('arrow', edx, edz);
-            startAttack(e.mesh, 0.35);
-            AudioSys.play('bow', { x: e.x, z: e.z });
-            arr.position.set(e.x, 1.1, e.z);
-            worldGroup.add(arr);
-            state.projectiles.push({
-              fromPlayer: false, mesh: arr, x: e.x, z: e.z,
-              vx: (edx / dist) * 11, vz: (edz / dist) * 11, dmg: e.damage, life: 1.5
-            });
-          }
-        } else if (e.isBoss) {
-          if (dist > 2.6) {
-            moveWithSlide(e, (edx / dist) * e.moveSpeed * mutSpd * dt, (edz / dist) * e.moveSpeed * mutSpd * dt, 0.7);
-          }
-          if (e.cd <= 0) {
-            var rPat = Math.random();
-            var bossRef = e;
-            if (rPat < 0.4 && dist < 3.8) {
-              e.cd = 2.2;
-              startAttack(e.mesh, 1.0);
-              AudioSys.play('windup', { x: e.x, z: e.z });
-              addTelegraph(e.x + (edx / dist) * 1.6, e.z + (edz / dist) * 1.6, 2.8, 0.5, 0xff3311);
-              setTimeout(function () {
-                if (state.phase === 'playing' && bossRef.hp > 0) AudioSys.play('slam', { x: bossRef.x, z: bossRef.z });
-                if (state.phase === 'playing' && bossRef.hp > 0 && Math.hypot(player.x - bossRef.x, player.z - bossRef.z) < 3.5) {
-                  damagePlayer(bossRef.damage, 'Mahzen Gardiyanının darbesi');
-                }
-              }, 480);
-            } else if (rPat < 0.75) {
-              e.cd = 3.6;
-              startAttack(e.mesh, 0.6);
-              AudioSys.play('orbs', { x: e.x, z: e.z });
-              FX.flash(e.x, 2, e.z, 10, PAL.vermil, 1.2, 0.35);
-              var cnt = e.phase === 2 ? 12 : 8;
-              for (var bn = 0; bn < cnt; bn++) {
-                var ang = (bn / cnt) * Math.PI * 2;
-                var bm = buildProjectile('orb', Math.cos(ang), Math.sin(ang));
-                bm.position.set(e.x, 1.2, e.z);
-                worldGroup.add(bm);
-                state.projectiles.push({
-                  fromPlayer: false, mesh: bm, x: e.x, z: e.z,
-                  vx: Math.cos(ang) * 8.5, vz: Math.sin(ang) * 8.5, dmg: Math.round(e.damage * 0.6), life: 2.0
-                });
-              }
-            } else {
-              e.cd = 4.5;
-              startAttack(e.mesh, 1.25);
-              AudioSys.play('windup', { x: e.x, z: e.z, rate: 0.84 });
-              var tx = player.x, tz = player.z;
-              addTelegraph(tx, tz, 3.0, 0.75, 0xff2200);
-              setTimeout(function () {
-                if (state.phase === 'playing' && bossRef.hp > 0) {
-                  if (!isBlocked(tx, tz, 0.6)) { bossRef.x = tx; bossRef.z = tz; }
-                  triggerExplosion(bossRef.x, bossRef.z, 3.0, Math.round(bossRef.damage * 1.2), false, 3.0, 'Mahzen Gardiyanının sıçrayışı');
-                }
-              }, 720);
-            }
-          }
-        } else {
-          if (dist > e.attackRange) {
-            moveWithSlide(e, (edx / dist) * e.moveSpeed * mutSpd * dt, (edz / dist) * e.moveSpeed * mutSpd * dt, 0.42);
-          } else if (e.cd <= 0) {
-            e.cd = 1.15;
-            startAttack(e.mesh, 0.45);
-            AudioSys.play('boneSwing', { x: e.x, z: e.z });
-            addTelegraph(e.x + (edx / dist) * 0.9, e.z + (edz / dist) * 0.9, 1.1, 0.25, 0xff4433);
-            damagePlayer(e.damage, 'İskelet Savaşçının kılıcı');
-          }
+        // Köşeyi dönünce hemen unutmaz: son görüşten sonra HUNT_SEC boyunca peşinden gelir
+        if (vis && dist <= e.aggroRange) e.hunt = HUNT_SEC; else e.hunt -= dt;
+        if (e.act) stepAttack(e, dt);
+        else if (e.hunt > 0) {
+          e.rotY = Math.atan2(edx, edz);
+          if (e.cd > 0) e.cd -= dt * (e.isBoss && e.phase === 2 ? 1.5 : 1.0);
+          var spd = e.moveSpeed * mutSpd;
+          if (e.type === 'bloat_zombie') zombieAI(e, dist, spd, dt);
+          else if (e.type === 'bone_archer') archerAI(e, dist, edx, edz, vis, spd, dt);
+          else if (e.isBoss) bossAI(e, dist, edx, edz, vis, spd, dt);
+          else skeletonAI(e, dist, edx, edz, vis, spd, dt);
         }
-        e.mesh.position.set(e.x, 0, e.z);
+        if (e.isBoss && !e.hop && dist < 1.4 && player.dashTimer <= 0) moveWithSlide(player, edx * (1.4 - dist) * Math.min(1, dt * 10), edz * (1.4 - dist) * Math.min(1, dt * 10), 0.42); // gardiyanın içinden yürünmez
+        e.mesh.rotation.y = e.rotY;
+        e.mesh.position.set(e.x, e.hop || 0, e.z);
       }
+      separateEnemies(dt);
       processDeaths();
 
       // Projectiles
