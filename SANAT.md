@@ -37,7 +37,7 @@ Mezarların yarısı boş. Biri ölüleri topluyor ve sen bir fenerle aşağı i
 | Yıkama odası | ortada gider, taşa oyulmuş oluklar, asılı bezler |
 | Kemik odası | duvarda kafatasları, yerde kemik |
 | Yakma odası | is, ılık kül, bir yere varmayan ayak izleri |
-| Gardiyanın odası | mum halkası; o uyanınca mumlar söner |
+| Merdiveni tutanın odası | mum halkası; o uyanınca mumlar söner |
 
 Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin içi ne sunağı olduğunu söyler (kan, köz, göz).
 
@@ -46,6 +46,7 @@ Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin iç
 - **Kefenli:** iki büklüm, gözleri solgun.
 - **Kör Okçu:** başında çuval. Gözü yok, seni duyunca okunun ucu yanar.
 - **Şişkin:** yüzü kapanmış. İçindeki gaz tutuşunca derisinden ışık sızar.
+- **Bekçi:** gardiyanın olmadığı katlarda merdiveni tutan iri Kefenli ya da Okçu. Aynı beden, daha büyük; onu odası ve anahtar sesi ele verir.
 - **Mahzen Gardiyanı:** demir kafes maske, uzun kollar, sırtında topladığı ölüler.
 
 ## Ses
