@@ -7,6 +7,7 @@ Tarayıcıda oynanan, izometrik bir zindan aksiyon oyunu. Mezarların yarısı b
 - Telefonda ve bilgisayarda, kurulum olmadan oynanır. Dikey ve yatay ekranı destekler.
 - Koşular kısa: 2 kat, 4 kat ya da ölene kadar.
 - Odaların yeri, düşmanlar ve ganimet her seferinde rastgele kurulur.
+- Koşun kendiliğinden kaydedilir. Tarayıcıyı kapatıp ertesi gün açınca aynı katta, aynı yerden sürer.
 - Modeller, dokular, sesler ve müzik koddan üretilir. Depoda hiç resim ya da ses dosyası yok.
 - Oyunun dili Türkçe.
 
@@ -26,7 +27,7 @@ Sonra bilgisayarda `http://localhost:8000`, aynı ağdaki telefonda `http://<bil
 
 **Gerekenler:**
 
-- **İnternet:** Three.js jsDelivr'dan, yazı tipi Google Fonts'tan yüklenir. Three.js inmezse oyun açılmaz.
+- **İnternet:** Three.js jsDelivr'dan, yazı tipi Google Fonts'tan yüklenir. Three.js inmezse oyun açılmaz. Kayıt için kullanılan Dexie de jsDelivr'dan gelir, o inmezse oyun açılır ve kayıt `localStorage`'da sürer.
 - **WebGL 2 ve import map destekleyen güncel bir tarayıcı:** iPhone ve iPad'de iOS 16.4 ya da üstü.
 
 ## Nasıl oynanır
@@ -135,7 +136,18 @@ Düşman öldürmek 25 puan ve seri başına 5 puan, bekçi 200, gardiyan 500 pu
 - **Görüntü:** Otomatik, Yüksek, Orta, Düşük. Otomatik, çözünürlüğü cihazın hızına göre ayarlar.
 - **Parlaklık:** Normal, Açık, Çok açık. Aydınlık bir yerde oynarken işe yarar.
 
-Rekor, ayarlar ve ilk oyun ipuçlarının gösterilip gösterilmediği yalnız kendi tarayıcında (`localStorage`) durur. Koşunun ortasında kayıt yoktur: sayfayı kapatırsan koşu biter.
+Rekor, ayarlar ve ilk oyun ipuçlarının gösterilip gösterilmediği yalnız kendi tarayıcında (`localStorage`) durur.
+
+## Kayıt
+
+- **Otomatik:** beş saniyede bir, kat değişince, merdiven açılınca, duraklatınca ve sayfadan çıkarken. Menüdeki **Devam Et** aynı karaktere, aynı kata ve aynı yere döner: canın, eşyaların, düşmanların kalan canı, açtığın harita ve yerdeki ganimet olduğu gibi durur.
+- **Elle:** duraklat ekranındaki **Kaydet / Yükle** ile üç yer. Yükleme menüden ve ölüm ekranından da yapılır.
+- **Yeni Oyun:** yeni bir karakterle en baştan başlar. Otomatik kaydın yerini alır, elle kaydettiklerin kalır.
+- **Ölünce ya da kazanınca** otomatik kayıt silinir, çünkü koşu bitmiştir. Elle kaydettiklerin kalır ve yeniden yüklenebilir.
+- **Dövüşün ortasında kapatırsan** dövüşe dönersin: havadaki oklar ve yarım kalmış saldırılar silinir, 1,5 saniye hasar almazsın. Telefon tarayıcıyı habersiz öldürürse en çok son beş saniye kaybolur.
+- **Lanet ekranında kapatırsan** aynı iki lanet gelir.
+
+Kayıtlar yalnız o cihazda ve o tarayıcıda durur, başka cihaza geçmez. Site verilerini silersen giderler. Gizli sekmede sekmeyle birlikte silinir. Safari, uzun süre açılmayan sitelerin verisini kendiliğinden silebilir.
 
 ## Geri bildirim
 
@@ -152,17 +164,19 @@ Oyun kendiliğinden bir şey göndermez. **E-postada aç** metni e-posta uygulam
 | `AGENTS.md` | Kodda çalışacak yapay zekâ araçları ve geliştiriciler için kılavuz |
 | `CLAUDE.md` | Claude Code'a özel notlar, `AGENTS.md`'yi içeri alır |
 
-Düz JavaScript ve [Three.js](https://threejs.org/) 0.187.0 kullanır. Koda dokunacaksan önce [AGENTS.md](AGENTS.md)'yi, görüntüye ya da metne dokunacaksan [SANAT.md](SANAT.md)'yi oku.
+Düz JavaScript, [Three.js](https://threejs.org/) 0.187.0 ve kayıt için [Dexie](https://dexie.org/) 4.4.7 kullanır. Koda dokunacaksan önce [AGENTS.md](AGENTS.md)'yi, görüntüye ya da metne dokunacaksan [SANAT.md](SANAT.md)'yi oku.
 
 ## Durum ve bilinen eksikler
 
 - Dokunmatik kontroller masaüstünde benzetimle denendi. Gerçek telefonda ve gerçek ekran kartında hız ölçülmedi, seslerin kulağa gelişi değerlendirilmedi.
 - Zorluk eğrisi botla ölçüldü, insan eliyle denenmedi.
+- Kayıt masaüstü Chromium'da, telefon boyutları benzetilerek denendi. Gerçek iPhone'da ve Safari'de denenmedi.
 - Otomatik test yok.
 
 ## Lisanslar
 
-Depoda henüz bir lisans dosyası yok. Oyunun yüklediği iki dış kaynak:
+Depoda henüz bir lisans dosyası yok. Oyunun yüklediği üç dış kaynak:
 
 - **Three.js:** MIT
+- **Dexie:** Apache 2.0
 - **Grenze** (Omnibus-Type): SIL Open Font License 1.1

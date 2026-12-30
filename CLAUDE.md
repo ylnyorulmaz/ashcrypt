@@ -13,6 +13,7 @@ Claude Code için notlar. Projenin haritası, kuralları, test yolu ve tuzaklar�
 | Görsel, arayüz rengi, oyun içi metin, ses | `SANAT.md` tamamı, sonra ilgili bölüm |
 | Dövüş, düşman, denge | `BALANCE`, bölüm 8 ve 9, `updatePlaying` |
 | Kontroller, butonlar, ekranlar | Bölüm 12 ve 13, `<style>` içindeki `body.touch` ve `@media` kuralları |
+| Kayıt, menü, yeni karakter | Bölüm 15 tamamı, `startRun`, AGENTS.md'de "Koşu kaydı" |
 | Harita, oda, kat geçişi | Bölüm 6 ve 7, `buildFloorArt`, `clearWorld` |
 | Oyuncuya ne söylendiği | `README.md`, `paintControls`, `updateGoal` |
 
@@ -49,7 +50,7 @@ Tarayıcı aracın varsa kullan, yalnız kodu okuyarak "çalışıyor" deme.
 - Ekran görüntüsü al ve ona gerçekten bak: görsel hatalar konsola düşmez.
 - Oyunu kancalı geçici kopyayla (AGENTS.md, "İç değerlere ulaşma") istediğin ana getir. Elle oraya kadar oynamak gerekmez.
 - Buton ve tuş denerken gerçek girdi olayı gönder. Fonksiyonu konsoldan çağırmak, bağlantının bozuk olduğunu göstermez. Yürürken çalışmayan butonlar bir keresinde bu yüzden gözden kaçtı.
-- jsDelivr'a çıkamayan bir ortamda Three.js'i `npm`'deki `three` paketinin aynı sürümünden, geçici kopyada yerel adresle ver. Depodaki adresi değiştirme.
+- jsDelivr'a çıkamayan bir ortamda Three.js'i `npm`'deki `three` paketinin aynı sürümünden, geçici kopyada yerel adresle ver (Dexie için `dexie` paketinin `dist/dexie.min.js` dosyası). Depodaki adresi değiştirme.
 - Tarayıcı açamıyorsan bunu sonuçta açıkça yaz.
 
 ## Bitirirken

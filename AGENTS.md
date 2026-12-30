@@ -6,9 +6,9 @@ Bu dosyayla kod çelişirse kod doğrudur. Çelişkiyi görürsen dosyayı da d�
 
 ## Kısaca
 
-- Oyunun tamamı tek dosyada: `index.html` (yaklaşık 4.410 satır, 358 KB). CSS, HTML, oyun mantığı, gölgelendiriciler, modeller ve ses hep orada.
+- Oyunun tamamı tek dosyada: `index.html` (yaklaşık 4.740 satır, 380 KB). CSS, HTML, oyun mantığı, gölgelendiriciler, modeller ve ses hep orada.
 - Derleme adımı, `package.json`, paket, otomatik test ve CI yok. Bunları ekleme, gerekiyorsa önce sor.
-- Dışarıdan yalnız iki şey yüklenir: Three.js 0.187.0 (jsDelivr, sürüm sabit) ve Grenze yazı tipi (Google Fonts).
+- Dışarıdan yalnız üç şey yüklenir: Three.js 0.187.0 ve Dexie 4.4.7 (jsDelivr, sürümler sabit), Grenze yazı tipi (Google Fonts). Dexie açılıştan sonra yüklenir, gelmezse oyun onsuz çalışır.
 - Dil Türkçe: oyundaki bütün yazılar, kod yorumları, belgeler, commit ve PR metinleri. Değişken ve fonksiyon adları çoğunlukla İngilizce.
 - `main` yayındaki sürümdür: <https://ylnyorulmaz.com/ashcrypt/>. `main`'e giren hata oyuncuya gider.
 
@@ -47,7 +47,7 @@ Satır numaraları her değişiklikte kayar, o yüzden burada yok. Yukarıdaki k
 
 **`<style>`:** iki katmandır. İlk kısım yerleşim ve ölçüler, `Zifir: süs yok.` yorumundan sonrası renk ve yüzeylerdir ve ilk kısmı ezer. Renk değiştirirken ikinci kısma bak: `:root` iki yerde tanımlı, geçerli olan ikincisi.
 
-**`<body>`:** simgeler (`<symbol id="i-…">`), `#game-canvas`, HUD ve tam ekranlar (`#start-screen`, `#mutator-screen`, `#pause-screen`, `#end-screen`, `#feedback-screen`).
+**`<body>`:** simgeler (`<symbol id="i-…">`), `#game-canvas`, HUD ve tam ekranlar (`#start-screen`, `#mutator-screen`, `#pause-screen`, `#save-screen`, `#end-screen`, `#feedback-screen`).
 
 **Oyun kodu:** tek bir `window.onload` fonksiyonunun içinde. Bölümler dosyadaki sırayla:
 
@@ -71,6 +71,7 @@ Satır numaraları her değişiklikte kayar, o yüzden burada yok. Yukarıdaki k
 | 12 | Girdi | `keys`, `joy`, `control`, `readMoveDir`, `paintControls`, `issueDesktopClick` |
 | 13 | Oyun akışı ve ekranlar | `showScreen`, `setPause`, `startRun`, `openMutatorScreen`, `endGame`, `press`, `goMenu`, `openFeedback`, `feedbackInfo` |
 | 14 | Kare döngüsü | `updatePlaying`, `audioFrame`, `animate` |
+| 15 | Kayıt, devam etme, kayıt ekranı ve menü | `snapshot`, `placeSave`, `saveTick`, `writeSave`, `openSaves`, `resumeRun`, `paintMenu`, `paintSaves` |
 
 5 numaralı bölüm yok, yerini A-E aldı.
 
@@ -112,7 +113,16 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Ses.** Sesler `DEF` içinde tanımlıdır: `ad: [çeşit sayısı, tepe seviyesi, yankı payı, en kısa aralık, kurucu]`. `AudioSys.play('ad', { x, z })` konum verilince uzaklık ve yönle çalar. Tarayıcı kuralı gereği ses ilk dokunuşta açılır.
 
-**Kayıt.** Yalnız `localStorage`: `ashcrypt_best` (rekor), `ashcrypt_gfx` (görüntü), `ashcrypt_isik` (parlaklık), `ashcrypt_ogrendi` (ilk ipuçları gösterildi), `ashcrypt_turler` (hangi düşmanın ipucu gösterildi). Adlarını değiştirirsen oyuncunun rekoru ve ayarı kaybolur.
+**Ayarlar.** `localStorage`: `ashcrypt_best` (rekor), `ashcrypt_gfx` (görüntü), `ashcrypt_isik` (parlaklık), `ashcrypt_ogrendi` (ilk ipuçları gösterildi), `ashcrypt_turler` (hangi düşmanın ipucu gösterildi). Adlarını değiştirirsen oyuncunun rekoru ve ayarı kaybolur. Oyun kodundaki `localStorage` tarayıcınınki değil, en üstte tanımlı sarmalayıcıdır: depo kapalı ya da doluyken hata atmaz.
+
+**Koşu kaydı.** Dört yer var: `auto`, `k1`, `k2`, `k3`. Bir kayıt düz veridir: `{ slot, v, savedAt, hero, run, player, floor }`.
+
+- `hero` karakterin koşudan ayrı bilgisidir (`state.hero`, `newHero`). Karaktere kalıcı bir şey eklenecekse yeri orasıdır.
+- `run`, `player` ve düşmanlar `plain` ile alınır: `RUN_SKIP`, `PLAYER_SKIP`, `ENEMY_SKIP` dışındaki bütün düz alanlar kendiliğinden kaydolur ve geri gelir. Üç boyutlu nesneler düşer, `placeSave` onları yeniden kurar.
+- `floor` haritanın kendisidir, tohum yoktur. Merdiveni tutan `floor.boss` sırasıyla hatırlanır. `buildFloor(saved)` yalnız taşı kurar (süs haritadan türediği için aynı çıkar), içini `placeSave` doldurur.
+- Asıl depo Dexie (`ashcrypt` veritabanı, `saves` tablosu). Evre değişimlerinde, elle kayıtta ve sayfadan çıkarken aynı kayıt `localStorage`'a da (`ashcrypt_kayit_<yer>`) yazılır, çünkü kapanan sekmede yalnız o yazma kesin biter. Açılışta yeni olan geçerlidir.
+- Silinen kayıt `empty: true` ile yazılır. Satırı gerçekten silme: öbür depodaki eski kopya geri gelir.
+- Otomatik kaydı tek yer başlatır: `animate` içindeki `saveTick`. Yeni bir kayıt anı gerekiyorsa oradaki `key`'e ekle.
 
 ## Uyulacak kurallar
 
@@ -156,6 +166,12 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Yeni lanet.** `BALANCE.mutators`'a ekle, `<symbol id="i-…">` simgesini çiz, etkisini `state.mutator === '…'` denetimiyle yaz (`getPlayerStats`, `damagePlayer`, `rollRarity`, `finishDeath`, `updatePlaying` örnek).
 
+**`state`, `player` ya da düşmana yeni alan.** Düz veriyse kayda kendiliğinden girer, bir şey yapma. Kaydolmaması gerekiyorsa (süren efekt, başka nesneye bağ) ilgili `SKIP` listesine ekle. Eski kayıtta bu alan yoktur, o yüzden kod yokluğunda da çalışmalı.
+
+**Kata yeni bir nesne türü** (tuzak, sandık gibi). `state`'teki dizisini `RUN_SKIP`'e, içeriğini `snapshot`'taki `floor`'a, ağını kuran satırı `placeSave`'e ekle. Yeni düşman türü için ek iş yok, `placeSave` onu `spawnEnemy` ile kurar.
+
+**Kaydın biçimini değiştirme.** Eski kayıt açılamayacaksa `SAVE_V`'yi artır ve `goodSave`'e gelmeden eskisini yeni biçime çevir.
+
 **Yeni ses.** `DEF`'e satır ekle, `AudioSys.play` ile çağır.
 
 **Yeni efekt ağı.** `FX` içinde ağı kurmak yetmez, `attach` ve `meshes` listelerine de ekle. Yoksa hesaplanır ama hiç çizilmez.
@@ -179,6 +195,7 @@ Otomatik test yok. "Çalışıyor" demek için oyunu açıp denemek gerekir.
 | Kontroller, HUD, ekranlar | 1366x768, 390x844 ve 844x390 boyutları. Dokunma benzetiminde çubuk basılıyken bütün butonlar |
 | Dövüş, düşman, denge | Üç mod, üç silah, bir gardiyan dövüşü, dövüş ortasında duraklatma |
 | Harita, kat geçişi | Birkaç kat üst üste inme, merdiven ve lanet ekranı, Ana Menü'ye dönüp yeniden başlama |
+| Kayıt, `state`, `player`, düşman alanları | Dövüşte, yarı canlı gardiyanda, merdiven açıkken ve lanet ekranında sekmeyi gerçekten kapatıp açma. Dexie engelliyken ve depo kapalıyken açılış. Ölümden sonra Devam Et'in kalkması |
 | Görsel | Üç parlaklık, "Düşük" görüntü, karanlıktaki düşmanın gözü ve yerdeki işaretler |
 | Ses | İlk dokunuşta açılma, `M`, sekme arka plandayken susma |
 
@@ -208,6 +225,7 @@ Sonra konsolda örneğin `__G.startRun('quick')`, `__G.spawnStairs(__G.player.x 
 - **Diziyi sondan dolaş.** Mermi, küp ve düşman dizileri dolaşılırken kısalabilir.
 - **Sabit sınırlar.** Aynı anda 6 geçici ışık (`DYN`), 420 parçacık, 34 temas gölgesi, 24 çift göz. Aşınca hata çıkmaz, fazlası görünmez ya da en eskisi silinir.
 - **Bir kare içinde iki sistem aynı değeri yazabilir.** Şişkin'in fitil parıltısını `animRig`, saldıran düşmanın göz kızarmasını `stepAttack` yazar (`uHeat`).
+- **Kayıt ekranı alttakini gizler.** `showSaves` geldiği ekranı kapatır, `hideSaves` geri açar. Üst üste iki tam ekran açık kalırsa yazılar birbirine karışır.
 - **Kullanılmayan kalıntılar.** Müzikte `NEY`, `TAN`, `OST`, `BOS` dizileri, `tek`, `tan`, `ney` sesleri ve `spawnBurst` artık çağrılmıyor. Bazı adlar ve yorumlar da eski stilden kalma ("kontur", "yıldız"), geçerli kural SANAT.md'dedir.
 
 ## Bilinen eksikler
