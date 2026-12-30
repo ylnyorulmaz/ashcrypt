@@ -181,8 +181,9 @@ function updatePlaying(dt) {
     e.mesh.visible = vis;
     if (vis) {
       var nd = Math.hypot(e.x - player.x, e.z - player.z), at = e.act;
-      e.mesh.position.set(e.x, e.hop || 0, e.z); e.near = lerp(e.near || 0, nd < e.aggroRange ? 1 : 0, Math.min(1, dt * 3));
-      animRig(e.mesh, e.x, e.z, dt, state.time, { fuse: e.fuseTimer > 0 ? 1 - e.fuseTimer / e.fuseDur : 0, near: e.near });
+      e.mesh.position.set(e.x, (e.hop || 0) - (e.rise || 0) * 1.9, e.z); e.near = lerp(e.near || 0, nd < e.aggroRange ? 1 : 0, Math.min(1, dt * 3));
+      animRig(e.mesh, e.x, e.z, dt, state.time, { fuse: e.fuseTimer > 0 ? 1 - e.fuseTimer / e.fuseDur : 0, near: e.near, wail: at && at.raise && !at.done, open: at || e.stun > 0 });
+      if (e.elite) eliteGlow(e, dt);
       if (e.type === 'bone_archer') e.mesh.userData.rig.mat.uniforms.uEm.value = at && !at.done ? Math.min(1, at.t / at.wind * 1.6) : 0; // kirişteki ok ucu karanlıkta görünür
     }
 
@@ -196,6 +197,7 @@ function updatePlaying(dt) {
       e.fuseTimer -= dt; moveMark(e.fuseMark, e.x, e.z);
       if (e.fuseTimer <= 0) { e.burst = true; killEnemy(e); continue; }
     }
+    if (e.rise > 0) e.rise = Math.max(0, e.rise - dt / 0.7);
     if (e.stun > 0) { e.stun -= dt; cancelAttack(e); continue; }
 
     var edx = player.x - e.x, edz = player.z - e.z;
@@ -220,6 +222,9 @@ function updatePlaying(dt) {
       var spd = e.moveSpeed * mutSpd;
       if (e.type === 'bloat_zombie') zombieAI(e, dist, spd, dt);
       else if (e.type === 'bone_archer') archerAI(e, dist, edx, edz, vis, spd, dt);
+      else if (e.type === 'crawler') crawlerAI(e, dist, edx, edz, vis, spd, dt);
+      else if (e.type === 'lid_bearer') lidAI(e, dist, edx, edz, vis, spd, dt);
+      else if (e.type === 'mourner') mournerAI(e, dist, edx, edz, vis, spd, dt);
       else if (e.isBoss) bossAI(e, dist, edx, edz, vis, spd, dt);
       else skeletonAI(e, dist, edx, edz, vis, spd, dt);
     }
@@ -227,6 +232,7 @@ function updatePlaying(dt) {
     e.mesh.rotation.y = e.rotY;
     e.mesh.position.set(e.x, e.hop || 0, e.z);
   }
+  stepRisers(dt);
   separateEnemies(dt);
   processDeaths();
 

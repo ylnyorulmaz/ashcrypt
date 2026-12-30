@@ -18,24 +18,27 @@ var BALANCE = {
   /* Kat planı: her satır bir kat.
      count: oda başına en az ve en çok düşman. İlk oda hep en azdan başlar.
      mix: tür ve ağırlığı. Yeni yaratığı bir kata sokmak için adını buraya yaz.
-     intro: bu katta ilk kez çıkan tür; ilk odada tek başına tanıtılır.
+     intro: bu katta ilk kez çıkan türler; sırayla ilk odalarda tek başına tanıtılır.
      keeper: merdiveni tutan. 'crypt_warden' gardiyandır, başka bir tür yazılırsa o türün iri bekçisi olur.
-     guards: bekçinin yanındaki düşman sayısı. hp, dmg: can ve hasar çarpanı. */
+     guards: bekçinin yanındaki düşman sayısı. hp, dmg: can ve hasar çarpanı.
+     elite: bir düşmanın seçkin çıkma olasılığı. ambush: boş görünen pusu odası sayısı. */
   depth: {
     quick: [
       { count: [1, 3], mix: { skeleton_warrior: 3, bone_archer: 1 }, keeper: 'skeleton_warrior', guards: 1, hp: 0.90, dmg: 0.85 },
-      { count: [2, 4], mix: { skeleton_warrior: 3, bone_archer: 2, bloat_zombie: 2 }, intro: 'bloat_zombie', keeper: 'crypt_warden', guards: 0, hp: 1.35, dmg: 1.20 }
+      { count: [2, 4], mix: { skeleton_warrior: 3, bone_archer: 2, bloat_zombie: 2, crawler: 2 }, intro: ['bloat_zombie', 'crawler'], keeper: 'crypt_warden', guards: 0, hp: 1.35, dmg: 1.20, elite: 0.08, ambush: 1 }
     ],
     standard: [
       { count: [1, 2], mix: { skeleton_warrior: 1 }, keeper: 'skeleton_warrior', guards: 0, hp: 0.80, dmg: 0.75 },
-      { count: [2, 3], mix: { skeleton_warrior: 3, bone_archer: 2 }, intro: 'bone_archer', keeper: 'bone_archer', guards: 1, hp: 1.10, dmg: 1.00 },
-      { count: [3, 4], mix: { skeleton_warrior: 3, bone_archer: 2, bloat_zombie: 2 }, intro: 'bloat_zombie', keeper: 'skeleton_warrior', guards: 2, hp: 1.45, dmg: 1.20 },
-      { count: [3, 5], mix: { skeleton_warrior: 3, bone_archer: 3, bloat_zombie: 2 }, keeper: 'crypt_warden', guards: 0, hp: 1.80, dmg: 1.40 }
+      { count: [2, 3], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2 }, intro: ['bone_archer', 'crawler'], keeper: 'bone_archer', guards: 1, hp: 1.10, dmg: 1.00 },
+      { count: [3, 4], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2, bloat_zombie: 2, lid_bearer: 1 }, intro: ['bloat_zombie', 'lid_bearer'], keeper: 'lid_bearer', guards: 1, hp: 1.45, dmg: 1.20, elite: 0.08, ambush: 1 },
+      { count: [3, 5], mix: { skeleton_warrior: 3, bone_archer: 3, crawler: 2, bloat_zombie: 2, lid_bearer: 2, mourner: 1 }, intro: ['mourner'], keeper: 'crypt_warden', guards: 0, hp: 1.80, dmg: 1.40, elite: 0.14, ambush: 1 }
     ],
-    // Sonsuz, Standart'ın dört katıyla başlar. Sonrası: her katta can ve hasar artar, iki katta bir oda bir kişi kalabalıklaşır (en çok maxCount), dört katta bir gardiyan çıkar.
-    endless: { hp: 0.28, dmg: 0.18, maxCount: 7, wardenEvery: 4 }
+    // Sonsuz, Standart'ın dört katıyla başlar. Sonrası: her katta can, hasar ve seçkin oranı (en çok maxElite) artar, iki katta bir oda bir kişi kalabalıklaşır (en çok maxCount), dört katta bir gardiyan çıkar.
+    endless: { hp: 0.28, dmg: 0.18, maxCount: 7, elite: 0.03, maxElite: 0.35, wardenEvery: 4, keepers: ['skeleton_warrior', 'bone_archer', 'lid_bearer'] }
   },
   keeper: { hp: 3, dmg: 1.2, size: 1.28, windMult: 1.35 }, // merdiven bekçisi: iri, dayanıklı, ama daha yavaş kaldırır
+  elite: { hp: 2.1, dmg: 1.15, size: 1.16, windMult: 1 }, // seçkin: ayrıca türünün saldırısını iki kat yapar (AI fonksiyonlarındaki e.elite)
+  ambush: { extra: 0, warnSec: 1.15, stepSec: 0.22, damage: 8 }, // pusu: odadaki en çok düşman + extra kişi, işaretten warnSec sonra topraktan çıkar
   floorScaling: {
     lootStatPerFloor: 0.18,
     goldPerFloor: 0.30
@@ -55,6 +58,22 @@ var BALANCE = {
       name: 'Şişkin', hp: 72, damage: 28, moveSpeed: 2.9,
       aggroRange: 9.5, triggerRange: 2.2, fuseSec: 0.95, deathFuseSec: 0.55, explosionRadius: 3.2,
       friendlyFireRatio: 0.5, goldDrop: [7, 14], lootChance: 0.25
+    },
+    // Sürünen: dümdüz atılır, sonra yerde açık kalır. leap: atılma boyu, leapSec: süresi
+    crawler: {
+      name: 'Sürünen', hp: 34, damage: 13, moveSpeed: 4.9,
+      aggroRange: 11, attackRange: 4.4, telegraphSec: 0.60, recoverSec: 1.00, attackCooldown: 0.50, leap: 5.0, leapSec: 0.26
+    },
+    // Kapak Taşıyan: önden gelen vuruşun yalnız guard kadarı geçer. Kapağı kaldırınca ve indirince açılır. turn: saniyede dönüş (radyan)
+    lid_bearer: {
+      name: 'Kapak Taşıyan', hp: 80, damage: 20, moveSpeed: 2.9,
+      aggroRange: 10.5, attackRange: 2.4, telegraphSec: 0.85, recoverSec: 1.30, attackCooldown: 0.80, guard: 0.25, turn: 2.4
+    },
+    // Ağıtçı: uzak durur, ayağının altından el çıkarır, ölü kaldırır. Vurulunca ağıtı kesilir.
+    mourner: {
+      name: 'Ağıtçı', hp: 46, damage: 14, moveSpeed: 3.2,
+      aggroRange: 12.5, attackRange: 9.5, retreatDist: 5.0, telegraphSec: 1.05, recoverSec: 0.40, attackCooldown: 1.40,
+      handRadius: 1.6, raiseSec: 1.80, raiseGap: 9, raiseMax: 2
     }
   },
   boss: {

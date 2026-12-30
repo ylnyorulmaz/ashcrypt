@@ -69,7 +69,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 | `kopru.js` | Oyunla görselin bağlandığı yer, kapak | `hitReact`, `slashFx`, `buildTitleScene`, `heroFall`, `endFrame` |
 | `harita.js` | Harita üretimi, çarpışma, yol bulma | `generateDungeon`, `hasLineOfSight`, `isBlocked`, `walkClear`, `findPath`, `moveWithSlide`, `clearWorld` |
 | `kat.js` | Katı planla, kur ve doldur | `floorPlan`, `buildFloor` |
-| `dusman.js` | Düşmanlar, saldırılar, gardiyan, ganimet | `spawnEnemy`, `spawnKeeper`, `beginAttack`, `stepAttack`, `chase`, `skeletonAI`, `archerAI`, `zombieAI`, `bossAI`, `spawnLoot` |
+| `dusman.js` | Düşmanlar, saldırılar, gardiyan, ganimet | `spawnEnemy`, `spawnKeeper`, `beginAttack`, `stepAttack`, `chase`, `spawnMaybeElite`, `stepRisers`, `skeletonAI`, `archerAI`, `zombieAI`, `crawlerAI`, `lidAI`, `mournerAI`, `bossAI`, `spawnLoot` |
 | `dovus.js` | Dövüş ve hasar | `damagePlayer`, `damageEnemy`, `rawDamage`, `killEnemy`, `processDeaths`, `lightCurse`, `stepCurse`, `performBasicAttack`, `performSpecial`, `performDash` |
 | `arayuz.js` | Etkileşim kartı ve HUD | `interactPrimary`, `updateInteractCard`, `updateHUD`, `showBanner`, `updateGoal` |
 | `arayuz.js` | Mini harita | `updateMinimap` |
@@ -90,7 +90,9 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 
 **Harita.** Hızlı modda 36x36 karo ve en çok 7 oda, diğerlerinde 44x44 ve en çok 10 oda. İlk oda başlangıçtır, odalar kurulunca başlangıca yürüme uzaklığına göre dizilir (`buildFloor`): `rooms[1]` en yakını, sonuncusu merdiveni tutanın odasıdır.
 
-**Derinlik.** Bir katta kimin, kaç tane ve ne güçte çıkacağı `BALANCE.depth` tablosunda, satır başına bir kattır. `floorPlan` satırı seçer, Sonsuz'da liste bitince formülle sürdürür. Sonuç `state.plan`'dadır, `spawnEnemy` can ve hasarı oradan alır. `state.boss` merdiveni tutandır: gardiyan (`isBoss`) ya da iri bir düşman (`keeper`, `spawnKeeper`). Yalnız gardiyana özgü işler `isBoss`'a, merdiveni tutana özgü işler `e === state.boss`'a bakar.
+**Derinlik.** Bir katta kimin, kaç tane ve ne güçte çıkacağı `BALANCE.depth` tablosunda, satır başına bir kattır. `floorPlan` satırı seçer, Sonsuz'da liste bitince formülle sürdürür. Sonuç `state.plan`'dadır, `spawnEnemy` can ve hasarı oradan alır. `state.boss` merdiveni tutandır: gardiyan (`isBoss`) ya da iri bir düşman (`keeper`, `spawnKeeper`). Yalnız gardiyana özgü işler `isBoss`'a, merdiveni tutana özgü işler `e === state.boss`'a bakar. Seçkinler (`elite`) `spawnMaybeElite` ile, planın `elite` olasılığıyla çıkar.
+
+**Pusu ve topraktan çıkış.** `buildFloor` bir odayı boş bırakıp `state.ambush`'a yazar. `stepRisers` oyuncu odaya girince yere halka koyar (`riseLater`), süre dolunca düşmanı çıkarır (`riseNow`), hepsi ölünce eşya bırakır. Ağıtçı da ölü kaldırırken `riseNow` kullanır, o düşman `summoned` olur ve puan, altın, eşya vermez.
 
 **Görünürlük oynanışın parçasıdır.** `updatePlaying`, düşmanın `mesh.visible` değerini `hasLineOfSight` ve fener menzili (`torchRadius`) ile her karede yazar. Hedef seçme, otomatik vurma, tıklama ve mini harita bu değere bakar. Görsel bir iş için elle değiştirme.
 
@@ -104,7 +106,9 @@ ringMark(e, a, 0.95, 1.25); // yerdeki halka: bedenden uzaklık, yarıçap
 beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 ```
 
-`wind` uyarı süresi, `rest` vuruştan sonraki açık an, `gap` sonraki saldırıya kadar bekleme. İsteğe bağlı `during`, uyarı sırasında her karede çalışır. Süreler oyun saatinde akar, duraklatınca durur. Sersemleyen düşmanın saldırısı `cancelAttack` ile düşer. Şişkin bunun yerine fitil kullanır (`lightFuse`).
+`wind` uyarı süresi, `rest` vuruştan sonraki açık an, `gap` sonraki saldırıya kadar bekleme. İsteğe bağlı `during` uyarı sırasında, `after` vuruştan sonra her karede çalışır (Sürünen `after` içinde atılır). Seçkinin ikinci saldırısını `twice(e)` ayarlar. Süreler oyun saatinde akar, duraklatınca durur. Sersemleyen düşmanın saldırısı `cancelAttack` ile düşer. Şişkin bunun yerine fitil kullanır (`lightFuse`).
+
+**Kapak.** `damageEnemy`, hasarı `guardOf(e, kx, kz)` ile çarpar. Kapak Taşıyan saldırmıyorken önden gelen vuruşun `guard` kadarı geçer. Yönsüz hasar (kasırga, patlama, yanık) kapağı aşar. Yeni bir saldırı eklerken vuruşun yönünü ver ki kapak çalışsın.
 
 **Ölüm.** `killEnemy` düşmanı kuyruğa koyar, `processDeaths` döngüler bitince `finishDeath` ile işler. Şişkin ilk ölümde patlamaz: önce şişer, süre dolunca ölür ve patlar.
 
@@ -196,7 +200,7 @@ Otomatik test yok. "Çalışıyor" demek için oyunu açıp denemek gerekir.
 | Değişen | Ayrıca dene |
 |---|---|
 | Kontroller, HUD, ekranlar | 1366x768, 390x844 ve 844x390 boyutları. Dokunma benzetiminde çubuk basılıyken bütün butonlar |
-| Dövüş, düşman, denge | Üç mod, üç silah, bir gardiyan dövüşü, dövüş ortasında duraklatma |
+| Dövüş, düşman, denge | Üç mod, bir pusu, bir seçkin, üç silah, bir gardiyan dövüşü, dövüş ortasında duraklatma |
 | Harita, kat geçişi | Birkaç kat üst üste inme, merdiven ve lanet ekranı, Ana Menü'ye dönüp yeniden başlama |
 | Kayıt, `state`, `player`, düşman alanları | Dövüşte, yarı canlı gardiyanda, merdiven açıkken ve lanet ekranında sekmeyi gerçekten kapatıp açma. Dexie engelliyken ve depo kapalıyken açılış. Ölümden sonra Devam Et'in kalkması |
 | Görsel | Üç parlaklık, "Düşük" görüntü, karanlıktaki düşmanın gözü ve yerdeki işaretler |

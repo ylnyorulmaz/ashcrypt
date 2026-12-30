@@ -11,7 +11,8 @@ function floorPlan() {
   var E = BALANCE.depth.endless, over = f - L.length, last = L[L.length - 1], warden = f % E.wardenEvery === 0;
   return {
     count: [Math.min(E.maxCount - 1, last.count[0] + Math.floor(over / 3)), Math.min(E.maxCount, last.count[1] + Math.floor(over / 2))],
-    mix: last.mix, keeper: warden ? 'crypt_warden' : f % 2 ? 'skeleton_warrior' : 'bone_archer', guards: warden ? 0 : 3,
+    mix: last.mix, keeper: warden ? 'crypt_warden' : E.keepers[f % E.keepers.length], guards: warden ? 0 : 3,
+    elite: Math.min(E.maxElite, last.elite + over * E.elite), ambush: 1,
     hp: last.hp + over * E.hp, dmg: last.dmg + over * E.dmg
   };
 }
@@ -23,8 +24,14 @@ function pickType(mix) {
 function spawnInRoom(rm, type) {
   for (var i = 0; i < 6; i++) {
     var x = (rm.x + 1 + Math.random() * (rm.w - 2)) * TILE_SIZE, z = (rm.z + 1 + Math.random() * (rm.h - 2)) * TILE_SIZE;
-    if (!isBlocked(x, z, 0.5)) return spawnEnemy(type, x, z);
+    if (!isBlocked(x, z, 0.5)) return spawnMaybeElite(type, x, z);
   }
+}
+
+function spawnAlone(rm, type) { // tanıtım: seçkin olmaz, odanın ortasına yakın durur
+  var x = rm.cx * TILE_SIZE, z = rm.cz * TILE_SIZE;
+  if (state.shrines.some(function (s) { return s.x === x && s.z === z; })) z += TILE_SIZE;
+  spawnEnemy(type, x, z);
 }
 
 // saved: kayıttan açılan katın haritası; o zaman yalnız taş kurulur, içini placeSave doldurur (kayit.js)
@@ -74,6 +81,10 @@ function buildFloor(saved) {
     eye: 'Tüm kat haritasını açar ve +%25 Görüş verir.'
   };
   var shrinePlaced = false;
+  // Pusu odası: tanıtım odalarından ve sunaktan uzak, bekçiden önce bir yer
+  var ambushAt = -1, spots = [];
+  for (var ai = (plan.intro ? plan.intro.length : 0) + 2; ai < d.rooms.length - 1; ai++) if (ai !== Math.floor(d.rooms.length / 2)) spots.push(ai);
+  if (plan.ambush && spots.length) ambushAt = spots[Math.floor(Math.random() * spots.length)];
 
   for (var ri = 1; ri < d.rooms.length; ri++) {
     var rm = d.rooms[ri];
@@ -128,8 +139,10 @@ function buildFloor(saved) {
       if (plan.keeper === 'crypt_warden') spawnBoss(rm.cx * TILE_SIZE, rm.cz * TILE_SIZE);
       else spawnKeeper(plan.keeper, rm.cx * TILE_SIZE, rm.cz * TILE_SIZE);
       for (n = 0; n < plan.guards; n++) spawnInRoom(rm, pickType(plan.mix));
-    } else if (ri === 1 && plan.intro) {
-      spawnInRoom(rm, plan.intro);
+    } else if (plan.intro && plan.intro[ri - 1]) {
+      spawnAlone(rm, plan.intro[ri - 1]);
+    } else if (ri === ambushAt) {
+      state.ambush = { room: rm, list: null };
     } else {
       var eCount = ri === 1 ? plan.count[0] : plan.count[0] + Math.floor(Math.random() * (plan.count[1] - plan.count[0] + 1));
       for (n = 0; n < eCount; n++) spawnInRoom(rm, pickType(plan.mix));

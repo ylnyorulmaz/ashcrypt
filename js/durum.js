@@ -38,6 +38,8 @@ var state = {
   hazards: [],
   curseBlasts: [],
   outcome: '', // son koşunun sonucu; boşsa henüz koşu yok
+  risers: [], // topraktan çıkmak üzere olanlar
+  ambush: null,
   nearbyInteract: null,
   rangeRingMesh: null,
   targetRingMesh: null,
