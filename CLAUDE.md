@@ -10,26 +10,26 @@ Claude Code için notlar. Projenin haritası, kuralları, test yolu ve tuzaklar�
 
 | Görev | Önce oku |
 |---|---|
-| Görsel, arayüz rengi, oyun içi metin, ses | `SANAT.md` tamamı, sonra ilgili bölüm |
-| Dövüş, düşman, denge | `BALANCE`, bölüm 8 ve 9, `updatePlaying` |
-| Kontroller, butonlar, ekranlar | Bölüm 12 ve 13, `<style>` içindeki `body.touch` ve `@media` kuralları |
-| Kayıt, menü, yeni karakter | Bölüm 15 tamamı, `startRun`, AGENTS.md'de "Koşu kaydı" |
-| Harita, oda, kat geçişi | Bölüm 6 ve 7, `buildFloorArt`, `clearWorld` |
+| Görsel, arayüz rengi, oyun içi metin, ses | `SANAT.md` tamamı, sonra ilgili dosya |
+| Dövüş, düşman, denge | `denge.js`, `dusman.js`, `dovus.js`, `updatePlaying` |
+| Kontroller, butonlar, ekranlar | `girdi.js`, `akis.js`, `yerlesim.css` içindeki `body.touch` ve `@media` kuralları |
+| Kayıt, menü, yeni karakter | `kayit.js`, `startRun`, AGENTS.md'de "Koşu kaydı" |
+| Harita, oda, kat geçişi | `harita.js`, `kat.js`, `buildFloorArt` |
 | Oyuncuya ne söylendiği | `README.md`, `paintControls`, `updateGoal` |
 
-## `index.html` ile çalışma
+## Kodla çalışma
 
-Dosya tek okumaya sığmaz ve satırları çok uzundur. Bütününü okumaya çalışma.
+Dosyalar kısa, ama satırları çok uzundur. Hepsini birden okumaya çalışma.
 
-1. Bölüm başlıklarını AGENTS.md'deki `grep` komutuyla listele.
-2. Aradığın adı `grep -n` ile bul, çıktıyı `cut -c1-200` ile kırp.
+1. İşin hangi dosyada olduğuna AGENTS.md'deki tablodan bak.
+2. Aradığın adı `grep -rn … js` ile bul, çıktıyı `cut -c1-200` ile kırp.
 3. O satırın çevresini Read aracında `offset` ve `limit` ile oku. Görsel ve ses bölümlerinde 40-60 satırlık parçalar yeter, oyun mantığında 150-200 satır rahat okunur.
 4. Bir fonksiyonu değiştirmeden önce onu çağıran bütün yerleri ara.
 
 Düzenlerken:
 
 - Edit aracında `old_string` olarak uzun satırın tamamını değil, içinde tek geçen kısa bir parçasını ver. Parça birden çok yerde geçiyorsa çevresinden biraz daha ekle.
-- Çok yerde değişiklik gerekiyorsa küçük bir Python betiği kullan ve her parça için `assert s.count(eski) == 1` yaz. Yanlış yere yazılan değişiklik bu dosyada zor fark edilir.
+- Çok yerde değişiklik gerekiyorsa küçük bir Python betiği kullan ve her parça için `assert s.count(eski) == 1` yaz. Yanlış yere yazılan değişiklik uzun satırlarda zor fark edilir.
 - Dosyayı biçimlendirme aracından geçirme ve baştan yazma. Fark okunmaz olur.
 - Gölgelendirici kodu JavaScript metni içindedir. `node --check` oradaki hatayı görmez, yalnız oyunu açınca konsolda çıkar.
 - Bitince `git diff --stat` ile farkın beklediğin kadar olduğuna bak.
@@ -48,7 +48,7 @@ Tarayıcı aracın varsa kullan, yalnız kodu okuyarak "çalışıyor" deme.
 
 - Yerel sunucuyu arka planda başlat, sayfayı aç, konsol hatalarını oku.
 - Ekran görüntüsü al ve ona gerçekten bak: görsel hatalar konsola düşmez.
-- Oyunu kancalı geçici kopyayla (AGENTS.md, "İç değerlere ulaşma") istediğin ana getir. Elle oraya kadar oynamak gerekmez.
+- Oyunu konsoldan (AGENTS.md, "İç değerlere ulaşma") istediğin ana getir. Elle oraya kadar oynamak gerekmez.
 - Buton ve tuş denerken gerçek girdi olayı gönder. Fonksiyonu konsoldan çağırmak, bağlantının bozuk olduğunu göstermez. Yürürken çalışmayan butonlar bir keresinde bu yüzden gözden kaçtı.
 - jsDelivr'a çıkamayan bir ortamda Three.js'i `npm`'deki `three` paketinin aynı sürümünden, geçici kopyada yerel adresle ver (Dexie için `dexie` paketinin `dist/dexie.min.js` dosyası). Depodaki adresi değiştirme.
 - Tarayıcı açamıyorsan bunu sonuçta açıkça yaz.
