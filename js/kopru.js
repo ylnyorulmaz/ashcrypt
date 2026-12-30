@@ -65,7 +65,7 @@ function projectileHitFx(p) { var k = p.mesh.userData.kind, c = k === 'orb' ? PA
 function buildTitleScene() {
   var size = 24, g = new Uint8Array(size * size), x, z, rooms = [{ x: 3, z: 17, w: 2, h: 2, cx: 4, cz: 18 }, { x: 6, z: 5, w: 10, h: 10, cx: 11, cz: 10 }];
   if (!player.weapons.length) player.weapons = [createInitialWeapon(0), createInitialWeapon(1), createInitialWeapon(2)];
-  player.activeSlot = 0; state.floor = 1; state.gridSize = size; state.grid = g; state.explored = new Uint8Array(size * size).fill(1); state.rooms = rooms;
+  player.held = null; player.activeSlot = 0; state.floor = 1; state.gridSize = size; state.grid = g; state.explored = new Uint8Array(size * size).fill(1); state.rooms = rooms;
   clearWorld();
   for (z = 5; z < 15; z++) for (x = 6; x < 16; x++) g[z * size + x] = 1; for (z = 15; z < 21; z++) { g[z * size + 9] = g[z * size + 10] = 1; } for (z = 8; z < 10; z++) for (x = 16; x < 20; x++) g[z * size + x] = 1;
   for (z = 1; z < size - 1; z++) for (x = 1; x < size - 1; x++) if (!g[z * size + x]) { var t = false; for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) if (g[(z + a) * size + x + b] === 1) t = true; if (t) g[z * size + x] = 2; }

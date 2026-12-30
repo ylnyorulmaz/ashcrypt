@@ -12,7 +12,7 @@ var DEXIE_URL = 'https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js';
 var SLOTS = ['auto', 'k1', 'k2', 'k3'], SLOT_NAME = { auto: 'Otomatik', k1: 'Kayıt 1', k2: 'Kayıt 2', k3: 'Kayıt 3' };
 var MODE_NAME = { quick: 'Hızlı Koşu', standard: 'Standart Koşu', endless: 'Sonsuz İniş' };
 // Kayda girmeyenler. Gerisi (ileride eklenecek düz alanlar da) kendiliğinden girer ve geri gelir
-var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'shrines', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
+var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'tools', 'shrines', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
 var PLAYER_SKIP = ['maxHp', 'dashTimer', 'whirlwindTimer', 'whirlwindTick', 'swingAnim', 'invuln'];
 var ENEMY_SKIP = ['mesh', 'act', 'dead', 'hop', 'way', 'pathT', 'fuseMark', 'raised'];
 
@@ -42,7 +42,7 @@ function snapshot(slot) {
     hero: plain(state.hero, none, 6), run: run, player: plain(player, PLAYER_SKIP, 6),
     floor: {
       size: state.gridSize, grid: pack(state.grid), explored: pack(state.explored), rooms: plain(state.rooms, none, 3),
-      pillars: plain(state.pillars, none, 3), barrels: plain(state.barrels, none, 3), shrines: plain(state.shrines, none, 3),
+      pillars: plain(state.pillars, none, 3), barrels: plain(state.barrels, none, 3), tools: plain(state.tools, none, 2), shrines: plain(state.shrines, none, 3),
       stairs: plain(state.stairs, none, 2), loots: plain(state.loots, none, 6), boss: state.enemies.indexOf(state.boss), blasts: plain(state.curseBlasts, none, 3),
       ambush: A && { room: state.rooms.indexOf(A.room), list: A.list && at(A.list) }, risers: plain(state.risers, ['list'], 2),
       enemies: state.enemies.map(function (e) {
@@ -68,11 +68,13 @@ function placeSave(s) {
   player.weapons = BALANCE.weapons.map(function (w, i) { var it = (s.player.weapons || [])[i]; return goodItem(it) && it.weaponSlot === i ? it : createInitialWeapon(i); });
   player.ring = goodItem(s.player.ring) ? s.player.ring : null;
   if (!player.weapons[player.activeSlot]) player.activeSlot = 0;
+  if (player.held && !(player.held.id === 'barrel' || player.held.id === 'candle' && player.held.hits > 0)) player.held = null;
 
   buildFloor({ size: f.size, grid: unpack(f.grid), rooms: f.rooms });
   state.explored = unpack(f.explored);
   (f.pillars || []).forEach(function (q, i) { state.pillars.push(put(buildPillar(i % 4 === 3), q)); });
-  (f.barrels || []).forEach(function (q) { state.barrels.push(put(buildBarrelMesh(q.x, q.z), q)); });
+  (f.barrels || []).forEach(function (q) { var m = buildBarrelMesh(q.x, q.z, q.kind); q.kind = m.userData.kind; state.barrels.push(put(m, q)); });
+  (f.tools || []).forEach(function (q) { if (q.id === 'candle') state.tools.push(put(buildCandleMesh(), q)); });
   (f.shrines || []).forEach(function (q) {
     if (!SHRINE_COL[q.type]) return;
     state.shrines.push(put(buildShrineMesh(q.type), q));
@@ -186,7 +188,7 @@ function saveTick(dt) {
   saveKey = key;
   if (live) { choosingNew = false; autoSave(key !== was); }
   else {
-    if (state.phase === 'gameover') writeSave({ slot: 'auto', v: SAVE_V, savedAt: Math.max(Date.now(), (saves.auto ? saves.auto.savedAt : 0) + 1), empty: true }, true); // koşu bitti, dönülecek yer yok
+    if (state.phase === 'gameover') writeSave({ slot: 'auto', v: SAVE_V, savedAt: Math.max(Date.now(), (saves.auto ? saves.auto.savedAt : 0) + 1), empty: true, hero: plain(state.hero, [], 6) }, true); // koşu bitti, dönülecek yer yok; karakter ustalığıyla kalır
     paintMenu();
   }
 }
@@ -217,13 +219,19 @@ function ago(t) {
 }
 function floorText(s) { return MODE_NAME[s.run.mode] + ' · Kat ' + s.run.floor + (s.run.mode === 'endless' ? '' : ' / ' + s.run.maxFloors); }
 
+// Koşusu biten karakter: ustalığı varsa yeni koşuya onunla çıkılır. Süren koşu varken yeni oyun yeni karakterdir
+function lastHero() { var s = saves.auto; return s && s.empty && skillText(s.hero) ? s.hero : null; }
+function forgetHero() { writeSave({ slot: 'auto', v: SAVE_V, savedAt: Math.max(Date.now(), saves.auto.savedAt + 1), empty: true }, true); paintMenu(); }
+
 // Hiç kayıt yoksa menü eskisi gibi doğrudan modları gösterir
 function paintMenu() {
-  var auto = usable('auto'), n = SLOTS.slice(1).filter(usable).length, any = auto || n || SLOTS.some(function (k) { return saves[k] && saves[k].bad; }), modes = !any || choosingNew;
+  var auto = usable('auto'), n = SLOTS.slice(1).filter(usable).length, any = auto || n || SLOTS.some(function (k) { return saves[k] && saves[k].bad; }), modes = !any || choosingNew, hero = lastHero();
   saveEl('run-menu').style.display = modes ? 'none' : '';
   saveEl('mode-menu').style.display = modes ? '' : 'none';
-  saveEl('new-note').style.display = any ? 'flex' : 'none';
-  saveEl('new-note').firstChild.textContent = auto ? 'Yeni karakterle başlarsan süren koşun silinir.' : 'Yeni karakter, en baştan.';
+  saveEl('new-note').style.display = any || hero ? 'flex' : 'none';
+  saveEl('menu-back').style.display = any ? '' : 'none'; saveEl('menu-fresh').style.display = hero ? '' : 'none';
+  saveEl('menu-new').querySelector('.c-desc').textContent = hero ? 'Aynı karakter, yeni koşu' : 'Yeni karakter, en baştan';
+  saveEl('new-note').firstChild.textContent = auto ? 'Yeni karakterle başlarsan süren koşun silinir.' : hero ? 'Karakterin: ' + skillText(hero) : 'Yeni karakter, en baştan.';
   saveEl('menu-continue').style.display = auto ? '' : 'none';
   if (auto) saveEl('menu-continue').querySelector('.c-desc').textContent = floorText(auto) + ' · ' + ago(auto.savedAt);
   saveEl('menu-saves').querySelector('.c-desc').textContent = n ? '3 yerin ' + n + ' tanesi dolu' : 'Henüz elle kayıt yok';
@@ -237,13 +245,15 @@ function showSaves(from, note) {
 }
 function hideSaves() { saveEl('save-screen').classList.add('hidden'); paintMenu(); showScreen(savesFrom); }
 
-function saveBtn(row, label, ask, fn) { // ask: ilk dokunuş sorar, ikincisi yapar
+function saveBtn(row, label, ask, fn) {
   var b = document.createElement('button'); b.type = 'button'; b.className = 'text-btn'; b.textContent = label;
+  askBtn(b, label, ask, fn); row.appendChild(b);
+}
+function askBtn(b, label, ask, fn) { // ask: ilk dokunuş sorar, ikincisi yapar
   b.addEventListener('click', function () {
     if (ask && !b.classList.contains('hot')) { b.classList.add('hot'); b.textContent = 'Emin misin?'; setTimeout(function () { b.classList.remove('hot'); b.textContent = label; }, 4000); return; }
-    AudioSys.play('select'); fn();
+    b.classList.remove('hot'); b.textContent = label; AudioSys.play('select'); fn();
   });
-  row.appendChild(b);
 }
 function paintSaves(note) {
   var list = saveEl('save-list'), live = runLive();
@@ -272,6 +282,7 @@ saveEl('menu-continue').addEventListener('click', function () {
 });
 saveEl('menu-new').addEventListener('click', function () { chooseNew(true); });
 saveEl('menu-back').addEventListener('click', function () { chooseNew(false); });
+askBtn(saveEl('menu-fresh'), 'Yeni karakter', true, forgetHero);
 saveEl('menu-saves').addEventListener('click', function () { showSaves('start-screen'); });
 saveEl('saves-btn').addEventListener('click', function () { showSaves('pause-screen'); });
 saveEl('end-saves-btn').addEventListener('click', function () { showSaves('end-screen'); });

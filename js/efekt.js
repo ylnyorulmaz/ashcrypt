@@ -36,6 +36,7 @@ var FX = (function () {
   function updMarks() {
     var n = 0, i; function sh(x, z, s, a) { if (n < SHADOWS) { gi.iA.setXYZW(n, x, 0.036, z, s); gi.iB.setXYZW(n, 0, 0, a, 0); n++; } }
     sh(player.x, player.z, 1.7, 0.75); for (i = 0; i < state.enemies.length; i++) { var e = state.enemies[i]; if (e.mesh.visible) sh(e.x, e.z, e.isBoss ? 4.0 : e.type === 'bloat_zombie' ? 2.0 : 1.5, 0.7); }
+    for (i = 0; i < state.tools.length && n < SHADOWS; i++) sh(state.tools[i].x, state.tools[i].z, 0.9, 0.5);
     for (i = 0; i < state.barrels.length && n < SHADOWS; i++) { var b = state.barrels[i]; if (Math.abs(b.x - player.x) < 14 && Math.abs(b.z - player.z) < 14) sh(b.x, b.z, 1.4, 0.6); }
     for (i = 0; i < state.pillars.length && n < SHADOWS; i++) { b = state.pillars[i]; if (Math.abs(b.x - player.x) < 14 && Math.abs(b.z - player.z) < 14) sh(b.x, b.z, 2.3, 0.7); }
     for (i = 0; i < gmarks.length; i++) { var m = gmarks[i]; gi.iA.setXYZW(n, m[0], 0.034, m[1], m[2]); gi.iB.setXYZW(n, m[4], m[3], 1, 0); n++; }
@@ -104,6 +105,8 @@ var FX = (function () {
     function add(o, x, z, k) { if (o) { var d = Math.hypot(x - player.x, z - player.z); if (d < 26) L.push([d, x + o.x, o.y, z + o.z, o.r, o.c, k]); } }
     for (i = 0; i < state.enemies.length; i++) { var e = state.enemies[i]; if (e.mesh.visible) add(e.mesh.userData.light, e.x, e.z, 1); }
     for (i = 0; i < state.shrines.length; i++) if (!state.shrines[i].used) add(state.shrines[i].mesh.userData.light, state.shrines[i].x, state.shrines[i].z, 0.85 + 0.15 * Math.sin(U.uT.value * 2));
+    for (i = 0; i < state.tools.length; i++) add(state.tools[i].mesh.userData.light, state.tools[i].x, state.tools[i].z, 1.6);
+    if (player.held && player.held.id === 'candle') L.push([0, player.x, 1.6, player.z, 7, CANDLE_LIGHT, 1.3]);
     if (state.stairs) add(state.stairs.mesh.userData.light, state.stairs.x, state.stairs.z, 1.1);
     for (i = 0; i < state.projectiles.length; i++) { var p = state.projectiles[i]; if (p.mesh.userData.light) L.push([2, p.x, 1.1, p.z, p.mesh.userData.light.r, p.mesh.userData.light.c, 0.8]); }
     for (i = 0; i < state.loots.length; i++) if (state.loots[i].mesh.visible) add(state.loots[i].mesh.userData.light, state.loots[i].x, state.loots[i].z, 0.7);
@@ -119,6 +122,7 @@ var FX = (function () {
 })();
 
 /* ---------- Mermiler ---------- */
+var CANDLE_LIGHT = new THREE.Color(1.0, 0.55, 0.22), candleTip = new THREE.Vector3();
 var glowMat = inkMaterial({ body: true, rim: 0 });
 function buildProjectile(kind, vx, vz) {
   var m = new THREE.Mesh(geo('pr_' + kind, function (S) {
@@ -130,6 +134,7 @@ function buildProjectile(kind, vx, vz) {
   return m;
 }
 function trailProjectile(p, dt) {
+  if (p.barrel) { flyBarrel(p); return; }
   var k = p.mesh.userData.kind; if (k === 'orb') { p.mesh.rotation.z += dt * 7; }
   if (artRnd() < dt * (k === 'bolt' ? 60 : 32)) FX.burst(p.x, 1.1, p.z, k === 'orb' ? PAL.vermil : PAL.ember, 1, { kind: 0, sp: 0.4, up: 0.4, g: -0.6, s: k === 'bolt' ? 0.17 : 0.11, life: 0.35 });
 }
@@ -144,7 +149,7 @@ function glyphMat(hex) {
 }
 function buildLootMesh(item, hex) {
   var g = new THREE.Group(), inner = new THREE.Group(), rare = item.rarity === 'rare', m = rare || item.rarity === 'magic' ? 1 : 0.6;
-  var it = new THREE.Mesh(item.slot === 'weapon' ? weaponGeo(item.weaponSlot, item.rarity) : geo('ring_' + item.rarity, function (S) { S.add(new THREE.TorusGeometry(0.26, 0.055, 6, 14), PAL.gold, null, { k: 1 }); S.add(new THREE.OctahedronGeometry(0.15, 0), hex, mat4(0, 0.33, 0, 0, 0, 0, 1, 1.15, 1), { e: 0.7, k: 4 }); }), glowMat);
+  var it = new THREE.Mesh(item.slot === 'weapon' ? weaponGeo(item.weaponSlot, item.rarity, item.kind) : geo('ring_' + item.rarity, function (S) { S.add(new THREE.TorusGeometry(0.26, 0.055, 6, 14), PAL.gold, null, { k: 1 }); S.add(new THREE.OctahedronGeometry(0.15, 0), hex, mat4(0, 0.33, 0, 0, 0, 0, 1, 1.15, 1), { e: 0.7, k: 4 }); }), glowMat);
   if (item.slot === 'weapon') { it.scale.setScalar(0.85); it.position.y = item.weaponSlot ? -0.35 : -0.35; it.rotation.z = 0.35; } inner.position.y = 0.85; inner.add(it); inner.name = 'item'; g.add(inner);
   var gl = new THREE.Mesh(glyphGeo, glyphMat(hex)); gl.rotation.x = -Math.PI / 2; gl.position.y = 0.045; gl.renderOrder = 3; g.add(gl);
   var b = new THREE.Mesh(beamGeo, beamMat(hex, m)); b.frustumCulled = false; b.renderOrder = 7; g.add(b);
@@ -171,6 +176,8 @@ ART.frame = function (dt, torchRadius) {
   castPolar(U.uTorch.value.x, U.uTorch.value.y, Math.min(24, (torchRadius || 14.5) + 2)); updateReveal(dt);
   var lv = flames.live; lv.length = 0; if (player.mesh && player.mesh.visible && ART.heroLit !== false) { lv.push(flameHero); }
   var i, j; for (i = 0; i < state.shrines.length; i++) { var sh = state.shrines[i]; if (sh.used) continue; var f = sh.mesh.userData.flame; if (f) lv.push({ x: sh.x + f.x, y: f.y, z: sh.z + f.z, s: f.s, c: f.c, id: 0.21 }); }
+  for (i = 0; i < state.tools.length; i++) for (j = 0; j < 3; j++) lv.push({ x: state.tools[i].x + CANDLE_TIPS[j][0], y: CANDLE_TIPS[j][1] - 0.02, z: state.tools[i].z, s: 0.22, c: 0, id: j * 0.31 + 0.12 });
+  if (player.held && player.held.id === 'candle' && player.mesh) for (j = 0; j < 3; j++) { candleTip.set(0, CANDLE_TIPS[j][1] - 0.52, CANDLE_TIPS[j][0]); player.weaponGroup.localToWorld(candleTip); lv.push({ x: candleTip.x, y: candleTip.y, z: candleTip.z, s: 0.26, c: 0, id: j * 0.31 + 0.12 }); }
   if (state.stairs) for (j = 0; j < 4; j++) { f = state.stairs.mesh.userData.flames[j]; lv.push({ x: state.stairs.x + f.x, y: f.y, z: state.stairs.z + f.z, s: f.s, c: 1, id: j * 0.23 + 0.1 }); }
   for (i = 0; i < state.enemies.length; i++) { var e = state.enemies[i]; if (e.burnTimer > 0 && e.mesh.visible) lv.push({ x: e.x, y: 0.9, z: e.z, s: 1.1, c: 0, id: 0.4 + i * 0.07 }); }
   for (i = 0; i < state.hazards.length; i++) { var h = state.hazards[i]; for (j = 0; j < 5; j++) lv.push({ x: h.x + Math.cos(j * 1.257 + i) * 0.62, y: 0.02, z: h.z + Math.sin(j * 1.257 + i) * 0.62, s: 0.72 * Math.min(1, h.life * 2), c: 0, id: j * 0.17 + 0.05 }); }

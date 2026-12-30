@@ -42,6 +42,8 @@ function interactPrimary() {
     state.loots.splice(state.loots.indexOf(l), 1);
     AudioSys.play('equip');
     showBanner('Kuşanıldı: ' + l.item.name);
+  } else if (target.kind === 'tool') {
+    takeTool(target.ref);
   }
 }
 
@@ -77,6 +79,12 @@ function updateInteractCard() {
     if (dl < bestD) { bestD = dl; best = { kind: 'loot', ref: l }; }
   }
 
+  if (!player.held) { // şamdan ve fıçı, yakında başka bir şey yoksa
+    if (!best) bestD = 1.8;
+    for (var k = 0; k < state.tools.length; k++) { var dt = Math.hypot(state.tools[k].x - player.x, state.tools[k].z - player.z); if (dt < bestD) { bestD = dt; best = { kind: 'tool', ref: state.tools[k] }; } }
+    if (!best) for (k = 0; k < state.barrels.length; k++) { var db = Math.hypot(state.barrels[k].x - player.x, state.barrels[k].z - player.z); if (isWood(state.barrels[k]) && db < bestD) { bestD = db; best = { kind: 'tool', ref: state.barrels[k] }; } }
+  }
+
   state.nearbyInteract = best;
   var card = document.getElementById('interact-card');
   if (!best) { card.style.display = 'none'; return; }
@@ -99,6 +107,13 @@ function updateInteractCard() {
     document.getElementById('ic-stats').textContent = best.ref.desc;
     btnE.textContent = 'SUNAĞI KULLAN';
     btnF.style.display = 'none';
+  } else if (best.kind === 'tool') {
+    var candle = best.ref.id === 'candle';
+    document.getElementById('ic-name').textContent = candle ? 'Şamdan' : 'Fıçı';
+    document.getElementById('ic-name').style.color = document.getElementById('ic-rarity').textContent = '';
+    document.getElementById('ic-stats').textContent = candle ? 'Vurduğunu yakar, çevreni aydınlatır. ' + best.ref.hits + ' vuruş dayanır.' : control === 'mouse' ? 'Kaldır, sonra düşmana tıkla: fırlatırsın. Çarptığı sersemler.' : 'Kaldır, düşmana yaklaş: kendiliğinden fırlatırsın. Çarptığı sersemler.';
+    btnE.textContent = candle ? 'AL' : 'KALDIR';
+    btnF.style.display = 'none';
   } else {
     var it = best.ref.item;
     var rc = BALANCE.rarities[it.rarity];
@@ -115,6 +130,7 @@ function updateInteractCard() {
       var diff = Math.round(newAvg - curAvg);
       var diffHtml = diff >= 0 ? '<span class="diff-pos">(+' + diff + ')</span>' : '<span class="diff-neg">(' + diff + ')</span>';
       lines.push('Hasar: <b>' + it.minDmg + '–' + it.maxDmg + '</b> ' + diffHtml);
+      if (it.kind === 'shovel') lines.push('Kefenliye +%' + Math.round((BALANCE.shovel.blunt - 1) * 100) + ', vurduğunu savurur');
     } else if (it.implicit) {
       lines.push(formatStat(it.implicit.stat, it.implicit.val));
     }
