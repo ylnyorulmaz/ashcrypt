@@ -2093,9 +2093,9 @@ window.onload = function () {
       }
 
       // Karanlıktaki gözler: ışığın bittiği yerden bakar. Yaklaşanı vurmadan önce ele veren ilk işaret budur.
-      var EYES = { skeleton_warrior: [0.055, 0.044], crypt_warden: [0.088, 0.062], bone_archer: [0, 0.036] }, ei = instanced(24, [['iA', 4], ['iB', 4]]), eyeV = new THREE.Vector3();
+      var EYES = { skeleton_warrior: [0.055, 0.044], crypt_warden: [0.088, 0.062], bone_archer: [0, 0.052] }, ei = instanced(24, [['iA', 4], ['iB', 4]]), eyeV = new THREE.Vector3();
       var em = mesh(ei.g, overlayBlend(new THREE.ShaderMaterial({ vertexShader:
-        'attribute vec4 iA,iB; varying vec2 v; varying vec4 b; void main(){ b=iB; v=position.xy*2.; vec3 R=vec3(.7071,0.,-.7071),Up=vec3(-.4475,.7743,-.4475); gl_Position=projectionMatrix*viewMatrix*vec4(iA.xyz+(R*position.x*2.+Up*position.y)*iA.w,1.); }',
+        'attribute vec4 iA,iB; varying vec2 v; varying vec4 b; void main(){ b=iB; v=position.xy*2.; vec3 R=vec3(.7071,0.,-.7071),Up=vec3(-.4475,.7743,-.4475); gl_Position=projectionMatrix*viewMatrix*vec4(iA.xyz+vec3(.219,.253,.219)+(R*position.x*2.+Up*position.y)*iA.w,1.); }', // kameraya biraz yakın: kendi başının arkasında kalmasın
         fragmentShader: 'varying vec2 v; varying vec4 b; void main(){ vec2 p=vec2(abs(v.x)*2.-b.x,v.y); float d=length(p*vec2(1.,1.25)); float a=(1.-smoothstep(b.y*.55,b.y,d))+.30*pow(max(0.,1.-d/.9),3.); a*=b.z; if(a<.01) discard; vec3 c=mix(vec3(.86,.88,.74),vec3(1.,.20,.07),b.w); gl_FragColor=vec4(c*a,a); }' })), 8);
       function updEyes() {
         var n = 0, R = U.uTorch.value.w;
@@ -2103,7 +2103,7 @@ window.onload = function () {
           var e = state.enemies[i], k = EYES[e.isBoss ? 'crypt_warden' : e.type]; if (!k || !e.mesh.visible || e.dead) continue;
           var d = Math.hypot(e.x - player.x, e.z - player.z), rg = e.mesh.userData.rig, al = Math.min(1, Math.max(0, d / R - 0.62) * 3.4); if (al <= 0) continue;
           if (e.type === 'bone_archer') { // gözü yok: seni duyunca okunun ucu için için yanar
-            eyeV.set(0, 0, 0.5); rg.p.bow.updateWorldMatrix(true, false); rg.p.bow.localToWorld(eyeV); al *= (e.near || 0) * (0.62 + 0.38 * rg.mat.uniforms.uEm.value);
+            eyeV.set(0, 0, 0.5); rg.p.bow.updateWorldMatrix(true, false); rg.p.bow.localToWorld(eyeV); al *= (e.near || 0) * (0.72 + 0.28 * rg.mat.uniforms.uEm.value);
             if (al > 0.02) { ei.iA.setXYZW(n, eyeV.x, eyeV.y, eyeV.z, 0.40); ei.iB.setXYZW(n, 0, k[1] * 5, al, 0.8); n++; } continue;
           }
           var ph = (artRndPhase(e) + U.uT.value * 0.19) % 1; if (ph < 0.035) continue; // arada kırpar
@@ -2162,7 +2162,7 @@ window.onload = function () {
       }
       return {
         burst: burst, streaks: streaks, mark: mark, area: area, flash: flash, crumble: crumble, spawn: spawn,
-        attach: function () { worldGroup.add(pm); worldGroup.add(gm); worldGroup.add(am); }, meshes: [pm, gm, am],
+        attach: function () { worldGroup.add(pm); worldGroup.add(gm); worldGroup.add(am); worldGroup.add(em); }, meshes: [pm, gm, am, em],
         clear: function () { P.length = 0; gmarks.length = 0; flashes.length = 0; live.forEach(function (o) { pools[o.k].push(o.m); }); live.length = 0; ghosts.forEach(function (g) { g.m.userData.ownMat.dispose(); }); ghosts.length = 0; },
         update: function (dt) { updParticles(dt); updMarks(); updEyes(); updAreas(dt); updGhosts(dt); lightsUpdate(dt); }
       };
