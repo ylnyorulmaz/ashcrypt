@@ -4534,7 +4534,7 @@ window.onload = function () {
       showBanner('Fenerin hâlâ yanıyor. Kat ' + state.floor + '.');
       (f.enemies || []).forEach(function (q, i) {
         if (!q.isBoss && !BALANCE.enemies[q.type]) return; // bu sürümün tanımadığı düşman
-        if (q.isBoss) spawnBoss(q.x, q.z); else spawnEnemy(q.type, q.x, q.z);
+        if (q.isBoss) spawnBoss(q.x, q.z); else spawnEnemy(q.type, q.x, q.z, { hp: 1, dmg: 1, size: q.size || 1, windMult: q.windMult || 1 }); // can ve hasar aşağıda kayıttan gelir
         var e = state.enemies[state.enemies.length - 1];
         fill(e, q, ENEMY_SKIP);
         if (i === f.boss) state.boss = e;
