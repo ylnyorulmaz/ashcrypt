@@ -118,14 +118,14 @@
   .ic-btn:hover { background: #55485f; } .ic-btn.primary:hover, .ic-btn:active { background: var(--ember-lt); color: var(--ink); }
 
   /* Dokunmatik çubuk */
-  #joystick-base { display: none; position: fixed; width: 122px; height: 122px; transform: translate(-50%, -50%); pointer-events: none; z-index: 15; }
+  #joystick-base { display: none; position: fixed; width: 122px; height: 122px; transform: translate(-50%, -50%); pointer-events: none; z-index: 25; }
   #joystick-base::before, #joystick-base::after { content: ''; position: absolute; inset: 14.6%; border: 2px solid rgba(239, 226, 198, 0.5); background: rgba(11, 9, 16, 0.22); }
   #joystick-base::after { transform: rotate(45deg); }
   #joystick-knob { position: absolute; z-index: 1; left: 50%; top: 50%; width: 54px; height: 54px; transform: translate(-50%, -50%); background: radial-gradient(circle at 50% 40%, var(--ember-lt), var(--ember) 55%, #b23a10); clip-path: var(--star); }
 
   /* Alt HUD */
   #bottom-hud { position: absolute; z-index: 2; bottom: calc(18px + var(--sb)); left: calc(16px + var(--sl)); right: calc(16px + var(--sr)); display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
-  #bottom-left { display: flex; align-items: flex-end; gap: 14px; pointer-events: auto; }
+  #bottom-left { display: flex; align-items: flex-end; gap: 14px; } #weapon-pills { pointer-events: auto; } /* can yıldızı dokunuşu geçirir: altı da yürüme alanı */
   #hp-orb-wrap { position: relative; width: 112px; height: 112px; flex-shrink: 0; background: var(--bone); clip-path: var(--star); }
   #hp-glass { position: absolute; inset: 4px; background: radial-gradient(circle at 50% 60%, #2c1218, #12090f); clip-path: var(--star); }
   #hp-orb-fill { position: absolute; bottom: 0; left: 0; right: 0; height: 100%; border-top: 3px solid #ffb27a; background: repeating-linear-gradient(0deg, rgba(11, 9, 16, 0.16) 0 2px, transparent 2px 8px), linear-gradient(180deg, #ff5a30, #c3221c 45%, #6d1018); transition: height 0.18s ease-out; }
@@ -141,7 +141,20 @@
   .w-tab.active { --cut: var(--ember); }
   .mutator-grid .c-icon { --cut: #1d0f18; }
 
-  #bottom-right { display: flex; align-items: flex-end; gap: 8px; pointer-events: auto; }
+  #bottom-right { position: relative; display: flex; align-items: flex-end; gap: 8px; pointer-events: auto; }
+  /* Tuş etiketleri: yalnız klavye ve fareyle oynarken */
+  #hud .key, .ic-btn[data-key]::before { font-style: normal; font-family: var(--text); font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink); background: var(--bone); padding: 2px 5px 3px; clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%, 0 50%); white-space: nowrap; }
+  .key { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); } .big-btn .key { top: auto; bottom: -3px; } .big-btn.special-main .key { bottom: 2px; } .w-tab .key { top: -9px; }
+  .ic-btn[data-key]::before { content: attr(data-key); margin-right: 7px; }
+  body.touch .key { display: none; } body.touch .ic-btn[data-key]::before { content: none; }
+  /* Dokunmada sol alt köşe baş parmağındır: silahlar sağdaki butonların üstüne geçer, eşya kartının gövdesi yürümeyi kesmez */
+  body.touch #weapon-pills { position: absolute; right: 0; bottom: calc(100% + 8px); padding: 0; }
+  body.touch #interact-card { pointer-events: none; } body.touch .ic-btn { pointer-events: auto; }
+
+  /* Hedef satırı ve ilk oyundaki ipucu */
+  #goal { position: absolute; z-index: 2; top: calc(16px + var(--st)); left: 50%; transform: translateX(-50%); width: min(520px, 46vw); padding: 5px 0 7px; text-align: center; font-size: 18px; line-height: 1.25; font-weight: 600; color: #d2c4a8; background: radial-gradient(closest-side, rgba(11, 9, 16, 0.72), rgba(11, 9, 16, 0) 100%); text-shadow: 0 1px 0 var(--ink), 0 0 8px var(--ink), 0 0 8px var(--ink); transition: opacity 0.35s; }
+  #goal b { color: var(--ember-lt); font-weight: 700; } #goal-tip { display: block; margin-top: 3px; text-wrap: balance; color: var(--bone); font-size: 20px; } #goal-tip:empty { display: none; }
+  #banner-toast.on ~ #goal, #goal.off { opacity: 0; }
   .side-actions { display: flex; flex-direction: column; gap: 4px; }
   .big-btn { position: relative; width: 82px; height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--bone); isolation: isolate; transition: transform 0.08s; }
   .big-btn::before, .big-btn::after { border-color: var(--bone-dim); background: var(--ink); } .big-btn::after { background: transparent; }
@@ -197,6 +210,7 @@
   .primary-btn { min-width: 236px; min-height: 54px; padding: 10px 34px; font-family: var(--display); font-weight: 700; font-size: 27px; line-height: 1; color: var(--ink); background: var(--ember); clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); transition: background 0.12s; }
   .primary-btn:hover, .primary-btn:active { background: var(--ember-lt); }
   .primary-btn.secondary { background: #3a3142; color: var(--bone); } .primary-btn.secondary:hover { background: #55485f; }
+  #end-by { font-size: 20px; line-height: 1.25; color: var(--bone); margin: -8px 0 14px; } #end-by b { color: #ff8a6a; font-weight: 700; } #end-by:empty { display: none; }
   #end-screen { align-items: flex-end; padding-bottom: calc(7vh + var(--sb)); background: linear-gradient(0deg, rgba(11, 9, 16, 0.95) 12%, rgba(11, 9, 16, 0.15) 78%); }
   #end-title { font-size: clamp(64px, 12vw, 124px); } #end-title.lost { color: #ff6a4a; }
   #end-stats { display: flex; justify-content: center; gap: clamp(18px, 5vw, 44px); margin: 4px 0 20px; }
@@ -220,7 +234,8 @@
     #bottom-left { flex-direction: column; align-items: flex-start; gap: 6px; } #weapon-pills { padding: 0; order: -1; gap: 5px; } .w-tab { width: 48px; height: 62px; } .w-tab .ico { font-size: 22px; } .w-tab span { font-size: 15px; }
     #hp-orb-wrap { width: 92px; height: 92px; } #hp-orb-text { font-size: 30px; }
     .big-btn { width: 76px; height: 76px; } .big-btn.special-main { width: 104px; height: 104px; } .big-btn.special-main .b-lbl { font-size: 16px; } .big-btn.special-main .b-ico { font-size: 38px; } #bottom-right { gap: 2px; }
-    #interact-card { bottom: calc(196px + var(--sb)); }
+    #interact-card { bottom: calc(196px + var(--sb)); } body.touch #interact-card { bottom: calc(262px + var(--sb)); } body.touch #ic-title { font-size: 22px; padding-top: 10px; } body.touch #ic-stats { font-size: 16px; line-height: 1.22; } body.touch #ic-unique { margin-top: 4px; padding-top: 4px; font-size: 16px; } body.touch #ic-actions { padding: 8px 14px 11px; }
+    #goal { top: calc(182px + var(--st)); width: 92vw; font-size: 17px; } #goal-tip { font-size: 18px; } #end-by { font-size: 18px; margin-top: -10px; }
     #start-screen { align-items: stretch; background: linear-gradient(180deg, rgba(11, 9, 16, 0.86) 0%, rgba(11, 9, 16, 0) 30%, rgba(11, 9, 16, 0) 50%, rgba(11, 9, 16, 0.93) 64%); }
     .title-block { width: 100%; margin: 0; display: flex; flex-direction: column; min-height: 100%; } .title-block .game-sub { text-align: center; margin: 0; font-size: 20px; }
     .mode-grid { margin-top: auto; padding-top: 38vh; } .mode-grid .c-icon { width: 50px; height: 50px; font-size: 21px; } .mode-grid .c-name { font-size: 27px; } .mode-grid .c-desc { font-size: 16px; }
@@ -234,7 +249,7 @@
     #bottom-hud { bottom: calc(8px + var(--sb)); } #hp-orb-wrap { width: 82px; height: 82px; } #hp-orb-text { font-size: 27px; } #hp-orb-text span { font-size: 13px; } .w-tab { width: 46px; height: 56px; font-size: 14px; padding-bottom: 5px; } .w-tab .ico { font-size: 20px; }
     .side-actions { flex-direction: row; } .big-btn { width: 72px; height: 72px; } .big-btn.special-main { width: 94px; height: 94px; } .big-btn.special-main .b-lbl { font-size: 15px; } .big-btn.special-main .b-ico { font-size: 33px; } #combo-box { top: 104px; }
     #interact-card { bottom: calc(10px + var(--sb)); width: 286px; } #banner-toast { top: 20%; font-size: 23px; }
-    .title-block { width: 50vw; } .logo { width: 78%; } .title-block .game-sub { font-size: 17px; margin: 0 0 6px 4px; } .mode-grid .choice-card { padding: 3px 10px 3px 2px; gap: 10px; } .mode-grid .c-icon { width: 40px; height: 40px; font-size: 17px; } .mode-grid .c-name { font-size: 22px; } .mode-grid .c-desc { font-size: 14px; margin: 0; } .title-foot { margin-top: 5px; } .best-score-pill, .gfx-btn { font-size: 15px; padding: 3px 2px; } .controls-hint { display: none; }
+    .title-block { width: 50vw; } .logo { width: 78%; } .title-block .game-sub { font-size: 17px; margin: 0 0 6px 4px; } .mode-grid .choice-card { padding: 3px 10px 3px 2px; gap: 10px; } .mode-grid .c-icon { width: 40px; height: 40px; font-size: 17px; } .mode-grid .c-name { font-size: 22px; } .mode-grid .c-desc { font-size: 14px; margin: 0; } .title-foot { margin-top: 5px; } .best-score-pill, .gfx-btn { font-size: 15px; padding: 3px 2px; } .controls-hint { margin-top: 5px; font-size: 14px; line-height: 1.2; } #start-screen .controls-hint .more { display: none; } #goal { top: 8px; width: 46vw; font-size: 15px; } #goal-tip { font-size: 16px; margin-top: 1px; } #end-by { font-size: 16px; margin: -4px 0 6px; }
     .game-title { font-size: 38px; } .game-sub { font-size: 16px; margin: 3px 0 8px; } .mutator-grid .choice-card { min-height: 0; padding: 40px 18px 12px; } .mutator-grid .c-icon { font-size: 38px; margin-bottom: 5px; } .mutator-grid .c-name { font-size: 22px; margin-bottom: 3px; } .mutator-grid .c-desc { font-size: 15px; line-height: 1.15; }
     .btn-stack { gap: 6px; } .primary-btn { min-height: 46px; font-size: 23px; } #end-title { font-size: 60px; } #end-stats { margin: 0 0 8px; } #end-stats b { font-size: 28px; }
   }
@@ -319,14 +334,15 @@
   </div>
 
   <div id="banner-toast"></div>
+  <div id="goal" class="off"><span id="goal-main"></span><span id="goal-tip"></span></div>
 
   <div id="interact-card">
     <div id="ic-title"><span id="ic-name">Eşya</span><span id="ic-rarity"></span></div>
     <div id="ic-stats"></div>
     <div id="ic-unique"></div>
     <div id="ic-actions">
-      <button class="ic-btn primary" id="ic-btn-e">KUŞAN</button>
-      <button class="ic-btn" id="ic-btn-f">ALTIN YAP</button>
+      <button class="ic-btn primary" id="ic-btn-e" data-key="E">KUŞAN</button>
+      <button class="ic-btn" id="ic-btn-f" data-key="F">ALTIN YAP</button>
     </div>
   </div>
 
@@ -337,9 +353,9 @@
         <div id="hp-orb-text"><div id="ui-hp">100</div><span id="ui-hp-max">/ 100</span></div>
       </div>
       <div id="weapon-pills">
-        <button class="w-tab active" data-slot="0" aria-label="Kılıç"><svg class="ico"><use href="#i-sword"/></svg><span>Kılıç</span></button>
-        <button class="w-tab" data-slot="1" aria-label="Balta"><svg class="ico"><use href="#i-axe"/></svg><span>Balta</span></button>
-        <button class="w-tab" data-slot="2" aria-label="Asa"><svg class="ico"><use href="#i-staff"/></svg><span>Asa</span></button>
+        <button class="w-tab active" data-slot="0" aria-label="Kılıç"><svg class="ico"><use href="#i-sword"/></svg><span>Kılıç</span><i class="key">1</i></button>
+        <button class="w-tab" data-slot="1" aria-label="Balta"><svg class="ico"><use href="#i-axe"/></svg><span>Balta</span><i class="key">2</i></button>
+        <button class="w-tab" data-slot="2" aria-label="Asa"><svg class="ico"><use href="#i-staff"/></svg><span>Asa</span><i class="key">3</i></button>
       </div>
     </div>
 
@@ -347,18 +363,18 @@
       <div class="side-actions">
         <button class="big-btn" id="slot-potion" aria-label="İksir">
           <span class="b-ico"><svg class="ico"><use href="#i-potion"/></svg></span>
-          <span class="b-lbl">İKSİR</span>
+          <span class="b-lbl">İKSİR</span><i class="key">Q</i>
           <span class="potion-badge" id="ui-potions">3</span>
         </button>
         <button class="big-btn" id="slot-dash" aria-label="Kaçın">
           <span class="b-ico"><svg class="ico"><use href="#i-dash"/></svg></span>
-          <span class="b-lbl">KAÇIN</span>
+          <span class="b-lbl">KAÇIN</span><i class="key">Boşluk</i>
           <span class="cd-clip"><span class="cd-mask" id="cd-dash"></span></span>
         </button>
       </div>
       <button class="big-btn special-main" id="slot-special" aria-label="Özel Yetenek">
         <span class="b-ico" id="special-icon"><svg class="ico"><use href="#i-bash"/></svg></span>
-        <span class="b-lbl" id="special-label">KALKAN</span>
+        <span class="b-lbl" id="special-label">KALKAN</span><i class="key">Sağ tık</i>
         <span class="cd-clip"><span class="cd-mask" id="cd-special"></span></span>
       </button>
     </div>
@@ -388,10 +404,7 @@
       <div class="best-score-pill" id="best-score-ui">En Yüksek Skor: 0</div>
       <button class="gfx-btn" type="button">Görüntü: Otomatik</button>
     </div>
-    <div class="controls-hint">
-      <b>Tek parmakla yürü, menzilde otomatik saldır</b><br/>
-      Sağ alttan Özel Yetenek, Kaçın ve İksir kullan
-    </div>
+    <div class="controls-hint"></div>
   </div>
 </div>
 
@@ -413,6 +426,7 @@
       <button class="primary-btn" id="resume-btn">Devam Et</button>
       <button class="primary-btn secondary" id="quit-btn">Ana Menü</button>
       <button class="gfx-btn" type="button">Görüntü: Otomatik</button>
+      <div class="controls-hint"></div>
     </div>
   </div>
 </div>
@@ -422,8 +436,12 @@
   <div class="sheet">
     <div class="game-title" id="end-title">Düştün</div>
     <div class="game-sub" id="end-sub">Kül Şövalyesi karanlığa yenik düştü.</div>
+    <div id="end-by"></div>
     <div id="end-stats"></div>
-    <button class="primary-btn" id="restart-btn">Tekrar Oyna</button>
+    <div class="btn-stack">
+      <button class="primary-btn" id="restart-btn">Tekrar Oyna</button>
+      <button class="primary-btn secondary" id="end-menu-btn">Ana Menü</button>
+    </div>
   </div>
 </div>
 
@@ -2537,7 +2555,8 @@ window.onload = function () {
       }
 
       document.getElementById('boss-bar-wrap').style.display = 'none';
-      showBanner('Kat ' + state.floor + ': Karanlık Derinleşiyor');
+      showBanner(state.floor === 1 ? 'Kat 1: Gardiyanı bul ve yen' : 'Kat ' + state.floor + ': Karanlık Derinleşiyor');
+      updateGoal();
       updateHUD();
     }
 
@@ -2659,7 +2678,8 @@ window.onload = function () {
       worldGroup.add(g);
       state.stairs = { x: x, z: z, mesh: g };
       AudioSys.play('stairs', { x: x, z: z });
-      showBanner('Merdiven Açıldı! Alt kata inmek için [E] bas.');
+      showBanner(document.body.classList.contains('touch') ? 'Merdiven açıldı! Yanına git ve alt kata in.' : 'Merdiven açıldı! Yanına git, inmek için E\'ye bas.');
+      updateGoal();
     }
 
     /* =========================================================
@@ -2703,7 +2723,8 @@ window.onload = function () {
       if (dx !== undefined) state.shakeDir.set(dx, dz).normalize();
     }
 
-    function damagePlayer(amount) {
+    // by: kim vurdu (bitiş ekranı bunu söyler)
+    function damagePlayer(amount, by) {
       if (player.invuln > 0 || state.phase !== 'playing') return;
       var mutTaken = state.mutator === 'treasure_curse' ? 1.25 : 1.0;
       var finalAmt = Math.max(1, Math.round(amount * mutTaken));
@@ -2714,7 +2735,7 @@ window.onload = function () {
       AudioSys.play('hurt');
       heroHurt();
       updateHUD();
-      if (player.hp <= 0) endGame(false);
+      if (player.hp <= 0) { state.killedBy = by || ''; endGame(false); }
     }
 
     function damageEnemy(e, rawDmg, isCrit, knockX, knockZ, stunSec) {
@@ -2803,7 +2824,7 @@ window.onload = function () {
       // Bloat zombie or Mutator explosion
       // Lanetin patlaması oyuncuya yalnızca düşmanın dibindeyken değer; kılıç menzilinden vuran güvende
       if (e.type === 'bloat_zombie' || state.mutator === 'explosive_bones') {
-        triggerExplosion(e.x, e.z, 3.2, Math.round(24 * (1 + (state.floor - 1) * 0.2)), true, e.type === 'bloat_zombie' ? 3.2 : CURSE_PLAYER_RADIUS);
+        triggerExplosion(e.x, e.z, 3.2, Math.round(24 * (1 + (state.floor - 1) * 0.2)), true, e.type === 'bloat_zombie' ? 3.2 : CURSE_PLAYER_RADIUS, e.type === 'bloat_zombie' ? 'Patlayan Zombinin patlaması' : 'Patlayıcı Kemikler laneti');
       }
       // Corpse shatter unique
       if (getPlayerStats().uniques.corpse_shatter) {
@@ -2832,13 +2853,13 @@ window.onload = function () {
     }
 
     var CURSE_PLAYER_RADIUS = 1.5; // yakın dövüş menzilinden (1.65+) kısa
-    function triggerExplosion(x, z, radius, dmg, friendlyFire, playerRadius) {
+    function triggerExplosion(x, z, radius, dmg, friendlyFire, playerRadius, by) {
       AudioSys.play('boom', { x: x, z: z });
       addShake(0.38, 1, 0);
       explosionFx(x, z, radius);
       smashBarrelsNear(x, z, radius);
       if (Math.hypot(player.x - x, player.z - z) < (playerRadius || radius)) {
-        damagePlayer(dmg);
+        damagePlayer(dmg, by);
       }
       if (friendlyFire) {
         for (var i = state.enemies.length - 1; i >= 0; i--) {
@@ -2862,6 +2883,7 @@ window.onload = function () {
         if (Math.hypot(b.x - x, b.z - z) < radius) {
           worldGroup.remove(b.mesh);
           state.barrels.splice(i, 1);
+          b.hp = 0; // tıklanmış hedefse bırakılsın
           FX.burst(b.x, 0.5, b.z, b.mesh.geometry === GEO.barrel ? PAL.wood : PAL.clay, 11, { sp: 3, s: 0.24, life: 0.8 });
           FX.burst(b.x, 0.5, b.z, PAL.ash, 4, { kind: 2, sp: 1, up: 1, g: 0, s: 0.5, gr: 0.9, life: 0.6, drag: 2, vr: 1, al: 0.7 });
           FX.mark(b.x, b.z, 1.2, 2);
@@ -2971,13 +2993,30 @@ window.onload = function () {
       }
     }
 
-    function performDash() {
+    // Çubuk, tuş ya da tıklayarak yürünen yön; yoksa yakındaki düşmandan en çok uzaklaştıran açık yön
+    function dashDirection() {
+      if (moveDir.x || moveDir.z) return moveDir;
+      var near = state.enemies.filter(function (e) { return e.mesh.visible && !e.dead && Math.hypot(e.x - player.x, e.z - player.z) < 7; });
+      var best = { x: Math.sin(player.rotY), z: Math.cos(player.rotY) }, bestS = -1;
+      if (near.length) for (var k = 0; k < 16; k++) {
+        var x = Math.sin(k * Math.PI / 8), z = Math.cos(k * Math.PI / 8), q = 0, s = 9;
+        while (q < 3.2 && !isBlocked(player.x + x * (q + 0.4), player.z + z * (q + 0.4), 0.4)) q += 0.4;
+        for (var i = 0; i < near.length; i++) s = Math.min(s, Math.hypot(player.x + x * q - near[i].x, player.z + z * q - near[i].z));
+        if (s > bestS + 0.01) { bestS = s; best = { x: x, z: z }; }
+      }
+      return best;
+    }
+
+    function performDash(dir) {
       if (player.dashCd > 0 || state.phase !== 'playing') return;
+      readMoveDir();
+      if (!dir || dir.x === undefined) { dir = dashDirection(); if (state.moveTarget && state.moveTarget.enemy) state.moveTarget = null; } // kaçan geri dönüp vurmasın
+      var dl = Math.hypot(dir.x, dir.z) || 1; player.rotY = Math.atan2(dir.x, dir.z);
       player.dashCd = BALANCE.playerBase.dashCooldown;
       player.dashTimer = 0.18;
       player.invuln = 0.28;
-      player.dashDirX = Math.sin(player.rotY);
-      player.dashDirZ = Math.cos(player.rotY);
+      player.dashDirX = dir.x / dl;
+      player.dashDirZ = dir.z / dl;
       AudioSys.play('dash');
       dashFx();
 
@@ -3182,9 +3221,24 @@ window.onload = function () {
     function showBanner(text) {
       var el = document.getElementById('banner-toast');
       el.textContent = text;
-      el.style.opacity = '1';
+      el.style.opacity = '1'; el.classList.add('on');
       if (bannerTimer) clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(function () { el.style.opacity = '0'; }, 2400);
+      bannerTimer = setTimeout(function () { el.style.opacity = '0'; el.classList.remove('on'); }, 2400);
+    }
+
+    /* Hedef satırı hep durur; altındaki ipucu yalnız ilk oyunda, ilk düşman ölene kadar çıkar */
+    var learn = { step: localStorage.getItem('ashcrypt_ogrendi') ? 2 : 0, x: 0, z: 0, walked: 0 };
+    function updateGoal() {
+      var touch = document.body.classList.contains('touch'), tip = '';
+      if (learn.step < 2 && state.score > 0) { learn.step = 2; localStorage.setItem('ashcrypt_ogrendi', '1'); }
+      if (learn.step === 0) {
+        var d = Math.hypot(player.x - learn.x, player.z - learn.z); learn.x = player.x; learn.z = player.z; if (d < 3) learn.walked += d; // kat başındaki ışınlanma sayılmaz
+        if (learn.walked > 4) learn.step = 1; else tip = touch ? 'Sol tarafa dokun ve sürükle, yürürsün.' : 'WASD ile ya da yere tıklayarak yürü.';
+      }
+      if (learn.step === 1 && state.enemies.some(function (e) { return e.mesh.visible && !e.dead; })) tip = touch ? 'Düşmana yaklaş, kendiliğinden vurursun. Sıkışınca Kaçın.' : 'Düşmana tıkla. WASD ile yürüyorsan yaklaş, kendiliğinden vurursun.';
+      document.getElementById('goal-main').innerHTML = state.stairs ? 'Hedef: <b>merdivenden alt kata in</b>' : 'Hedef: <b>Mahzen Gardiyanı\'nı bul ve yen</b>';
+      document.getElementById('goal-tip').textContent = tip;
+      document.getElementById('goal').classList.toggle('off', document.getElementById('boss-bar-wrap').style.display === 'block');
     }
 
     /* =========================================================
@@ -3253,7 +3307,34 @@ window.onload = function () {
     var joyBase = document.getElementById('joystick-base');
     var joyKnob = document.getElementById('joystick-knob');
     var joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0, maxR: 46 };
-    var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    // Son kullanılan girdi: 'touch' ve 'keys' menzildeki düşmana kendiliğinden vurur, 'mouse' tıklanana
+    var control = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse', focusEnemy = null;
+    var moveDir = { x: 0, z: 0 };
+    // Kamera (+16, +19, +16) yönünde: ekran sağı (+1, -1), ekran aşağısı (+1, +1). Yön yoksa (0, 0).
+    function readMoveDir() {
+      var x = 0, z = 0, mt = state.moveTarget;
+      if (joy.active && (joy.dx || joy.dy)) { x = (joy.dx + joy.dy) * 0.7071; z = (-joy.dx + joy.dy) * 0.7071; }
+      else if (keysHeld()) {
+        if (keys.KeyW || keys.ArrowUp) { x -= 1; z -= 1; }
+        if (keys.KeyS || keys.ArrowDown) { x += 1; z += 1; }
+        if (keys.KeyA || keys.ArrowLeft) { x -= 1; z += 1; }
+        if (keys.KeyD || keys.ArrowRight) { x += 1; z -= 1; }
+        var l = Math.hypot(x, z); if (l) { x /= l; z /= l; }
+      } else if (mt && !mt.enemy && !mt.barrel) { var wp = mt.step || mt; x = wp.x - player.x; z = wp.z - player.z; if (Math.hypot(x, z) < 0.35) x = z = 0; }
+      moveDir.x = x; moveDir.z = z;
+    }
+    function keysHeld() { return !!(keys.KeyW || keys.ArrowUp || keys.KeyS || keys.ArrowDown || keys.KeyA || keys.ArrowLeft || keys.KeyD || keys.ArrowRight); }
+
+    // Kontrol yazıları ve düzen, elde olan cihaza göre
+    function paintControls(touch) {
+      document.body.classList.toggle('touch', touch);
+      var html = touch
+        ? '<b>Sol tarafa dokun ve sürükle, yürürsün</b><br/><span class="more">Yakındaki düşmana kendiliğinden vurursun.<br/></span>Sağdaki butonlar: silah, İksir, Kaçın, özel yetenek'
+        : '<b>WASD</b> ile ya da <b>yere tıklayarak</b> yürü<br/><b>Düşmana tıkla</b>, vur. WASD ile yaklaşınca kendiliğinden vurursun<br/><b>Boşluk</b> kaçın · <b>Sağ tık</b> özel yetenek · <b>Q</b> iksir · <b>1 2 3</b> silah · <b>E</b> al';
+      document.querySelectorAll('.controls-hint').forEach(function (h) { h.innerHTML = html; });
+    }
+    paintControls(control === 'touch');
+    window.addEventListener('pointerdown', function (e) { var t = e.pointerType !== 'mouse'; if (t !== document.body.classList.contains('touch')) paintControls(t); }, true);
     var raycaster = new THREE.Raycaster();
     var groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     var pointerNDC = new THREE.Vector2();
@@ -3303,7 +3384,7 @@ window.onload = function () {
     // Touch-only mobile joystick
     canvas.addEventListener('touchstart', function (e) {
       if (state.phase !== 'playing' || !e.changedTouches.length) return;
-      e.preventDefault();
+      e.preventDefault(); control = 'touch';
       var t = e.changedTouches[0];
       if (!joy.active) startJoystick(t.clientX, t.clientY, t.identifier);
     }, { passive: false });
@@ -3361,10 +3442,12 @@ window.onload = function () {
     }
 
     function issueDesktopClick(clientX, clientY, isDoubleClick) {
-      if (isTouchDevice && joy.active) return;
+      if (joy.active) return;
       AudioSys.start();
       var picked = pickWorldTarget(clientX, clientY);
       if (!picked) return;
+      if (keysHeld()) { if (picked.enemy) focusEnemy = picked.enemy; return; } // yürürken tıklamak yürümeyi kesmez, önce vurulacak düşmanı seçer
+      control = 'mouse';
 
       state.moveTarget = {
         x: picked.x,
@@ -3377,8 +3460,7 @@ window.onload = function () {
       if (isDoubleClick && player.dashCd <= 0) {
         var dx = picked.x - player.x, dz = picked.z - player.z;
         if (Math.hypot(dx, dz) > 0.2) {
-          player.rotY = Math.atan2(dx, dz);
-          performDash();
+          performDash({ x: dx, z: dz });
         }
       }
 
@@ -3422,14 +3504,22 @@ window.onload = function () {
       if (e.code === 'KeyF') interactSalvage();
     });
     window.addEventListener('keyup', function (e) { keys[e.code] = false; });
+    window.addEventListener('blur', function () { keys = {}; }); // pencere değişince tuş basılı kalmasın
 
     /* =========================================================
        13. GAME FLOW (START, MUTATORS, PAUSE, END)
        ========================================================= */
+    // Yeni açılan ekran, açan dokunuşun kendi tıklamasını yutar: kart ya da buton yanlışlıkla seçilmez
+    function showScreen(id) { var el = document.getElementById(id); el.classList.remove('hidden'); el.openedAt = performance.now(); }
+    document.querySelectorAll('.overlay-screen').forEach(function (el) {
+      el.addEventListener('click', function (e) { if (performance.now() - (el.openedAt || -1e9) < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+    });
+
     function setPause(paused) {
       if (paused && state.phase === 'playing') {
         state.phase = 'paused';
-        document.getElementById('pause-screen').classList.remove('hidden');
+        endJoystick();
+        showScreen('pause-screen');
         AudioSys.play('select');
       } else if (!paused && state.phase === 'paused') {
         state.phase = 'playing';
@@ -3448,6 +3538,8 @@ window.onload = function () {
       state.gold = 0;
       state.combo = 0;
       state.comboTimer = 0;
+      state.killedBy = '';
+      focusEnemy = null;
       state.phase = 'playing';
       AudioSys.play('descend');
 
@@ -3489,7 +3581,8 @@ window.onload = function () {
           wrap.appendChild(card);
         })(copy[i]);
       }
-      document.getElementById('mutator-screen').classList.remove('hidden');
+      endJoystick();
+      showScreen('mutator-screen');
     }
 
     function endGame(victory) {
@@ -3513,7 +3606,8 @@ window.onload = function () {
         '<div><b>' + state.floor + '</b>Ulaşılan Kat</div>' +
         '<div class="g"><b>' + state.gold + '</b>Toplanan Altın</div>' +
         '<div><b>' + state.score + '</b>Skor<small>Rekor: ' + state.bestScore + '</small></div>';
-      document.getElementById('end-screen').classList.remove('hidden');
+      document.getElementById('end-by').innerHTML = !victory && state.killedBy ? 'Seni öldüren: <b>' + state.killedBy + '</b>' : '';
+      showScreen('end-screen');
     }
 
     // UI Event Wiring
@@ -3529,24 +3623,31 @@ window.onload = function () {
       modeCards[mc].addEventListener('click', function () { startRun(this.dataset.mode); });
     }
     var wTabs = document.querySelectorAll('.w-tab');
-    for (var wt = 0; wt < wTabs.length; wt++) {
-      wTabs[wt].addEventListener('click', function () { switchWeapon(parseInt(this.dataset.slot, 10)); });
+    // Oyun içi butonlar parmak değer değmez çalışır. 'click' burada işe yaramaz: başka parmak ekrandayken (çubuk) tarayıcı onu hiç üretmez.
+    function press(el, fn) {
+      el.addEventListener('pointerdown', function (e) { if (e.button > 0) return; fn.call(el); });
+      el.addEventListener('mousedown', function (e) { e.preventDefault(); }); // odak butonda kalırsa Boşluk ona da basar
+      el.addEventListener('click', function (e) { if (e.detail === 0) fn.call(el); }); // klavye ve ekran okuyucu
     }
-    document.getElementById('slot-special').addEventListener('click', performSpecial);
-    document.getElementById('slot-dash').addEventListener('click', performDash);
-    document.getElementById('slot-potion').addEventListener('click', usePotion);
-    document.getElementById('ic-btn-e').addEventListener('click', interactPrimary);
-    document.getElementById('ic-btn-f').addEventListener('click', interactSalvage);
-    document.getElementById('pause-btn').addEventListener('click', function () { setPause(true); });
+    for (var wt = 0; wt < wTabs.length; wt++) press(wTabs[wt], function () { switchWeapon(parseInt(this.dataset.slot, 10)); });
+    press(document.getElementById('slot-special'), performSpecial);
+    press(document.getElementById('slot-dash'), function () { performDash(); });
+    press(document.getElementById('slot-potion'), usePotion);
+    press(document.getElementById('ic-btn-e'), interactPrimary);
+    press(document.getElementById('ic-btn-f'), interactSalvage);
+    press(document.getElementById('pause-btn'), function () { setPause(true); });
     document.getElementById('resume-btn').addEventListener('click', function () { setPause(false); });
-    document.getElementById('quit-btn').addEventListener('click', function () {
+    function goMenu() {
       state.phase = 'menu';
       buildTitleScene();
       endJoystick();
       document.getElementById('pause-screen').classList.add('hidden');
       document.getElementById('hud').style.display = 'none';
-      document.getElementById('start-screen').classList.remove('hidden');
-    });
+      document.getElementById('end-screen').classList.add('hidden');
+      showScreen('start-screen');
+    }
+    document.getElementById('quit-btn').addEventListener('click', goMenu);
+    document.getElementById('end-menu-btn').addEventListener('click', goMenu);
     document.getElementById('restart-btn').addEventListener('click', function () { startRun(state.mode); });
     document.getElementById('audio-btn').addEventListener('click', function () {
       var muted = AudioSys.toggleMute();
@@ -3596,26 +3697,12 @@ window.onload = function () {
       // - Touch joystick (mobile only)
       // - WASD / Arrow keys (cancels click-to-move)
       // - Desktop Diablo Click-to-Move / Click-to-Attack (single = walk, double = sprint)
-      var mx = 0, mz = 0;
-      var hasManualKeys = (keys.KeyW || keys.ArrowUp || keys.KeyS || keys.ArrowDown || keys.KeyA || keys.ArrowLeft || keys.KeyD || keys.ArrowRight);
-
-      if (joy.active && (joy.dx !== 0 || joy.dy !== 0)) {
+      var mx = 0, mz = 0, hasManualKeys = keysHeld();
+      if ((joy.active && (joy.dx !== 0 || joy.dy !== 0)) || hasManualKeys) {
+        control = joy.active ? 'touch' : 'keys';
         state.moveTarget = null;
         if (state.moveMarker) state.moveMarker.visible = false;
-        // Camera sits at (+16, +19, +16): screen-right = (+1, -1), screen-down = (+1, +1)
-        mx = (joy.dx + joy.dy) * 0.7071;
-        mz = (-joy.dx + joy.dy) * 0.7071;
-      } else if (hasManualKeys) {
-        state.moveTarget = null;
-        if (state.moveMarker) state.moveMarker.visible = false;
-        if (keys.KeyW || keys.ArrowUp) { mx -= 1; mz -= 1; }
-        if (keys.KeyS || keys.ArrowDown) { mx += 1; mz += 1; }
-        if (keys.KeyA || keys.ArrowLeft) { mx -= 1; mz += 1; }
-        if (keys.KeyD || keys.ArrowRight) { mx += 1; mz -= 1; }
-        if (mx !== 0 || mz !== 0) {
-          var len = Math.hypot(mx, mz);
-          mx /= len; mz /= len;
-        }
+        readMoveDir(); mx = moveDir.x; mz = moveDir.z;
       }
 
       if (mx !== 0 || mz !== 0) {
@@ -3629,7 +3716,7 @@ window.onload = function () {
         var mt = state.moveTarget;
         var tx = mt.enemy ? mt.enemy.x : (mt.barrel ? mt.barrel.x : mt.x);
         var tz = mt.enemy ? mt.enemy.z : (mt.barrel ? mt.barrel.z : mt.z);
-        if (mt.enemy && mt.enemy.hp <= 0) {
+        if ((mt.enemy || mt.barrel) && (mt.enemy || mt.barrel).hp <= 0) {
           state.moveTarget = null;
           if (state.moveMarker) state.moveMarker.visible = false;
         } else {
@@ -3655,7 +3742,7 @@ window.onload = function () {
         }
       }
 
-      // Auto-Attack in Range ONLY on touch/joystick (mobile) OR when explicitly clicking a target on desktop
+      // Dokunmada ve WASD'de menzildeki düşmana kendiliğinden, farede yalnız tıklanana vurur
       var bestTarget = null;
       var bestTargetDist = st.range + 0.5;
       for (var ae = 0; ae < state.enemies.length; ae++) {
@@ -3663,6 +3750,7 @@ window.onload = function () {
         if (!en.mesh.visible || en.hp <= 0) continue;
         var ed = Math.hypot(en.x - player.x, en.z - player.z);
         var effRange = st.range + (en.isBoss ? 0.85 : 0.35);
+        if (en === focusEnemy && ed <= effRange) ed = -1; // WASD ile yürürken tıklanan düşman önce
         if (ed <= effRange && ed < bestTargetDist) {
           bestTargetDist = ed;
           bestTarget = en;
@@ -3678,7 +3766,7 @@ window.onload = function () {
         }
       }
 
-      var lockedTarget = (joy.active || isTouchDevice)
+      var lockedTarget = (control !== 'mouse')
         ? (bestTarget || targetBarrel)
         : (clickAttackTarget && clickAttackTarget.hp > 0 ? clickAttackTarget : null);
 
@@ -3694,7 +3782,7 @@ window.onload = function () {
         }
       }
 
-      if (lockedTarget) {
+      if (lockedTarget && player.dashTimer <= 0) {
         player.rotY = Math.atan2(lockedTarget.x - player.x, lockedTarget.z - player.z);
         performBasicAttack();
       }
@@ -3818,7 +3906,7 @@ window.onload = function () {
               setTimeout(function () {
                 if (state.phase === 'playing' && bossRef.hp > 0) AudioSys.play('slam', { x: bossRef.x, z: bossRef.z });
                 if (state.phase === 'playing' && bossRef.hp > 0 && Math.hypot(player.x - bossRef.x, player.z - bossRef.z) < 3.5) {
-                  damagePlayer(bossRef.damage);
+                  damagePlayer(bossRef.damage, 'Mahzen Gardiyanının darbesi');
                 }
               }, 480);
             } else if (rPat < 0.75) {
@@ -3846,7 +3934,7 @@ window.onload = function () {
               setTimeout(function () {
                 if (state.phase === 'playing' && bossRef.hp > 0) {
                   if (!isBlocked(tx, tz, 0.6)) { bossRef.x = tx; bossRef.z = tz; }
-                  triggerExplosion(bossRef.x, bossRef.z, 3.0, Math.round(bossRef.damage * 1.2), false);
+                  triggerExplosion(bossRef.x, bossRef.z, 3.0, Math.round(bossRef.damage * 1.2), false, 3.0, 'Mahzen Gardiyanının sıçrayışı');
                 }
               }, 720);
             }
@@ -3859,7 +3947,7 @@ window.onload = function () {
             startAttack(e.mesh, 0.45);
             AudioSys.play('boneSwing', { x: e.x, z: e.z });
             addTelegraph(e.x + (edx / dist) * 0.9, e.z + (edz / dist) * 0.9, 1.1, 0.25, 0xff4433);
-            damagePlayer(e.damage);
+            damagePlayer(e.damage, 'İskelet Savaşçının kılıcı');
           }
         }
         e.mesh.position.set(e.x, 0, e.z);
@@ -3888,7 +3976,7 @@ window.onload = function () {
           }
         } else if (!hit && !pr.fromPlayer) {
           if (Math.hypot(player.x - pr.x, player.z - pr.z) < 0.65) {
-            damagePlayer(pr.dmg);
+            damagePlayer(pr.dmg, pr.mesh.userData.kind === 'orb' ? 'Mahzen Gardiyanının ateş küresi' : 'Kemik Okçunun oku');
             hit = true;
           }
         }
@@ -3938,7 +4026,7 @@ window.onload = function () {
       ART.frame(dt, st.torchRadius);
 
       minimapAccum += dt;
-      if (minimapAccum > 0.12) { minimapAccum = 0; updateMinimap(); }
+      if (minimapAccum > 0.12) { minimapAccum = 0; updateMinimap(); updateGoal(); }
     }
 
     // Müziğe durumu bildirir: yakındaki uyanık düşman, gardiyan, en yakın ateş, can
