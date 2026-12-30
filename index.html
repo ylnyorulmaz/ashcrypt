@@ -485,12 +485,12 @@ window.onload = function () {
       },
       enemies: {
         skeleton_warrior: {
-          name: 'İskelet Savaşçı', hp: 55, damage: 12, moveSpeed: 4.1,
+          name: 'İskelet Savaşçı', hp: 55, damage: 15, moveSpeed: 4.1,
           aggroRange: 10.5, attackRange: 1.65, telegraphSec: 0.45, recoverSec: 0.35, attackCooldown: 0.40,
           goldDrop: [4, 9], lootChance: 0.18
         },
         bone_archer: {
-          name: 'Kemik Okçu', hp: 38, damage: 10, moveSpeed: 3.5,
+          name: 'Kemik Okçu', hp: 38, damage: 12, moveSpeed: 3.5,
           aggroRange: 13.0, attackRange: 8.5, retreatDist: 3.5, telegraphSec: 0.65, recoverSec: 0.30,
           attackCooldown: 0.90, projSpeed: 11, goldDrop: [6, 12], lootChance: 0.22
         },
@@ -2640,8 +2640,9 @@ window.onload = function () {
       var len = 1.5; while (len < 10 && !isBlocked(e.x + dx * len, e.z + dz * len, 0.2)) len += 0.5;
       var m = { fx: FX.area('aim', e.x, 0.06, e.z, 0.42, dur, 0xff3322) }; m.fx.m.scale.z = len / 2; pointAim(e, m, dx, dz); return m;
     }
-    function pointAim(e, m, dx, dz) { var o = m.fx.m, h = o.scale.z; o.position.x = e.x + dx * h; o.position.z = e.z + dz * h; o.rotation.y = Math.atan2(dx, dz); }
-    function strikeHits(a) { var o = a.marks[0].fx.m.position; return Math.hypot(player.x - o.x, player.z - o.z) < a.radius; }
+    function moveMark(fx, x, z) { if (fx.l > 0) { fx.m.position.x = x; fx.m.position.z = z; } } // süresi dolan işaretin ağı başka işarete verilmiş olabilir
+    function pointAim(e, m, dx, dz) { var h = m.fx.m.scale.z; if (m.fx.l > 0) m.fx.m.rotation.y = Math.atan2(dx, dz); moveMark(m.fx, e.x + dx * h, e.z + dz * h); }
+    function strikeHits(e, a) { var off = a.marks[0].off; return Math.hypot(player.x - e.x - a.dx * off, player.z - e.z - a.dz * off) < a.radius; }
     function cancelAttack(e) {
       if (!e.act) return;
       e.act.marks.forEach(function (m) { m.fx.l = 0; });
@@ -2651,7 +2652,7 @@ window.onload = function () {
       var a = e.act, r = e.mesh.userData.rig, k; a.t += dt;
       if (a.t < a.wind) {
         if (a.during) a.during(e, a, dt);
-        a.marks.forEach(function (m) { if (m.off !== undefined) { m.fx.m.position.x = e.x + a.dx * m.off; m.fx.m.position.z = e.z + a.dz * m.off; } });
+        a.marks.forEach(function (m) { if (m.off !== undefined) moveMark(m.fx, e.x + a.dx * m.off, e.z + a.dz * m.off); });
       } else if (!a.done) { a.done = true; a.strike(e, a); }
       // Beden saldırıyı anlatır: kalkışın çoğunda silah geride bekler, gözler kızarır, vuruş anında iner
       k = a.t < a.wind ? 0.28 * Math.min(1, a.t / a.wind / 0.55) + 0.17 * Math.max(0, a.t / a.wind - 0.85) / 0.15 : 0.45 + 0.55 * Math.min(1, (a.t - a.wind) / a.rest);
@@ -2707,7 +2708,7 @@ window.onload = function () {
       if (e.cd > 0) return;
       var a = { wind: c.telegraphSec, rest: c.recoverSec, gap: c.attackCooldown, dx: dx, dz: dz, strike: function (e, a) {
         AudioSys.play('boneSwing', { x: e.x, z: e.z });
-        if (strikeHits(a)) damagePlayer(e.damage, 'İskelet Savaşçının kılıcı');
+        if (strikeHits(e, a)) damagePlayer(e.damage, 'İskelet Savaşçının kılıcı');
       } };
       ringMark(e, a, 0.95, 1.25); beginAttack(e, a);
       AudioSys.play('tellBone', { x: e.x, z: e.z });
@@ -2722,8 +2723,8 @@ window.onload = function () {
       if (e.cd > 0 || dist > e.attackRange || !vis) return;
       if (!walkClear(e.x, e.z, player.x, player.z, 0.2)) { e.cd = 0.15; e.seek = 0.4; return; } // önünde sütun var: yer değiştir
       var a = { wind: c.telegraphSec, rest: c.recoverSec, gap: c.attackCooldown, dx: dx, dz: dz, during: function (e, a) {
-        if (a.t > a.wind - AIM_LOCK) return;
-        var x = player.x - e.x, z = player.z - e.z, d = Math.hypot(x, z) || 1; a.dx = x / d; a.dz = z / d; e.rotY = Math.atan2(x, z); pointAim(e, a.marks[0], a.dx, a.dz);
+        if (a.t < a.wind - AIM_LOCK) { var x = player.x - e.x, z = player.z - e.z, d = Math.hypot(x, z) || 1; a.dx = x / d; a.dz = z / d; e.rotY = Math.atan2(x, z); }
+        pointAim(e, a.marks[0], a.dx, a.dz);
       }, strike: function (e, a) {
         AudioSys.play('bow', { x: e.x, z: e.z });
         shootAt(e, 'arrow', a.dx, a.dz, c.projSpeed, e.damage, 1.5);
@@ -2753,7 +2754,7 @@ window.onload = function () {
         a.strike = function (e, a) {
           AudioSys.play('slam', { x: e.x, z: e.z }); addShake(0.3, a.dx, a.dz);
           FX.area('wave', e.x + a.dx * 1.7, 0.09, e.z + a.dz * 1.7, 3.0, 0.4, PAL.vermil);
-          if (strikeHits(a)) damagePlayer(e.damage, 'Mahzen Gardiyanının darbesi');
+          if (strikeHits(e, a)) damagePlayer(e.damage, 'Mahzen Gardiyanının darbesi');
         };
         ringMark(e, a, 1.7, 2.9); AudioSys.play('windup', { x: e.x, z: e.z });
       } else if (kind === 'orbs') {
@@ -3011,7 +3012,7 @@ window.onload = function () {
       // Bloat zombie or Mutator explosion
       // Lanetin patlaması oyuncuya yalnızca düşmanın dibindeyken değer; kılıç menzilinden vuran güvende
       if (e.type === 'bloat_zombie' || state.mutator === 'explosive_bones') {
-        triggerExplosion(e.x, e.z, 3.2, Math.round(24 * (1 + (state.floor - 1) * 0.2)), true, e.type === 'bloat_zombie' ? 3.2 : CURSE_PLAYER_RADIUS, e.type === 'bloat_zombie' ? 'Patlayan Zombinin patlaması' : 'Patlayıcı Kemikler laneti');
+        triggerExplosion(e.x, e.z, BALANCE.enemies.bloat_zombie.explosionRadius, Math.round(24 * (1 + (state.floor - 1) * 0.2)), true, e.type === 'bloat_zombie' ? BALANCE.enemies.bloat_zombie.explosionRadius : CURSE_PLAYER_RADIUS, e.type === 'bloat_zombie' ? 'Patlayan Zombinin patlaması' : 'Patlayıcı Kemikler laneti');
       }
       // Corpse shatter unique
       if (getPlayerStats().uniques.corpse_shatter) {
@@ -4029,7 +4030,7 @@ window.onload = function () {
         }
         // Zombinin fitili sersemlese de görüşten çıksa da işler; halka hep bedenin altında
         if (e.fuseTimer > 0) {
-          e.fuseTimer -= dt; e.fuseMark.m.position.x = e.x; e.fuseMark.m.position.z = e.z;
+          e.fuseTimer -= dt; moveMark(e.fuseMark, e.x, e.z);
           if (e.fuseTimer <= 0) { e.burst = true; killEnemy(e); continue; }
         }
         if (e.stun > 0) { e.stun -= dt; cancelAttack(e); continue; }
