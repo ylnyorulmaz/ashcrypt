@@ -1025,8 +1025,9 @@ window.onload = function () {
       return this;
     };
     Sculpt.prototype.quad = function (a, b, c, d, n, color, kind, e) {
-      _c.setHex(color); var v = [a, b, c, a, c, d];
-      for (var i = 0; i < 6; i++) { this.p.push(v[i][0], v[i][1], v[i][2]); this.n.push(n[0], n[1], n[2]); this.c.push(_c.r, _c.g, _c.b); this.m.push(e || 0, kind || 0, 0); }
+      _c.setHex(color); var B = this.base, q = [a, b, c, d].map(function (w) { var t = new THREE.Vector3(w[0], w[1], w[2]); return B ? t.applyMatrix4(B) : t; }), v = [q[0], q[1], q[2], q[0], q[2], q[3]];
+      n = new THREE.Vector3(n[0], n[1], n[2]); if (B) n.transformDirection(B);
+      for (var i = 0; i < 6; i++) { this.p.push(v[i].x, v[i].y, v[i].z); this.n.push(n.x, n.y, n.z); this.c.push(_c.r, _c.g, _c.b); this.m.push(e || 0, kind || 0, 0); }
     };
     Sculpt.prototype.done = function () {
       var g = new THREE.BufferGeometry();
@@ -2852,7 +2853,7 @@ window.onload = function () {
     function updateRangeRing() {
       if (!state.rangeRingMesh) return;
       var st = getPlayerStats();
-      state.rangeRingMesh.scale.set(st.range, st.range, 1);
+      state.rangeRingMesh.scale.set(st.range, 1, st.range);
     }
 
     function smashBarrelsNear(x, z, radius) {
@@ -3686,8 +3687,8 @@ window.onload = function () {
           state.targetRingMesh.visible = true;
           state.targetRingMesh.position.set(lockedTarget.x, 0.06, lockedTarget.z);
           var tScale = lockedTarget.isBoss ? 1.55 : 1.0;
-          state.targetRingMesh.scale.set(tScale, tScale, 1);
-          state.targetRingMesh.rotation.z += dt * 2.5;
+          state.targetRingMesh.scale.set(tScale, 1, tScale);
+          state.targetRingMesh.rotation.y += dt * 2.5;
         } else {
           state.targetRingMesh.visible = false;
         }
