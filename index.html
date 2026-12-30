@@ -293,6 +293,16 @@
   .mutator-grid .choice-card::before, .mutator-grid .choice-card::after { clip-path: none; } .mutator-grid .choice-card::before { opacity: .4; } .mutator-grid .choice-card::after { inset: 1px; background: linear-gradient(180deg, #150b08, #070505); } .mutator-grid .c-name { font-weight: 500; }
   @media (max-width: 680px) { .title-foot { gap: 4px 12px; } .title-foot .best-score-pill, .title-foot .gfx-btn { font-size: 15px; white-space: nowrap; } }
   @media (max-width: 680px) { #start-screen { background: linear-gradient(180deg, rgba(3, 2, 2, .5) 0%, rgba(3, 2, 2, 0) 26%, rgba(3, 2, 2, 0) 48%, rgba(3, 2, 2, .86) 64%); } .star-seal b { font-size: 25px; } #boss-name { font-size: 19px; } .big-btn .b-lbl { font-size: 12.5px; } .big-btn.special-main .b-lbl { font-size: 13.5px; } #hp-orb-text { font-size: 27px; } .mode-grid .c-name { font-size: 24px; } .mode-grid .c-icon { width: 30px; } #banner-toast { top: 24%; font-size: 21px; padding: 0 30px; } }
+  /* Kayıtlar ve menü */
+  button.choice-card { width: 100%; text-align: left; } .choice-card .c-text > span { display: block; }
+  .text-btn { flex: none; font-size: 17px; padding: 10px 2px 8px; color: var(--bone); border-bottom: 1px solid rgba(201, 189, 166, .3); } .text-btn:hover { border-color: var(--ember); } .text-btn.hot { color: var(--ember-lt); border-color: var(--ember); }
+  #new-note { display: none; align-items: center; justify-content: space-between; gap: 14px; padding: 0 6px 8px; font-size: 16px; line-height: 1.25; color: var(--bone); text-shadow: 0 0 6px #000, 0 0 3px #000; }
+  #save-list { margin: 0 0 18px; text-align: left; }
+  .save-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 18px; min-height: 62px; padding: 8px 6px; border-top: 1px solid rgba(201, 189, 166, .14); } .save-row:last-child { border-bottom: 1px solid rgba(201, 189, 166, .14); }
+  .save-row b { display: block; font-weight: 500; font-size: 21px; line-height: 1.1; color: var(--bone); } .save-row span { font-size: 16px; line-height: 1.25; color: var(--bone-dim); }
+  .save-row .s-btns { flex: none; display: flex; gap: 18px; }
+  @media (max-width: 680px) { #mode-menu { padding-top: calc(38vh - 46px); } .save-row.full { flex-direction: column; align-items: stretch; gap: 0; } .save-row.full .s-btns { gap: 26px; } }
+  @media (max-height: 480px) and (min-width: 560px) { #save-list { margin-bottom: 8px; } .save-row { min-height: 0; padding: 2px 6px; } .save-row b { font-size: 18px; } .save-row span, #new-note { font-size: 14px; } #new-note { margin-top: -8px; padding-bottom: 0; } .text-btn { font-size: 16px; } #new-note .text-btn { padding: 2px; } }
 </style>
 </head>
 <body>
@@ -425,7 +435,22 @@
   <div class="title-block">
     <svg class="logo" viewBox="0 0 640 168" role="img" aria-label="ASHCRYPT"><text x="318" y="128" text-anchor="middle" textLength="620" lengthAdjust="spacing" filter="url(#carve)">ASHCRYPT</text></svg>
     <div class="game-sub">Mezarların yarısı boş.</div>
-    <div class="mode-grid">
+    <div class="mode-grid" id="run-menu" style="display:none">
+      <button class="choice-card" id="menu-continue" type="button">
+        <span class="c-icon"><svg class="ico"><use href="#i-flame"/></svg></span>
+        <span class="c-text"><span class="c-name">Devam Et</span><span class="c-desc"></span></span>
+      </button>
+      <button class="choice-card" id="menu-new" type="button">
+        <span class="c-icon"><svg class="ico"><use href="#i-gate"/></svg></span>
+        <span class="c-text"><span class="c-name">Yeni Oyun</span><span class="c-desc">Yeni karakter, en baştan</span></span>
+      </button>
+      <button class="choice-card" id="menu-saves" type="button">
+        <span class="c-icon"><svg class="ico"><use href="#i-hour"/></svg></span>
+        <span class="c-text"><span class="c-name">Kayıtlar</span><span class="c-desc"></span></span>
+      </button>
+    </div>
+    <div class="mode-grid" id="mode-menu">
+      <div id="new-note"><span></span><button class="text-btn" id="menu-back" type="button">Geri</button></div>
       <div class="choice-card" data-mode="quick" role="button" tabindex="0">
         <div class="c-icon"><svg class="ico"><use href="#i-hour"/></svg></div>
         <div class="c-text"><div class="c-name">Hızlı Koşu</div><div class="c-desc">~3 dk · 2 Kat · Kısa ve sert</div></div>
@@ -463,10 +488,21 @@
     <div class="game-sub">Fenerin yanıyor. Karanlık bekliyor.</div>
     <div class="btn-stack">
       <button class="primary-btn" id="resume-btn">Devam Et</button>
+      <button class="primary-btn secondary" id="saves-btn">Kaydet / Yükle</button>
       <button class="primary-btn secondary" id="quit-btn">Ana Menü</button>
       <button class="gfx-btn" type="button">Görüntü: Otomatik</button>
       <div class="controls-hint"></div>
     </div>
+  </div>
+</div>
+
+<!-- Save Slots -->
+<div class="overlay-screen hidden" id="save-screen">
+  <div class="sheet">
+    <div class="game-title">Kayıtlar</div>
+    <div class="game-sub" id="save-note"></div>
+    <div id="save-list"></div>
+    <div class="btn-stack"><button class="primary-btn secondary" id="save-back">Geri</button></div>
   </div>
 </div>
 
@@ -479,6 +515,7 @@
     <div id="end-stats"></div>
     <div class="btn-stack">
       <button class="primary-btn" id="restart-btn">Tekrar Oyna</button>
+      <button class="primary-btn secondary" id="end-saves-btn">Kayıt Yükle</button>
       <button class="primary-btn secondary" id="end-menu-btn">Ana Menü</button>
     </div>
   </div>
@@ -500,6 +537,16 @@ window.onload = function () {
     if (typeof THREE === 'undefined') {
       throw new Error('Three.js kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');
     }
+
+    // Depo kapalıysa (engelli çerez, gizli sekme) ya da doluysa oyun yine açılır; setItem yazabildiyse true döner
+    var localStorage = (function () {
+      var real = null, mem = {};
+      try { real = window.localStorage; real.getItem('ashcrypt_best'); } catch (err) { real = null; }
+      return {
+        getItem: function (k) { if (k in mem) return mem[k]; try { return real ? real.getItem(k) : null; } catch (err) { return null; } },
+        setItem: function (k, v) { try { real.setItem(k, v); delete mem[k]; return true; } catch (err) { mem[k] = String(v); return false; } }
+      };
+    })();
 
     /* =========================================================
        1. BALANCE & GAME DATA
@@ -871,6 +918,8 @@ window.onload = function () {
       floor: 1,
       maxFloors: 2,
       mutator: null,
+      curses: null, // lanet ekranındaki iki seçenek
+      hero: null,   // karakterin koşudan ayrı bilgisi (newHero)
       score: 0,
       gold: 0,
       time: 0,
@@ -2499,11 +2548,12 @@ window.onload = function () {
        7. BUILD FLOOR & DYNAMIC WALL CUTAWAY
        ========================================================= */
 
-    function buildFloor() {
+    // saved: kayıttan açılan katın haritası; o zaman yalnız taş kurulur, içini placeSave doldurur (bölüm 15)
+    function buildFloor(saved) {
       clearWorld();
-      var size = state.mode === 'quick' ? 36 : 44;
+      var size = saved ? saved.size : state.mode === 'quick' ? 36 : 44;
       var roomCount = state.mode === 'quick' ? 7 : 10;
-      var d = generateDungeon(size, roomCount);
+      var d = saved || generateDungeon(size, roomCount);
       state.grid = d.grid;
       state.gridSize = size;
       state.rooms = d.rooms;
@@ -2529,6 +2579,7 @@ window.onload = function () {
       state.rangeRingMesh.position.set(player.x, 0.05, player.z);
       updateRangeRing();
       FX.attach();
+      if (saved) return;
 
       // Populate Rooms: Pillars, Barrels, Shrines, Enemies, Boss
       var shrineTypes = ['blood', 'ember', 'eye'];
@@ -3750,7 +3801,8 @@ window.onload = function () {
       }
     }
 
-    function startRun(mode) {
+    // save: kayıttan devam ediliyorsa kaydın kendisi (bölüm 15)
+    function startRun(mode, save) {
       AudioSys.start();
       state.mode = mode || 'quick';
       state.maxFloors = mode === 'quick' ? 2 : (mode === 'standard' ? 4 : 999);
@@ -3768,23 +3820,28 @@ window.onload = function () {
       endTitle();
       resetPlayer();
       player.rotY = 0.35; // yüzü kameraya
-      buildFloor();
+      if (save) placeSave(save);
+      else { state.hero = newHero(); buildFloor(); }
       resetHeroLook();
 
       document.getElementById('start-screen').classList.add('hidden');
       document.getElementById('mutator-screen').classList.add('hidden');
       document.getElementById('pause-screen').classList.add('hidden');
       document.getElementById('end-screen').classList.add('hidden');
+      document.getElementById('save-screen').classList.add('hidden');
       document.getElementById('hud').style.display = 'block';
-      switchWeapon(0);
+      switchWeapon(player.activeSlot);
     }
 
-    function openMutatorScreen() {
+    function openMutatorScreen(ids) {
       state.phase = 'mutator';
       AudioSys.play('omen');
       var wrap = document.getElementById('mutator-choices');
       wrap.innerHTML = '';
       var copy = BALANCE.mutators.slice().sort(function () { return Math.random() - 0.5; });
+      // Kayıttan açılınca aynı iki lanet gelir, kapatıp açmak seçenekleri değiştirmez
+      if (ids) copy.sort(function (a, b) { function at(m) { var i = ids.indexOf(m.id); return i < 0 ? 9 : i; } return at(a) - at(b); });
+      state.curses = [copy[0].id, copy[1].id];
       for (var i = 0; i < 2; i++) {
         (function (m) {
           var card = document.createElement('div');
@@ -3844,7 +3901,7 @@ window.onload = function () {
     function paintLum() { POST.comp.uniforms.gam.value = LUM[lumI]; U.uLift.value = lumI * 0.35; lumBtns.forEach(function (b) { b.textContent = 'Parlaklık: ' + LUM_LABEL[lumI]; }); }
     for (gb = 0; gb < gfxBtns.length; gb++) { var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'gfx-btn'; gfxBtns[gb].after(lb); lumBtns.push(lb); lb.addEventListener('click', function () { lumI = (lumI + 1) % 3; localStorage.setItem('ashcrypt_isik', lumI); paintLum(); AudioSys.play('select'); }); }
     paintLum();
-    var modeCards = document.querySelectorAll('#start-screen .choice-card');
+    var modeCards = document.querySelectorAll('#mode-menu .choice-card');
     for (var mc = 0; mc < modeCards.length; mc++) {
       modeCards[mc].addEventListener('click', function () { startRun(this.dataset.mode); });
     }
@@ -4216,6 +4273,7 @@ window.onload = function () {
         endFrame(dt);
       }
       lastRaw = now;
+      saveTick(dt);
       audioFrame(dt);
       POST.comp.uniforms.hurt.value = hurtLevel(dt);
       renderer.info.reset();
@@ -4228,6 +4286,279 @@ window.onload = function () {
     window.addEventListener('pointerdown', function () { AudioSys.start(); });
     window.addEventListener('keydown', function () { AudioSys.start(); });
     document.addEventListener('pointerover', function (e) { var c = e.pointerType === 'mouse' && e.target.closest && e.target.closest('.choice-card, .primary-btn'); if (c && !c.contains(e.relatedTarget)) AudioSys.play('ka', { gain: 0.5 }); });
+
+    /* =========================================================
+       15. KAYIT: otomatik kayıt, üç kayıt yeri, kaldığın yerden devam
+       =========================================================
+       Kayıt düz veridir: { slot, v, savedAt, hero, run, player, floor }. Ağ, ışık ve efekt girmez, açılırken yeniden kurulur.
+       Asıl depo Dexie (IndexedDB). localStorage yanında durur: sekme kapanırken bitmesi kesin olan tek yazma odur ve
+       Dexie yüklenmezse yerine geçer. Bir yerin iki deposundan hangisi yeniyse o geçerlidir. */
+    var SAVE_V = 1; // kaydın biçimi eski kaydı açamayacak kadar değişirse artır, goodSave'de eskisini dönüştür
+    var SAVE_EVERY = 5; // saniye. Tarayıcı habersiz ölürse en çok bu kadarı kaybolur
+    var DEXIE_URL = 'https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js';
+    var SLOTS = ['auto', 'k1', 'k2', 'k3'], SLOT_NAME = { auto: 'Otomatik', k1: 'Kayıt 1', k2: 'Kayıt 2', k3: 'Kayıt 3' };
+    var MODE_NAME = { quick: 'Hızlı Koşu', standard: 'Standart Koşu', endless: 'Sonsuz İniş' };
+    // Kayda girmeyenler. Gerisi (ileride eklenecek düz alanlar da) kendiliğinden girer ve geri gelir
+    var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'shrines', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'nearbyInteract', 'moveTarget'];
+    var PLAYER_SKIP = ['maxHp', 'dashTimer', 'whirlwindTimer', 'whirlwindTick', 'swingAnim', 'invuln'];
+    var ENEMY_SKIP = ['mesh', 'act', 'dead', 'hop', 'way', 'pathT', 'fuseMark'];
+
+    // Karakterle birlikte yaşayan, koşudan ayrı bilgi. Seviye ya da ustalık gelirse yeri burası
+    function newHero() { return { id: Date.now().toString(36), born: Date.now(), sec: 0 }; }
+
+    /* ---------- Oyundan kayda ---------- */
+    function plain(v, skip, depth) { // yalnız sayı, yazı, dizi ve düz nesne; üç boyutlu nesneler düşer
+      if (v === null || typeof v === 'boolean' || typeof v === 'string') return v;
+      if (typeof v === 'number') return isFinite(v) ? v : undefined;
+      if (typeof v !== 'object' || depth <= 0) return undefined;
+      if (Array.isArray(v)) return v.map(function (q) { q = plain(q, skip, depth - 1); return q === undefined ? null : q; });
+      if (Object.getPrototypeOf(v) !== Object.prototype) return undefined;
+      var o = {};
+      Object.keys(v).forEach(function (k) { if (skip.indexOf(k) >= 0) return; var q = plain(v[k], skip, depth - 1); if (q !== undefined) o[k] = q; });
+      return o;
+    }
+    function pack(a) { var s = ''; for (var i = 0; i < a.length; i++) s += a[i]; return s; } // karo başına bir rakam
+    function unpack(s) { var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = +s[i]; return a; }
+
+    function snapshot(slot) {
+      var none = [], run = plain(state, RUN_SKIP, 4);
+      run.choosing = state.phase === 'mutator';
+      return {
+        slot: slot, v: SAVE_V, savedAt: Math.max(Date.now(), (saves[slot] ? saves[slot].savedAt : 0) + 1), // saat geri alınsa da yeni kayıt yenidir
+        hero: plain(state.hero, none, 6), run: run, player: plain(player, PLAYER_SKIP, 6),
+        floor: {
+          size: state.gridSize, grid: pack(state.grid), explored: pack(state.explored), rooms: plain(state.rooms, none, 3),
+          pillars: plain(state.pillars, none, 3), barrels: plain(state.barrels, none, 3), shrines: plain(state.shrines, none, 3),
+          stairs: plain(state.stairs, none, 2), loots: plain(state.loots, none, 6), boss: state.enemies.indexOf(state.boss),
+          enemies: state.enemies.map(function (e) {
+            var q = plain(e, ENEMY_SKIP, 4);
+            if (e.act && e.act.land) { q.x = e.act.land.x; q.z = e.act.land.z; } // havadaki gardiyan ineceği yere
+            return q;
+          })
+        }
+      };
+    }
+
+    /* ---------- Kayıttan oyuna (startRun içinden çağrılır) ---------- */
+    function fill(o, src, skip) { Object.keys(src).forEach(function (k) { if (skip.indexOf(k) < 0) o[k] = src[k]; }); }
+    function goodItem(it) { return it && BALANCE.rarities[it.rarity] && Array.isArray(it.affixes) && (it.slot === 'ring' || it.slot === 'weapon' && BALANCE.weapons[it.weaponSlot]); }
+
+    function placeSave(s) {
+      var f = s.floor;
+      function put(mesh, q) { mesh.position.set(q.x, 0, q.z); worldGroup.add(mesh); q.mesh = mesh; return q; }
+      s = JSON.parse(JSON.stringify(s)); f = s.floor; // oyun kaydın kendisini değiştirmesin
+      fill(state, s.run, RUN_SKIP); fill(player, s.player, PLAYER_SKIP);
+      state.hero = s.hero; state.hitStop = state.shakeMag = 0;
+      player.weapons = BALANCE.weapons.map(function (w, i) { var it = (s.player.weapons || [])[i]; return goodItem(it) && it.weaponSlot === i ? it : createInitialWeapon(i); });
+      player.ring = goodItem(s.player.ring) ? s.player.ring : null;
+      if (!player.weapons[player.activeSlot]) player.activeSlot = 0;
+
+      buildFloor({ size: f.size, grid: unpack(f.grid), rooms: f.rooms });
+      state.explored = unpack(f.explored);
+      (f.pillars || []).forEach(function (q, i) { state.pillars.push(put(buildPillar(i % 4 === 3), q)); });
+      (f.barrels || []).forEach(function (q) { state.barrels.push(put(buildBarrelMesh(q.x, q.z), q)); });
+      (f.shrines || []).forEach(function (q) {
+        if (!SHRINE_COL[q.type]) return;
+        state.shrines.push(put(buildShrineMesh(q.type), q));
+        if (q.used) q.mesh.getObjectByName('shrineGem').visible = false;
+      });
+      (f.loots || []).forEach(function (q) { if (goodItem(q.item)) state.loots.push(put(buildLootMesh(q.item, BALANCE.rarities[q.item.rarity].hex), q)); });
+      if (!isBlocked(s.player.x, s.player.z, 0.4)) { player.x = s.player.x; player.z = s.player.z; } // yoksa ilk odada kalır
+
+      showBanner('Fenerin hâlâ yanıyor. Kat ' + state.floor + '.');
+      (f.enemies || []).forEach(function (q, i) {
+        if (!q.isBoss && !BALANCE.enemies[q.type]) return; // bu sürümün tanımadığı düşman
+        if (q.isBoss) spawnBoss(q.x, q.z); else spawnEnemy(q.type, q.x, q.z);
+        var e = state.enemies[state.enemies.length - 1];
+        fill(e, q, ENEMY_SKIP);
+        if (i === f.boss) state.boss = e;
+        e.cd = Math.max(e.cd || 0, 0.9); // yarım kalan saldırı baştan başlar
+        if (e.isBoss && e.phase === 2) enrageBoss(e);
+        if (e.fuseTimer > 0) lightFuse(e, Math.max(0.9, e.fuseTimer)); else if (e.hp <= 0) killEnemy(e);
+      });
+      if (f.stairs) spawnStairs(f.stairs.x, f.stairs.z);
+      else if (!state.boss) { var last = f.rooms[f.rooms.length - 1]; spawnBoss(last.cx * TILE_SIZE, last.cz * TILE_SIZE); } // kat çıkışsız kalmasın
+      player.invuln = 1.5; // ekrana alışana kadar
+
+      document.getElementById('boss-bar-wrap').style.display = 'none';
+      if (state.boss) document.getElementById('boss-title').textContent = state.boss.name;
+      recalcPlayerStats(false);
+      updateGoal();
+    }
+
+    /* ---------- Depo ---------- */
+    var saves = {}, saveDb = null, saveQueue = {}, saveBusy = false, saveFailed = false, savesOpen = false, savesWaiting = [];
+
+    function goodSave(s) {
+      try {
+        var f = s.floor, n = f.size * f.size;
+        return s.v <= SAVE_V && !!s.hero && !!MODE_NAME[s.run.mode] && s.run.floor > 0 && s.player.hp > 0 && isFinite(s.player.x) && isFinite(s.player.z) &&
+          n > 0 && f.grid.length === n && f.explored.length === n && f.rooms.length > 0;
+      } catch (err) { return false; }
+    }
+    // Depodan okunanı belleğe alır: okunabilen okunamayanı, yeni olan eskiyi geçer
+    function takeSave(s) {
+      if (!s || SLOTS.indexOf(s.slot) < 0 || !isFinite(s.savedAt)) return;
+      var old = saves[s.slot];
+      if (!s.empty && !goodSave(s)) s = { slot: s.slot, savedAt: s.savedAt, bad: true };
+      if (!old || (old.bad && !s.bad) || (!!old.bad === !!s.bad && s.savedAt > old.savedAt)) saves[s.slot] = s;
+    }
+    function usable(slot) { var s = saves[slot]; return s && !s.empty && !s.bad ? s : null; }
+
+    // sync: hemen localStorage'a da yaz. done(oldu mu)
+    function writeSave(s, sync, done) {
+      saves[s.slot] = s;
+      var kept = (sync || !saveDb || saveBusy) && localStorage.setItem('ashcrypt_kayit_' + s.slot, JSON.stringify(s));
+      if (kept && done) done(true);
+      saveQueue[s.slot] = { s: s, kept: kept, done: kept ? null : done };
+      flushSaves();
+    }
+    function saveDone(q, ok) { saveFailed = !ok; if (q.done) q.done(ok); }
+    function flushSaves() {
+      if (saveBusy) return;
+      var slot = Object.keys(saveQueue)[0]; if (!slot) return;
+      var q = saveQueue[slot];
+      if (!saveDb) { if (savesOpen || q.kept) { delete saveQueue[slot]; saveDone(q, q.kept); flushSaves(); } return; }
+      delete saveQueue[slot]; saveBusy = true;
+      saveDb.saves.put(q.s).then(function () { return true; }, function (err) {
+        console.warn('Kayıt Dexie\'ye yazılamadı', err);
+        return q.kept || localStorage.setItem('ashcrypt_kayit_' + slot, JSON.stringify(q.s));
+      }).then(function (ok) { saveBusy = false; saveDone(q, ok); flushSaves(); });
+    }
+
+    // Dexie sayfa açıldıktan sonra yüklenir: gelmezse ya da takılırsa oyun beklemez
+    function openSaves() {
+      SLOTS.forEach(function (slot) { try { takeSave(JSON.parse(localStorage.getItem('ashcrypt_kayit_' + slot))); } catch (err) { console.warn(err); } });
+      function ready() { if (!savesOpen) { savesOpen = true; savesWaiting.splice(0).forEach(function (fn) { fn(); }); } flushSaves(); paintMenu(); }
+      function failed(err) { console.warn('Dexie açılamadı, kayıtlar localStorage\'da', err); ready(); }
+      var js = document.createElement('script');
+      js.src = DEXIE_URL; js.onerror = failed;
+      js.onload = function () {
+        try {
+          var db = new window.Dexie('ashcrypt');
+          db.version(1).stores({ saves: '&slot' });
+          db.saves.toArray().then(function (rows) { rows.forEach(takeSave); saveDb = db; ready(); }).catch(failed);
+        } catch (err) { failed(err); }
+      };
+      document.head.appendChild(js);
+      setTimeout(ready, 6000);
+    }
+
+    /* ---------- Otomatik kayıt ---------- */
+    var saveT = SAVE_EVERY, saveKey = '', saveStamp = '';
+    function runLive() { return state.phase === 'playing' || state.phase === 'paused' || state.phase === 'mutator'; }
+    function autoSave(sync) {
+      saveT = SAVE_EVERY;
+      var stamp = state.hero.id + state.phase + state.time; // değişmediyse yazma: unutulmuş bir sekme yenisini ezmesin
+      if (stamp === saveStamp) return;
+      if (sync) saveStamp = stamp;
+      writeSave(snapshot('auto'), sync);
+    }
+    // Her karede: evre ya da kat değişince, merdiven açılınca ve SAVE_EVERY saniyede bir
+    function saveTick(dt) {
+      var live = runLive(), was = saveKey, key = state.phase + (live ? state.floor + (state.stairs ? 'm' : '') + state.hero.id : '');
+      if (state.phase === 'playing') { state.hero.sec += dt; saveT -= dt; }
+      if (key === was && !(state.phase === 'playing' && saveT <= 0)) return;
+      saveKey = key;
+      if (live) { choosingNew = false; autoSave(key !== was); }
+      else {
+        if (state.phase === 'gameover') writeSave({ slot: 'auto', v: SAVE_V, savedAt: Math.max(Date.now(), (saves.auto ? saves.auto.savedAt : 0) + 1), empty: true }, true); // koşu bitti, dönülecek yer yok
+        paintMenu();
+      }
+    }
+    function saveOnLeave() { if (runLive()) autoSave(true); }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) saveOnLeave(); });
+    window.addEventListener('pagehide', saveOnLeave);
+
+    function resumeRun(slot) {
+      var s = usable(slot); if (!s) return;
+      try {
+        startRun(s.run.mode, s);
+        updatePlaying(0.001); // kamera, görünürlük ve harita yerine otursun
+        if (s.run.choosing && state.stairs) openMutatorScreen(s.run.curses);
+        lastTime = performance.now();
+      } catch (err) {
+        console.error(err);
+        saves[slot] = { slot: slot, savedAt: s.savedAt, bad: true };
+        goMenu(); showSaves('start-screen', 'Bu kayıt okunamadı.');
+      }
+    }
+
+    /* ---------- Menü ve kayıt ekranı ---------- */
+    var choosingNew = false, savesFrom = 'start-screen';
+    function saveEl(id) { return document.getElementById(id); }
+    function ago(t) {
+      var m = Math.floor((Date.now() - t) / 60000);
+      return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.floor(m / 60) + ' saat önce' : new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    }
+    function floorText(s) { return MODE_NAME[s.run.mode] + ' · Kat ' + s.run.floor + (s.run.mode === 'endless' ? '' : ' / ' + s.run.maxFloors); }
+
+    // Hiç kayıt yoksa menü eskisi gibi doğrudan modları gösterir
+    function paintMenu() {
+      var auto = usable('auto'), n = SLOTS.slice(1).filter(usable).length, any = auto || n || SLOTS.some(function (k) { return saves[k] && saves[k].bad; }), modes = !any || choosingNew;
+      saveEl('run-menu').style.display = modes ? 'none' : '';
+      saveEl('mode-menu').style.display = modes ? '' : 'none';
+      saveEl('new-note').style.display = any ? 'flex' : 'none';
+      saveEl('new-note').firstChild.textContent = auto ? 'Yeni karakterle başlarsan süren koşun silinir.' : 'Yeni karakter, en baştan.';
+      saveEl('menu-continue').style.display = auto ? '' : 'none';
+      if (auto) saveEl('menu-continue').querySelector('.c-desc').textContent = floorText(auto) + ' · ' + ago(auto.savedAt);
+      saveEl('menu-saves').querySelector('.c-desc').textContent = n ? '3 yerin ' + n + ' tanesi dolu' : 'Henüz elle kayıt yok';
+      saveEl('end-saves-btn').style.display = n ? '' : 'none';
+    }
+    function chooseNew(on) { choosingNew = on; paintMenu(); showScreen('start-screen'); } // showScreen ikinci dokunuşu yutar
+
+    function showSaves(from, note) {
+      savesFrom = from; saveEl(from).classList.add('hidden');
+      paintSaves(note); showScreen('save-screen');
+    }
+    function hideSaves() { saveEl('save-screen').classList.add('hidden'); paintMenu(); showScreen(savesFrom); }
+
+    function saveBtn(row, label, ask, fn) { // ask: ilk dokunuş sorar, ikincisi yapar
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'text-btn'; b.textContent = label;
+      b.addEventListener('click', function () {
+        if (ask && !b.classList.contains('hot')) { b.classList.add('hot'); b.textContent = 'Emin misin?'; setTimeout(function () { b.classList.remove('hot'); b.textContent = label; }, 4000); return; }
+        AudioSys.play('select'); fn();
+      });
+      row.appendChild(b);
+    }
+    function paintSaves(note) {
+      var list = saveEl('save-list'), live = runLive();
+      saveEl('save-note').textContent = note || (saveFailed ? 'Tarayıcı kayda izin vermiyor. Sekmeyi kapatırsan koşu kaybolur.' : 'Koşun kendiliğinden kaydedilir. Kayıtlar yalnız bu tarayıcıda durur.');
+      list.innerHTML = '';
+      SLOTS.forEach(function (slot) {
+        var s = usable(slot), bad = saves[slot] && saves[slot].bad, row = document.createElement('div'), text = document.createElement('div'), btns = document.createElement('div');
+        row.className = 'save-row' + (s || bad ? ' full' : ''); btns.className = 's-btns';
+        text.innerHTML = '<b>' + SLOT_NAME[slot] + '</b><span></span>';
+        text.lastChild.textContent = s ? floorText(s) + ' · Can ' + Math.ceil(s.player.hp) + ' · ' + s.run.gold + ' altın · ' + ago(s.savedAt) : bad ? 'Bu kayıt okunamıyor' : 'Boş';
+        if (live && slot !== 'auto') saveBtn(btns, s || bad ? 'Üstüne yaz' : 'Kaydet', s || bad, function () {
+          writeSave(snapshot(slot), true, function (ok) { if (!saveEl('save-screen').classList.contains('hidden')) paintSaves(ok ? SLOT_NAME[slot] + ' yazıldı.' : ''); });
+        });
+        if (s && !(live && slot === 'auto')) saveBtn(btns, 'Yükle', live || (slot !== 'auto' && usable('auto')), function () { resumeRun(slot); });
+        if ((s || bad) && slot !== 'auto') saveBtn(btns, 'Sil', true, function () {
+          writeSave({ slot: slot, v: SAVE_V, savedAt: Math.max(Date.now(), saves[slot].savedAt + 1), empty: true }, true); paintSaves();
+        });
+        row.appendChild(text); row.appendChild(btns); list.appendChild(row);
+      });
+    }
+
+    saveEl('menu-continue').addEventListener('click', function () {
+      if (savesOpen) { resumeRun('auto'); return; }
+      this.querySelector('.c-desc').textContent = 'Kayıt açılıyor';
+      if (!savesWaiting.length) savesWaiting.push(function () { if (state.phase === 'menu') resumeRun('auto'); });
+    });
+    saveEl('menu-new').addEventListener('click', function () { chooseNew(true); });
+    saveEl('menu-back').addEventListener('click', function () { chooseNew(false); });
+    saveEl('menu-saves').addEventListener('click', function () { showSaves('start-screen'); });
+    saveEl('saves-btn').addEventListener('click', function () { showSaves('pause-screen'); });
+    saveEl('end-saves-btn').addEventListener('click', function () { showSaves('end-screen'); });
+    saveEl('save-back').addEventListener('click', hideSaves);
+    window.addEventListener('keydown', function (e) { // Esc önce kayıt ekranını kapatır
+      if (e.code !== 'Escape') return;
+      if (!saveEl('save-screen').classList.contains('hidden')) { e.stopPropagation(); hideSaves(); }
+      else if (state.phase === 'menu' && choosingNew && !document.querySelector('.overlay-screen:not(.hidden):not(#start-screen)')) chooseNew(false);
+    }, true);
+    openSaves();
+    paintMenu();
 
     // Boot Menu
     buildTitleScene();
