@@ -32,7 +32,7 @@ Sonra bilgisayarda `http://localhost:8000`, aynı ağdaki telefonda `http://<bil
 
 ## Nasıl oynanır
 
-Her katta **Mahzen Gardiyanı**'nı bul ve yen. O ölünce merdiven açılır. İnmeden önce iki lanetten birini seçersin, lanet bir sonraki kat boyunca sürer. Hızlı ve Standart'ta son kattaki gardiyanı yenince koşuyu kazanırsın.
+Her katta merdiveni tutanı bul ve yen: üst katlarda iri bir **bekçi**, en altta **Mahzen Gardiyanı**. Başlangıca en uzak odada bekler, ölünce merdiven açılır. İnmeden önce iki lanetten birini seçersin, lanet bir sonraki kat boyunca sürer. Hızlı ve Standart'ta son kattaki gardiyanı yenince koşuyu kazanırsın.
 
 ### Modlar
 
@@ -42,7 +42,19 @@ Her katta **Mahzen Gardiyanı**'nı bul ve yen. O ölünce merdiven açılır. �
 | Standart Koşu | 4 | ~7 dk |
 | Sonsuz İniş | sınırsız | yok, ölene kadar |
 
-Her katta düşmanların canı %28, hasarı %20 artar (ilk kattaki değere göre). Ganimet de güçlenir.
+Derine indikçe düşman sayısı, çeşidi ve gücü birlikte artar. İlk kat öğreticidir. Her katın ilk odası sakindir ve yeni bir tür ilk kez orada, tek başına çıkar.
+
+| Standart | Oda başına | Yeni gelen | Merdiveni tutan | Can | Hasar |
+|---|---|---|---|---|---|
+| 1. kat | 1-2 | Kefenli | Kefenli Bekçi | %80 | %75 |
+| 2. kat | 2-3 | Kör Okçu | Kör Okçu Bekçi | %110 | %100 |
+| 3. kat | 3-4 | Şişkin | Kefenli Bekçi | %145 | %120 |
+| 4. kat | 3-5 | | Mahzen Gardiyanı | %180 | %140 |
+
+- **Hızlı:** 1. katta Kefenli ve az sayıda Kör Okçu, 2. katta Şişkin ve Mahzen Gardiyanı.
+- **Sonsuz:** Standart'ın dört katıyla başlar, sonra her katta can 28, hasar 18 puan artar ve odalar yavaşça kalabalıklaşır (en çok 7). Gardiyan dört katta bir çıkar.
+
+Ganimet de her katta %18 güçlenir.
 
 ### Kontroller
 
@@ -83,11 +95,12 @@ Her saldırı vurmadan önce haber verir: beden gerilir, gözler kızarır, yerd
 | **Kefenli** | Yaklaşır, önündeki halkaya vurur | Halkadan çık, sonra vur |
 | **Kör Okçu** | Uzaktan ok atar, yaklaşınca geri çekilir | Çizgi belirince yana çekil, son anda nişanı değiştiremez |
 | **Şişkin** | Dibine gelince fitili yanar ve patlar. Öldürürsen de kısa süre sonra patlar | Uzaklaş. Patlama diğer düşmanlara da zarar verir |
+| **Bekçi** | Bir Kefenli ya da Kör Okçu'nun irisi. Canı üç kat, halkası daha geniş | Silahını daha yavaş kaldırır, uyarıyı görünce çekil |
 | **Mahzen Gardiyanı** | Darbe, çevreye saçılan köz küreleri ve sıçrayış | Canı yarıya inince hızlanır ve iki Kefenli çağırır |
 
 ### Eşyalar
 
-- **Nadirlik:** beyaz, mavi (bir ek özellik) ve sarı (iki ek özellik ve bir benzersiz güç). Gardiyan her zaman sarı eşya düşürür.
+- **Nadirlik:** beyaz, mavi (bir ek özellik) ve sarı (iki ek özellik ve bir benzersiz güç). Bekçi ve gardiyan her zaman sarı eşya düşürür.
 - **Benzersiz güçler:** vuruşta can çalma, atılınca alev izi bırakma, kritik vuruşta sıçrayan kıvılcım, ölen düşmandan saçılan kemik.
 - **Yer:** her silah türü için bir yer, bir de yüzük. Yenisini kuşanınca eskisi kaybolur.
 - **İksir:** üç tane ile başlarsın, her biri en yüksek canının %45'ini doldurur. Küp ve fıçılardan da çıkar.
@@ -108,13 +121,13 @@ Katın ortalarındaki bir odada, diz çökmüş bir kefenli olarak durur. Hangis
 | Lanet | Etkisi |
 |---|---|
 | Kör Karanlık | Fener menzili %30 azalır, sarı eşya şansı neredeyse iki katına çıkar |
-| Patlayan Ölüler | Ölen her düşman patlar, altın ve hasarın %35 artar |
+| Patlayan Ölüler | Ölen her düşman 0,7 saniye sonra olduğu yerde patlar, önce yerde kızaran halka görünür. Halkadan çıkarsan vurulmazsın, içindeki ve yakınındaki düşmanlar hasar alır. Altın ve hasarın %35 artar |
 | Kanlı Acele | Sen ve düşmanlar %25 hızlanırsınız |
 | Hazine Laneti | %25 fazla hasar alırsın, altın ve eşya şansı yaklaşık %60 artar |
 
 ### Skor
 
-Düşman öldürmek 25 puan ve seri başına 5 puan, gardiyan 500 puan verir. Seri 4 saniye içinde yeni bir öldürme ister ve altını en çok %150 artırır. En yüksek skor üç modda ortaktır ve tarayıcında saklanır.
+Düşman öldürmek 25 puan ve seri başına 5 puan, bekçi 200, gardiyan 500 puan verir. Seri 4 saniye içinde yeni bir öldürme ister ve altını en çok %150 artırır. En yüksek skor üç modda ortaktır ve tarayıcında saklanır.
 
 ## Ayarlar
 
@@ -136,6 +149,12 @@ Rekor, ayarlar ve ilk oyun ipuçlarının gösterilip gösterilmediği yalnız k
 
 Kayıtlar yalnız o cihazda ve o tarayıcıda durur, başka cihaza geçmez. Site verilerini silersen giderler. Gizli sekmede sekmeyle birlikte silinir. Safari, uzun süre açılmayan sitelerin verisini kendiliğinden silebilir.
 
+## Geri bildirim
+
+Ana menüde, duraklat ekranında ve bitiş ekranında **Geri bildirim** var. Yorumunu yazarsın, altında eklenecek bilgileri görürsün: mod, kat, silah, lanet, koşunun nasıl bittiği, ekran boyutu, görüntü ayarları ve tarayıcı.
+
+Oyun kendiliğinden bir şey göndermez. **E-postada aç** metni e-posta uygulamanda hazır açar, göndermek sana kalır. **Metni kopyala** ile başka bir uygulamadan da yollayabilirsin.
+
 ## Proje düzeni
 
 | Dosya | İçinde ne var |
@@ -150,8 +169,7 @@ Düz JavaScript, [Three.js](https://threejs.org/) 0.187.0 ve kayıt için [Dexie
 ## Durum ve bilinen eksikler
 
 - Dokunmatik kontroller masaüstünde benzetimle denendi. Gerçek telefonda ve gerçek ekran kartında hız ölçülmedi, seslerin kulağa gelişi değerlendirilmedi.
-- Her katta aynı gardiyan çıkar ve bazen başlangıç odasına yakın olur.
-- "Patlayan Ölüler" lanetinin patlaması yerde önceden işaret vermez.
+- Zorluk eğrisi botla ölçüldü, insan eliyle denenmedi.
 - Kayıt masaüstü Chromium'da, telefon boyutları benzetilerek denendi. Gerçek iPhone'da ve Safari'de denenmedi.
 - Otomatik test yok.
 
