@@ -12,9 +12,9 @@ var DEXIE_URL = 'https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js';
 var SLOTS = ['auto', 'k1', 'k2', 'k3'], SLOT_NAME = { auto: 'Otomatik', k1: 'Kayıt 1', k2: 'Kayıt 2', k3: 'Kayıt 3' };
 var MODE_NAME = { quick: 'Hızlı Koşu', standard: 'Standart Koşu', endless: 'Sonsuz İniş' };
 // Kayda girmeyenler. Gerisi (ileride eklenecek düz alanlar da) kendiliğinden girer ve geri gelir
-var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'shrines', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'curseBlasts', 'plan', 'nearbyInteract', 'moveTarget'];
+var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'shrines', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
 var PLAYER_SKIP = ['maxHp', 'dashTimer', 'whirlwindTimer', 'whirlwindTick', 'swingAnim', 'invuln'];
-var ENEMY_SKIP = ['mesh', 'act', 'dead', 'hop', 'way', 'pathT', 'fuseMark'];
+var ENEMY_SKIP = ['mesh', 'act', 'dead', 'hop', 'way', 'pathT', 'fuseMark', 'raised'];
 
 // Karakterle birlikte yaşayan, koşudan ayrı bilgi. Seviye ya da ustalık gelirse yeri burası
 function newHero() { return { id: Date.now().toString(36), born: Date.now(), sec: 0 }; }
@@ -34,7 +34,8 @@ function pack(a) { var s = ''; for (var i = 0; i < a.length; i++) s += a[i]; ret
 function unpack(s) { var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = +s[i]; return a; }
 
 function snapshot(slot) {
-  var none = [], run = plain(state, RUN_SKIP, 4);
+  var none = [], run = plain(state, RUN_SKIP, 4), A = state.ambush;
+  function at(list) { return list.map(function (e) { return state.enemies.indexOf(e); }).filter(function (i) { return i >= 0; }); } // düşmana bağ, sırasıyla yazılır
   run.choosing = state.phase === 'mutator';
   return {
     slot: slot, v: SAVE_V, savedAt: Math.max(Date.now(), (saves[slot] ? saves[slot].savedAt : 0) + 1), // saat geri alınsa da yeni kayıt yenidir
@@ -43,8 +44,10 @@ function snapshot(slot) {
       size: state.gridSize, grid: pack(state.grid), explored: pack(state.explored), rooms: plain(state.rooms, none, 3),
       pillars: plain(state.pillars, none, 3), barrels: plain(state.barrels, none, 3), shrines: plain(state.shrines, none, 3),
       stairs: plain(state.stairs, none, 2), loots: plain(state.loots, none, 6), boss: state.enemies.indexOf(state.boss), blasts: plain(state.curseBlasts, none, 3),
+      ambush: A && { room: state.rooms.indexOf(A.room), list: A.list && at(A.list) }, risers: plain(state.risers, ['list'], 2),
       enemies: state.enemies.map(function (e) {
         var q = plain(e, ENEMY_SKIP, 4);
+        if (e.raised) q.raised = at(e.raised);
         if (e.act && e.act.land) { q.x = e.act.land.x; q.z = e.act.land.z; } // havadaki gardiyan ineceği yere
         return q;
       })
@@ -79,19 +82,26 @@ function placeSave(s) {
   if (!isBlocked(s.player.x, s.player.z, 0.4)) { player.x = s.player.x; player.z = s.player.z; } // yoksa ilk odada kalır
 
   showBanner('Fenerin hâlâ yanıyor. Kat ' + state.floor + '.');
+  var made = []; // kayıttaki sırasıyla
   (f.enemies || []).forEach(function (q, i) {
     if (!q.isBoss && !BALANCE.enemies[q.type]) return; // bu sürümün tanımadığı düşman
-    if (q.isBoss) spawnBoss(q.x, q.z); else spawnEnemy(q.type, q.x, q.z, { hp: 1, dmg: 1, size: q.size || 1, windMult: q.windMult || 1 }); // can ve hasar aşağıda kayıttan gelir
+    if (q.isBoss) spawnBoss(q.x, q.z); else spawnEnemy(q.type, q.x, q.z, { hp: 1, dmg: 1, size: q.size || 1, windMult: q.windMult || 1, glow: q.elite }); // can ve hasar aşağıda kayıttan gelir
     var e = state.enemies[state.enemies.length - 1];
-    fill(e, q, ENEMY_SKIP);
+    fill(e, q, ENEMY_SKIP); made[i] = e;
     if (i === f.boss) state.boss = e;
     e.cd = Math.max(e.cd || 0, 0.9); // yarım kalan saldırı baştan başlar
     if (e.isBoss && e.phase === 2) enrageBoss(e);
     if (e.fuseTimer > 0) lightFuse(e, Math.max(0.9, e.fuseTimer)); else if (e.hp <= 0) killEnemy(e);
   });
+  function back(list) { return list.map(function (i) { return made[i]; }).filter(Boolean); }
+  (f.enemies || []).forEach(function (q, i) { if (made[i] && q.raised) made[i].raised = back(q.raised); });
+  if (f.ambush && state.rooms[f.ambush.room]) {
+    state.ambush = { room: state.rooms[f.ambush.room], list: f.ambush.list && back(f.ambush.list) };
+    (f.risers || []).forEach(function (q) { riseLater(q.type, q.x, q.z, Math.max(0.9, q.t), state.ambush.list); }); // kıpırdayan yer halkasıyla baştan dolar
+  }
   (f.blasts || []).forEach(function (q) { lightCurse(q.x, q.z); }); // tutuşmuş kül halkasıyla birlikte baştan dolar
   if (f.stairs) spawnStairs(f.stairs.x, f.stairs.z);
-  else if (!state.boss) { var last = f.rooms[f.rooms.length - 1]; spawnBoss(last.cx * TILE_SIZE, last.cz * TILE_SIZE); } // kat çıkışsız kalmasın
+  else if (!state.boss) { var last = f.rooms[f.rooms.length - 1]; if (state.plan.keeper === 'crypt_warden') spawnBoss(last.cx * TILE_SIZE, last.cz * TILE_SIZE); else spawnKeeper(state.plan.keeper, last.cx * TILE_SIZE, last.cz * TILE_SIZE); } // kat çıkışsız kalmasın
   player.invuln = 1.5; // ekrana alışana kadar
 
   document.getElementById('boss-bar-wrap').style.display = 'none';

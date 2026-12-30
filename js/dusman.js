@@ -3,11 +3,11 @@
 /* =========================================================
    8. ENEMIES, BOSS & LOOT GENERATION
    ========================================================= */
-// big: iri düşman ayarı ({ hp, dmg, size, windMult }); merdiven bekçisi ve seçkin bununla kurulur
+// big: iri düşman ayarı ({ hp, dmg, size, windMult, glow }); merdiven bekçisi ve seçkin bununla kurulur
 function spawnEnemy(type, x, z, big) {
   var cfg = BALANCE.enemies[type], B = big || { hp: 1, dmg: 1, size: 1, windMult: 1 };
   var hp = Math.round(cfg.hp * state.plan.hp * B.hp);
-  var mesh = buildEnemyMesh(type, B.size, big === BALANCE.elite);
+  var mesh = buildEnemyMesh(type, B.size, B.glow);
   mesh.position.set(x, 0, z);
   worldGroup.add(mesh);
 

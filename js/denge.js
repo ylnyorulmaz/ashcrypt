@@ -37,7 +37,7 @@ var BALANCE = {
     endless: { hp: 0.28, dmg: 0.18, maxCount: 7, elite: 0.03, maxElite: 0.35, wardenEvery: 4, keepers: ['skeleton_warrior', 'bone_archer', 'lid_bearer'] }
   },
   keeper: { hp: 3, dmg: 1.2, size: 1.28, windMult: 1.35 }, // merdiven bekçisi: iri, dayanıklı, ama daha yavaş kaldırır
-  elite: { hp: 2.1, dmg: 1.15, size: 1.16, windMult: 1 }, // seçkin: ayrıca türünün saldırısını iki kat yapar (AI fonksiyonlarındaki e.elite)
+  elite: { hp: 2.1, dmg: 1.15, size: 1.16, windMult: 1, glow: true }, // seçkin: ayrıca türünün saldırısını iki kat yapar (AI fonksiyonlarındaki e.elite)
   ambush: { extra: 0, warnSec: 1.15, stepSec: 0.22, damage: 8 }, // pusu: odadaki en çok düşman + extra kişi, işaretten warnSec sonra topraktan çıkar
   floorScaling: {
     lootStatPerFloor: 0.18,

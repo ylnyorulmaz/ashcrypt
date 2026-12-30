@@ -126,7 +126,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 - `hero` karakterin koşudan ayrı bilgisidir (`state.hero`, `newHero`). Karaktere kalıcı bir şey eklenecekse yeri orasıdır.
 - `run`, `player` ve düşmanlar `plain` ile alınır: `RUN_SKIP`, `PLAYER_SKIP`, `ENEMY_SKIP` dışındaki bütün düz alanlar kendiliğinden kaydolur ve geri gelir. Üç boyutlu nesneler düşer, `placeSave` onları yeniden kurar.
-- `floor` haritanın kendisidir, tohum yoktur. Merdiveni tutan `floor.boss` sırasıyla hatırlanır. `buildFloor(saved)` yalnız taşı kurar (süs haritadan türediği için aynı çıkar), içini `placeSave` doldurur.
+- `floor` haritanın kendisidir, tohum yoktur. Düşmana giden bağlar sırayla yazılır: merdiveni tutan `floor.boss`, pusudan çıkanlar `floor.ambush.list`, ağıtçının kaldırdıkları `raised`. `buildFloor(saved)` yalnız taşı kurar (süs haritadan türediği için aynı çıkar), içini `placeSave` doldurur.
 - Asıl depo Dexie (`ashcrypt` veritabanı, `saves` tablosu). Evre değişimlerinde, elle kayıtta ve sayfadan çıkarken aynı kayıt `localStorage`'a da (`ashcrypt_kayit_<yer>`) yazılır, çünkü kapanan sekmede yalnız o yazma kesin biter. Açılışta yeni olan geçerlidir.
 - Silinen kayıt `empty: true` ile yazılır. Satırı gerçekten silme: öbür depodaki eski kopya geri gelir.
 - Otomatik kaydı tek yer başlatır: `animate` içindeki `saveTick`. Yeni bir kayıt anı gerekiyorsa oradaki `key`'e ekle.
@@ -175,7 +175,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **`state`, `player` ya da düşmana yeni alan.** Düz veriyse kayda kendiliğinden girer, bir şey yapma. Kaydolmaması gerekiyorsa (süren efekt, başka nesneye bağ) ilgili `SKIP` listesine ekle. Eski kayıtta bu alan yoktur, o yüzden kod yokluğunda da çalışmalı.
 
-**Kata yeni bir nesne türü** (tuzak, sandık gibi). `state`'teki dizisini `RUN_SKIP`'e, içeriğini `snapshot`'taki `floor`'a, ağını kuran satırı `placeSave`'e ekle. Yeni düşman türü için ek iş yok, `placeSave` onu `spawnEnemy` ile kurar.
+**Kata yeni bir nesne türü** (tuzak, sandık gibi). `state`'teki dizisini `RUN_SKIP`'e, içeriğini `snapshot`'taki `floor`'a, ağını kuran satırı `placeSave`'e ekle. Yeni düşman türü için ek iş yok, `placeSave` onu `spawnEnemy` ile kurar. Düşman başka bir düşmanı tutuyorsa (`raised` gibi) alanı `ENEMY_SKIP`'e ekle ve sırasını yaz.
 
 **Kaydın biçimini değiştirme.** Eski kayıt açılamayacaksa `SAVE_V`'yi artır ve `goodSave`'e gelmeden eskisini yeni biçime çevir.
 
