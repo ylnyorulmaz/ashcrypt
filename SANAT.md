@@ -64,19 +64,19 @@ Bütün sesler `AudioSys` içinde kodla sentezlenir, kayıt dosyası yoktur.
 - Fenerin değmediği piksel gölgelendiricide erken biter.
 - "Otomatik" görüntü ayarı çözünürlüğü kare süresine göre değiştirir (`GFX_MP` piksel bütçeleri): hızlı cihazda ekranın kendi çözünürlüğüne çıkar, kare süresi 21 ms'yi aşınca iner.
 
-## Kod haritası (`index.html`)
+## Kod haritası (`js/`)
 
-- **A:** palet, geometri birleştirici (`Sculpt`), ortak gölgelendirici, görüş gölgesi, ışık haritası, son işlem
-- **B:** mahzen (döşeme, duvar gözleri, yerdeki izler, alevler, sütun, küp, sunak, merdiven)
-- **C:** karakterler ve animasyon (`HERO_DEFS`, `ENEMY_DEFS`, `animRig`)
-- **D:** efektler (`FX`), tehlike işaretleri, karanlıktaki gözler, mermiler, ganimet
-- **E:** oyunla görselin bağlandığı yer, kapak sahnesi
+- **`sanat.js`:** palet, geometri birleştirici (`Sculpt`), ortak gölgelendirici, görüş gölgesi, ışık haritası, son işlem
+- **`mahzen.js`:** mahzen (döşeme, duvar gözleri, yerdeki izler, alevler, sütun, küp, sunak, merdiven)
+- **`karakter.js`:** karakterler ve animasyon (`HERO_DEFS`, `ENEMY_DEFS`, `animRig`)
+- **`efekt.js`:** efektler (`FX`), tehlike işaretleri, karanlıktaki gözler, mermiler, ganimet
+- **`kopru.js`:** oyunla görselin bağlandığı yer, kapak sahnesi
 
 Görsel kod kendi rastgele sayı üretecini kullanır (`artRnd`). Paylaşılan modeller `GEO` içinde bir kez üretilir, kata özel her şey `clearWorld` içinde boşaltılır.
 
 ## Kaynaklar ve lisanslar
 
-- Modeller, dokular, simgeler, efektler, sesler ve müzik: tamamı bu dosyada kodla üretilir, dışarıdan varlık yok.
+- Modeller, dokular, simgeler, efektler, sesler ve müzik: tamamı kodla üretilir, dışarıdan varlık yok.
 - Grenze (Omnibus-Type): SIL Open Font License 1.1, Google Fonts üzerinden yüklenir.
 - Dexie 4.4.7: Apache 2.0, kayıt için, jsDelivr üzerinden yüklenir.
 - Three.js 0.187.0 (r187): MIT, npm paketinden jsDelivr üzerinden ES modülü olarak yüklenir, sürüm sabittir. Renk yönetimi kapalıdır, çünkü renkler gölgelendiricilerde elle ayarlıdır.

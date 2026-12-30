@@ -159,7 +159,9 @@ Oyun kendiliğinden bir şey göndermez. **E-postada aç** metni e-posta uygulam
 
 | Dosya | İçinde ne var |
 |---|---|
-| `index.html` | Oyunun tamamı: stil, arayüz, oyun mantığı, görseller ve ses |
+| `index.html` | Arayüz ve ekranlar, diğer dosyaları sırayla yükler |
+| `js/` | Oyun mantığı, görseller ve ses. `denge.js` bütün denge sayılarını tutar |
+| `css/` | Yerleşim ve renkler |
 | `SANAT.md` | "Zifir" sanat yönü: ışık, renk, yazı, ses ve performans kuralları |
 | `AGENTS.md` | Kodda çalışacak yapay zekâ araçları ve geliştiriciler için kılavuz |
 | `CLAUDE.md` | Claude Code'a özel notlar, `AGENTS.md`'yi içeri alır |

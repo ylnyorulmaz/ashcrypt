@@ -1,0 +1,56 @@
+'use strict';
+
+/* =========================================================
+   3. THREE.JS SCENE, RENDERER & PROCEDURAL TEXTURES
+   ========================================================= */
+var canvas = document.getElementById('game-canvas');
+THREE.ColorManagement.enabled = false; // renkler gölgelendiricilerde elle ayarlı: dönüşüm yapılmaz
+var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x020202, 0);
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.info.autoReset = false;
+
+var scene = new THREE.Scene();
+var camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 120);
+var CAM_OFFSET = new THREE.Vector3(16, 19, 16);
+var POST = null;
+
+/* Görüntü kalitesi. Çözünürlük, çizilen milyon piksel bütçesiyle ölçülür; "Otomatik" kare süresine bakıp basamak çıkar ya da iner. */
+var GFX = { mode: depo.getItem('ashcrypt_gfx') || 'auto', level: 2, i: 4, cap: 7, n: 0, sum: 0, good: 0, scale: 1 };
+var GFX_LABEL = { auto: 'Otomatik', high: 'Yüksek', medium: 'Orta', low: 'Düşük' }, GFX_MP = [0.35, 0.55, 0.8, 1.15, 1.6, 2.3, 3.3, 5.2];
+function gfxScale() {
+  var d = window.devicePixelRatio || 1, mp = GFX.mode === 'high' ? 5.2 : GFX.mode === 'medium' ? 1.9 : GFX.mode === 'low' ? 0.5 : GFX_MP[GFX.i];
+  var s = Math.sqrt(mp * 1e6 / (window.innerWidth * window.innerHeight)); return GFX.scale = Math.max(0.6, Math.min(d < 1.5 ? d * 1.6 : Math.min(d, 3), s));
+}
+function applyGfx(mode) {
+  GFX.mode = GFX_LABEL[mode] ? mode : 'auto'; GFX.n = GFX.sum = GFX.good = 0; GFX.cap = 7; GFX.i = ('ontouchstart' in window) ? 2 : 6;
+  GFX.level = GFX.mode === 'high' ? 2 : GFX.mode === 'medium' ? 1 : GFX.mode === 'low' ? 0 : 2;
+  updateCameraProjection();
+}
+function gfxStep(d) { GFX.i = Math.max(0, Math.min(GFX.cap, GFX.i + d)); GFX.level = GFX.i > 2 ? 2 : GFX.i > 0 ? 1 : 0; GFX.n = GFX.sum = GFX.good = 0; updateCameraProjection(); }
+function watchFrameTime(ms) {
+  if (GFX.mode !== 'auto' || ms > 400) return;
+  GFX.sum += ms; if (++GFX.n < 45) return;
+  var avg = GFX.sum / GFX.n; GFX.n = GFX.sum = 0;
+  if (GFX.stuck) return;
+  if (avg > 21.5 && GFX.i > 0) { // yavaş: in ve bu basamağı bir daha deneme
+    if (GFX.was && avg > GFX.was * 0.93) { if (++GFX.vain > 2) { GFX.stuck = true; GFX.cap = 7; gfxStep(2); return; } } else GFX.vain = 0; // inmek işe yaramıyorsa sorun çözünürlük değil
+    GFX.was = avg; GFX.cap = GFX.i - 1; gfxStep(avg > 40 ? -2 : -1);
+  } else if (avg < 18.2 && GFX.i < GFX.cap) { var s0 = GFX.scale; if (++GFX.good >= 2) { var i0 = GFX.i; GFX.i++; if (gfxScale() > s0 + 0.01) { GFX.i = i0; gfxStep(1); } else { GFX.i = i0; GFX.scale = s0; GFX.cap = i0; } } }
+  else GFX.good = 0;
+}
+
+function updateCameraProjection() {
+  var w = window.innerWidth, h = window.innerHeight, a = w / h;
+  // Portrait mobile screens need a wider vertical frustum so horizontal corridor stays readable
+  var frustumSize = a < 1.0 ? Math.min(24, 13.5 / a) : 16;
+  camera.left = -frustumSize * a / 2;
+  camera.right = frustumSize * a / 2;
+  camera.top = frustumSize / 2;
+  camera.bottom = -frustumSize / 2;
+  camera.updateProjectionMatrix();
+  var s = gfxScale();
+  renderer.setPixelRatio(s); renderer.setSize(w, h);
+  if (POST) { POST.resize(w, h, s); POST.bloom = GFX.level > 0; var tp = GFX.level === 2 ? 7 : 5; if (POST.comp.defines.OUT !== tp) { POST.comp.defines.OUT = tp; POST.comp.needsUpdate = true; } U.uPx.value = frustumSize / (h * s); }
+}

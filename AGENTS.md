@@ -6,7 +6,7 @@ Bu dosyayla kod çelişirse kod doğrudur. Çelişkiyi görürsen dosyayı da d�
 
 ## Kısaca
 
-- Oyunun tamamı tek dosyada: `index.html` (yaklaşık 4.740 satır, 380 KB). CSS, HTML, oyun mantığı, gölgelendiriciler, modeller ve ses hep orada.
+- `index.html` yalnız arayüzü tutar. Oyun kodu `js/`, stil `css/` klasöründe. Hepsi elle yazılmış düz dosyalar, olduğu gibi yayınlanır.
 - Derleme adımı, `package.json`, paket, otomatik test ve CI yok. Bunları ekleme, gerekiyorsa önce sor.
 - Dışarıdan yalnız üç şey yüklenir: Three.js 0.187.0 ve Dexie 4.4.7 (jsDelivr, sürümler sabit), Grenze yazı tipi (Google Fonts). Dexie açılıştan sonra yüklenir, gelmezse oyun onsuz çalışır.
 - Dil Türkçe: oyundaki bütün yazılar, kod yorumları, belgeler, commit ve PR metinleri. Değişken ve fonksiyon adları çoğunlukla İngilizce.
@@ -25,55 +25,58 @@ python3 -m http.server 8000 --bind 127.0.0.1   # http://127.0.0.1:8000
 Söz dizimini denetle (her değişiklikten sonra):
 
 ```bash
+for f in js/*.js; do node --check "$f" || echo "BOZUK: $f"; done && echo tamam
+```
+
+Yayına giden her değişiklikte sürüm sayısını artır. Yoksa tarayıcı bir süre eski dosyayla yeniyi karıştırabilir ve oyun açılmayabilir:
+
+```bash
 python3 -c "
 import re
 s = open('index.html', encoding='utf8').read()
-print(re.findall(r'<script>(.*?)</script>', s, re.S)[-1])" > /tmp/ashcrypt.js && node --check /tmp/ashcrypt.js && echo tamam
+v = max(map(int, re.findall(r'\?v=(\d+)', s))) + 1
+open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s)); print(v)"
 ```
 
-Bölüm başlıklarını satır numarasıyla listele:
+160'tan fazla satır 300 karakterden uzun, en uzunu 1.000 karakteri geçer. Ararken çıktıyı kırp: `grep -rn beginAttack js | cut -c1-200`.
 
-```bash
-grep -nE '^ {7}([0-9]+|[A-E])\. ' index.html
-```
+## Dosyalar
 
-`index.html` içinde 300 karakterden uzun 160'tan fazla satır var, en uzunu 1.000 karakteri geçer. Ararken çıktıyı kırp: `grep -n beginAttack index.html | cut -c1-200`.
+**Genel alan ortaktır.** `js/` dosyaları modül değildir: en üstteki her `var` ve `function` bütün dosyalardan görünür. Modül yapma, çünkü `index.html` çift tıklanınca tarayıcı modül dosyalarını yüklemez. Yeni bir üst düzey ad vermeden önce `grep -rn` ile başka dosyada kullanılmadığına bak, ikinci tanım birincisini sessizce ezer.
 
-## `index.html` haritası
+**Sıra önemlidir.** Dosyalar `index.html`'deki sırayla çalışır. Bir fonksiyonun içinden sonraki dosyadaki adı çağırabilirsin, ama dosyanın en üst düzeyinde çalışan satır yalnız öncekileri görür. Yeni dosya için `index.html`'e aynı biçimde bir satır ekle.
 
-Satır numaraları her değişiklikte kayar, o yüzden burada yok. Yukarıdaki komutla ya da adı arayarak bul.
+**`css/`:** `yerlesim.css` yerleşim ve ölçüler, `zifir.css` renk ve yüzeylerdir ve ilkini ezer. Renk değiştirirken `zifir.css`'e bak: `:root` ikisinde de tanımlı, geçerli olan oradaki.
 
 **`<head>`:** `importmap` ve küçük bir modül. Modül Three.js'i `window.THREE` yapar, oyun kodu onu genel ad olarak kullanır.
 
-**`<style>`:** iki katmandır. İlk kısım yerleşim ve ölçüler, `Zifir: süs yok.` yorumundan sonrası renk ve yüzeylerdir ve ilk kısmı ezer. Renk değiştirirken ikinci kısma bak: `:root` iki yerde tanımlı, geçerli olan ikincisi.
-
 **`<body>`:** simgeler (`<symbol id="i-…">`), `#game-canvas`, HUD ve tam ekranlar (`#start-screen`, `#mutator-screen`, `#pause-screen`, `#save-screen`, `#end-screen`, `#feedback-screen`).
 
-**Oyun kodu:** tek bir `window.onload` fonksiyonunun içinde. Bölümler dosyadaki sırayla:
+**`js/`:** çalışma sırasıyla:
 
-| Bölüm | İçinde | Önemli adlar |
+| Dosya | İçinde | Önemli adlar |
 |---|---|---|
-| 1 | Denge ve oyun verisi | `BALANCE`, `TILE`, `TILE_SIZE` |
-| 2 | Ses sentezi, efektler, müzik | `AudioSys` (`play`, `start`, `tick`, `toggleMute`), `DEF` |
-| 3 | Çizici, kamera, görüntü kalitesi | `renderer`, `CAM_OFFSET`, `GFX`, `applyGfx`, `watchFrameTime` |
-| 4 | Oyun durumu ve oyuncu | `state`, `player`, `resetPlayer`, `getPlayerStats` |
-| A | Palet, geometri, gölgelendirici, ışık, son işlem | `PAL`, `artRnd`, `Sculpt`, `U`, `inkMaterial`, `overlayBlend`, `castPolar`, `POST` |
-| B | Kat görseli, sütun, küp, sunak, merdiven | `buildFloorArt`, `GEO`, `geo`, `SHRINE_COL` |
-| C | Karakterler ve hareket | `HERO_DEFS`, `ENEMY_DEFS`, `ENEMY_LOOK`, `makeRig`, `weaponGeo`, `animRig` |
-| D | Efektler, gözler, mermiler, ganimet görüntüsü | `FX`, `buildProjectile`, `buildLootMesh`, `ART.frame` |
-| E | Oyunla görselin bağlandığı yer, kapak | `hitReact`, `slashFx`, `buildTitleScene`, `heroFall`, `endFrame` |
-| 6 | Harita üretimi, çarpışma, yol bulma | `generateDungeon`, `hasLineOfSight`, `isBlocked`, `walkClear`, `findPath`, `moveWithSlide`, `clearWorld` |
-| 7 | Katı planla, kur ve doldur | `floorPlan`, `buildFloor` |
-| 8 | Düşmanlar, saldırılar, gardiyan, ganimet | `spawnEnemy`, `spawnKeeper`, `beginAttack`, `stepAttack`, `chase`, `skeletonAI`, `archerAI`, `zombieAI`, `bossAI`, `spawnLoot` |
-| 9 | Dövüş ve hasar | `damagePlayer`, `damageEnemy`, `rawDamage`, `killEnemy`, `processDeaths`, `lightCurse`, `stepCurse`, `performBasicAttack`, `performSpecial`, `performDash` |
-| 10 | Etkileşim kartı ve HUD | `interactPrimary`, `updateInteractCard`, `updateHUD`, `showBanner`, `updateGoal` |
-| 11 | Mini harita | `updateMinimap` |
-| 12 | Girdi | `keys`, `joy`, `control`, `readMoveDir`, `paintControls`, `issueDesktopClick` |
-| 13 | Oyun akışı ve ekranlar | `showScreen`, `setPause`, `startRun`, `openMutatorScreen`, `endGame`, `press`, `goMenu`, `openFeedback`, `feedbackInfo` |
-| 14 | Kare döngüsü | `updatePlaying`, `audioFrame`, `animate` |
-| 15 | Kayıt, devam etme, kayıt ekranı ve menü | `snapshot`, `placeSave`, `saveTick`, `writeSave`, `openSaves`, `resumeRun`, `paintMenu`, `paintSaves` |
-
-5 numaralı bölüm yok, yerini A-E aldı.
+| `hata.js` | Açılış hatası yazısı | `showFatalError` |
+| `depo.js` | `localStorage` sarmalayıcısı | `depo` |
+| `denge.js` | Denge ve oyun verisi | `BALANCE`, `TILE`, `TILE_SIZE` |
+| `ses.js` | Ses sentezi, efektler, müzik | `AudioSys` (`play`, `start`, `tick`, `toggleMute`), `DEF` |
+| `sahne.js` | Çizici, kamera, görüntü kalitesi | `renderer`, `CAM_OFFSET`, `GFX`, `applyGfx`, `watchFrameTime` |
+| `durum.js` | Oyun durumu ve oyuncu | `state`, `player`, `resetPlayer`, `getPlayerStats` |
+| `sanat.js` | Palet, geometri, gölgelendirici, ışık, son işlem | `PAL`, `artRnd`, `Sculpt`, `U`, `inkMaterial`, `overlayBlend`, `castPolar`, `POST` |
+| `mahzen.js` | Kat görseli, sütun, küp, sunak, merdiven | `buildFloorArt`, `GEO`, `geo`, `SHRINE_COL` |
+| `karakter.js` | Karakterler ve hareket | `HERO_DEFS`, `ENEMY_DEFS`, `ENEMY_LOOK`, `makeRig`, `weaponGeo`, `animRig` |
+| `efekt.js` | Efektler, gözler, mermiler, ganimet görüntüsü | `FX`, `buildProjectile`, `buildLootMesh`, `ART.frame` |
+| `kopru.js` | Oyunla görselin bağlandığı yer, kapak | `hitReact`, `slashFx`, `buildTitleScene`, `heroFall`, `endFrame` |
+| `harita.js` | Harita üretimi, çarpışma, yol bulma | `generateDungeon`, `hasLineOfSight`, `isBlocked`, `walkClear`, `findPath`, `moveWithSlide`, `clearWorld` |
+| `kat.js` | Katı planla, kur ve doldur | `floorPlan`, `buildFloor` |
+| `dusman.js` | Düşmanlar, saldırılar, gardiyan, ganimet | `spawnEnemy`, `spawnKeeper`, `beginAttack`, `stepAttack`, `chase`, `skeletonAI`, `archerAI`, `zombieAI`, `bossAI`, `spawnLoot` |
+| `dovus.js` | Dövüş ve hasar | `damagePlayer`, `damageEnemy`, `rawDamage`, `killEnemy`, `processDeaths`, `lightCurse`, `stepCurse`, `performBasicAttack`, `performSpecial`, `performDash` |
+| `arayuz.js` | Etkileşim kartı ve HUD | `interactPrimary`, `updateInteractCard`, `updateHUD`, `showBanner`, `updateGoal` |
+| `arayuz.js` | Mini harita | `updateMinimap` |
+| `girdi.js` | Girdi | `keys`, `joy`, `control`, `readMoveDir`, `paintControls`, `issueDesktopClick` |
+| `akis.js` | Oyun akışı ve ekranlar | `showScreen`, `setPause`, `startRun`, `openMutatorScreen`, `endGame`, `press`, `goMenu`, `openFeedback`, `feedbackInfo` |
+| `dongu.js` | Kare döngüsü | `updatePlaying`, `audioFrame`, `animate` |
+| `kayit.js` | Kayıt, devam etme, kayıt ekranı ve menü | `snapshot`, `placeSave`, `saveTick`, `writeSave`, `openSaves`, `resumeRun`, `paintMenu`, `paintSaves` |
 
 ## Nasıl işler
 
@@ -113,7 +116,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Ses.** Sesler `DEF` içinde tanımlıdır: `ad: [çeşit sayısı, tepe seviyesi, yankı payı, en kısa aralık, kurucu]`. `AudioSys.play('ad', { x, z })` konum verilince uzaklık ve yönle çalar. Tarayıcı kuralı gereği ses ilk dokunuşta açılır.
 
-**Ayarlar.** `localStorage`: `ashcrypt_best` (rekor), `ashcrypt_gfx` (görüntü), `ashcrypt_isik` (parlaklık), `ashcrypt_ogrendi` (ilk ipuçları gösterildi), `ashcrypt_turler` (hangi düşmanın ipucu gösterildi). Adlarını değiştirirsen oyuncunun rekoru ve ayarı kaybolur. Oyun kodundaki `localStorage` tarayıcınınki değil, en üstte tanımlı sarmalayıcıdır: depo kapalı ya da doluyken hata atmaz.
+**Ayarlar.** `localStorage`: `ashcrypt_best` (rekor), `ashcrypt_gfx` (görüntü), `ashcrypt_isik` (parlaklık), `ashcrypt_ogrendi` (ilk ipuçları gösterildi), `ashcrypt_turler` (hangi düşmanın ipucu gösterildi). Adlarını değiştirirsen oyuncunun rekoru ve ayarı kaybolur. Kodda `localStorage` yerine hep `depo` kullan (`depo.js`): depo kapalı ya da doluyken hata atmaz.
 
 **Koşu kaydı.** Dört yer var: `auto`, `k1`, `k2`, `k3`. Bir kayıt düz veridir: `{ slot, v, savedAt, hero, run, player, floor }`.
 
@@ -153,16 +156,16 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Denge ayarı.** `BALANCE` içindeki sayıyı değiştir, README'deki tabloyu da güncelle. Kat zorluğu için `BALANCE.depth`.
 
-**Yeni düşman.** Dokunulacak yerler, hepsi `index.html` içinde:
+**Yeni düşman.** Dokunulacak yerler:
 
-1. `BALANCE.enemies`: sayılar ve ad
-2. `ENEMY_DEFS` ve `ENEMY_LOOK`: beden, boy, renk. Şekli olan parça sayısı en çok 13 (`RIG_MAX`, gölgelendiricideki `uB[13]`)
-3. `animRig`: yürüyüş ve saldırı duruşu
-4. Bölüm 8'de yeni bir davranış fonksiyonu ve `updatePlaying` içindeki düşman dalına bir satır
-5. `FX` içindeki `EYES`: karanlıkta görünen ilk işaret
-6. `DEF`: saldırı öncesi sesi. `hitReact`, `damageEnemy` ve `finishDeath` içindeki tür ayrımları
-7. `BALANCE.depth` içindeki `mix` (ve ilk çıktığı katta `intro`): ortaya çıkması
-8. `KIND_TIP`: ilk karşılaşmada görünen bir cümle
+1. `denge.js`, `BALANCE.enemies`: sayılar ve ad
+2. `karakter.js`, `ENEMY_DEFS` ve `ENEMY_LOOK`: beden, boy, renk. Şekli olan parça sayısı en çok 13 (`RIG_MAX`, gölgelendiricideki `uB[13]`)
+3. `karakter.js`, `animRig`: yürüyüş ve saldırı duruşu
+4. `dusman.js`'te yeni bir davranış fonksiyonu ve `dongu.js`, `updatePlaying` içindeki düşman dalına bir satır
+5. `efekt.js`, `FX` içindeki `EYES`: karanlıkta görünen ilk işaret
+6. `ses.js`, `DEF`: saldırı öncesi sesi. `hitReact`, `damageEnemy` ve `finishDeath` içindeki tür ayrımları
+7. `denge.js`, `BALANCE.depth` içindeki `mix` (ve ilk çıktığı katta `intro`): ortaya çıkması
+8. `arayuz.js`, `KIND_TIP`: ilk karşılaşmada görünen bir cümle
 
 **Yeni lanet.** `BALANCE.mutators`'a ekle, `<symbol id="i-…">` simgesini çiz, etkisini `state.mutator === '…'` denetimiyle yaz (`getPlayerStats`, `damagePlayer`, `rollRarity`, `finishDeath`, `updatePlaying` örnek).
 
@@ -199,20 +202,7 @@ Otomatik test yok. "Çalışıyor" demek için oyunu açıp denemek gerekir.
 | Görsel | Üç parlaklık, "Düşük" görüntü, karanlıktaki düşmanın gözü ve yerdeki işaretler |
 | Ses | İlk dokunuşta açılma, `M`, sekme arka plandayken susma |
 
-**İç değerlere ulaşma.** Bütün kod `window.onload` içinde kapalıdır, konsoldan `state` ya da `startRun` görünmez. Depodaki dosyaya dokunmadan, geçici bir kopyaya kanca ekle:
-
-```bash
-D=$(mktemp -d) && python3 - "$D" <<'PY' && python3 -m http.server 8001 --bind 127.0.0.1 --directory "$D"
-import sys
-s = open('index.html', encoding='utf8').read()
-yer = '// Boot Menu'
-assert s.count(yer) == 1
-kanca = 'window.__G = { state, player, BALANCE, GFX, startRun, buildFloor, spawnEnemy, spawnLoot, spawnStairs, damageEnemy, damagePlayer, performDash };\n    '
-open(sys.argv[1] + '/index.html', 'w', encoding='utf8').write(s.replace(yer, kanca + yer))
-PY
-```
-
-Sonra konsolda örneğin `__G.startRun('quick')`, `__G.spawnStairs(__G.player.x + 1, __G.player.z)`. Aynı haritayı tekrar kurmak için `startRun`'dan önce `Math.random`'ı tohumlu bir üreteçle değiştir. Kancayı `index.html`'e ekleyip commit etme.
+**İç değerlere ulaşma.** Üst düzey adlar tarayıcı konsolundan doğrudan görünür: `startRun('quick')`, `spawnStairs(player.x + 1, player.z)`, `state.floor = 3; buildFloor()`. Aynı haritayı tekrar kurmak için `startRun`'dan önce `Math.random`'ı tohumlu bir üreteçle değiştir.
 
 **Ekran kartı olmayan makinede** yazılım çizimi bir kareyi yüzlerce milisaniyeye çıkarır ve oyun ağır çekime girer. Orada ölçülen hız gerçek cihazı göstermez, yalnız iki sürümü karşılaştırmaya yarar.
 
@@ -220,6 +210,7 @@ Sonra konsolda örneğin `__G.startRun('quick')`, `__G.spawnStairs(__G.player.x 
 
 ## Tuzaklar
 
+- **Çakışan ad.** İki dosyada aynı üst düzey ad hata vermez, sonraki öncekini ezer. Tarayıcının kendi adlarını da (`name`, `status`, `top`) kullanma.
 - **Etkisiz ayarlar.** `BALANCE` içindeki şu değerleri hiçbir kod okumaz: `goldDrop`, `lootChance`, `goldPerFloor`, `friendlyFireRatio`. Şişkin'in `damage` değeri de patlamayı etkilemez. Gerçek değerler `finishDeath` içinde yazılı: eşya şansı %24 (Hazine Laneti'nde %38), altın 6-12 (gardiyan 80), Şişkin patlaması 24 hasar, düşmanlara yarısı. Gardiyanın temel hasarı (24) `spawnBoss` içinde.
 - **İşaretlerin ağı ortaktır.** Süresi dolan yer işaretinin ağı havuza döner ve başka işarete verilir. Hareket ettirirken `moveMark` kullan, doğrudan `fx.m.position` yazma.
 - **Diziyi sondan dolaş.** Mermi, küp ve düşman dizileri dolaşılırken kısalabilir.
@@ -252,7 +243,7 @@ Bunlar bilinen durumlardır, istenmeden düzeltmeye girişme:
 | Kodda değişen | Güncellenecek |
 |---|---|
 | Kontrol, mod, silah, düşman, eşya, lanet, sunak, skor | `README.md` |
-| Bölüm, sistem, kural, tuzak, test yolu | `AGENTS.md` |
+| Dosya, sistem, kural, tuzak, test yolu | `AGENTS.md` |
 | Stil, renk, oda, ses anlayışı, görsel performans, kaynak ya da lisans | `SANAT.md` |
 | Yalnız Claude Code'a özgü çalışma biçimi | `CLAUDE.md` |
 
