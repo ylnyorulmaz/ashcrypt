@@ -58,14 +58,16 @@ function damagePlayer(amount, by) {
 
 function damageEnemy(e, rawDmg, isCrit, knockX, knockZ, stunSec) {
   if (e.hp <= 0) return;
-  var dmg = Math.max(1, Math.round(rawDmg));
+  var pass = guardOf(e, knockX, knockZ), dmg = Math.max(1, Math.round(rawDmg * pass));
+  if (pass < 1) { guardFx(e); if (e.stun <= 0) knockX = knockZ = 0; }
+  if (e.act && e.act.raise) { cancelAttack(e); e.cd = 0.9; } // ağıt kesildi, ölü kalkmaz
   e.hp -= dmg;
   hitReact(e, isCrit, knockX, knockZ);
   if (stunSec && !e.isBoss) e.stun = Math.max(e.stun, stunSec);
   if (knockX || knockZ) moveWithSlide(e, (knockX || 0) * (e.isBoss ? 0.15 : 0.45), (knockZ || 0) * (e.isBoss ? 0.15 : 0.45), 0.45);
 
-  spawnFloatingText(e.x, e.isBoss ? 3.2 : 1.9, e.z, String(dmg), isCrit ? 'crit' : '');
-  AudioSys.play(e.type === 'bloat_zombie' ? 'hitFlesh' : e.isBoss ? 'hitStone' : 'hit', { x: e.x, z: e.z }); if (isCrit) AudioSys.play('crit', { x: e.x, z: e.z });
+  spawnFloatingText(e.x, e.isBoss ? 3.2 : 1.9, e.z, pass < 1 ? 'Kapak ' + dmg : String(dmg), isCrit ? 'crit' : '');
+  AudioSys.play(pass < 1 ? 'lidBlock' : e.type === 'bloat_zombie' ? 'hitFlesh' : e.isBoss ? 'hitStone' : 'hit', { x: e.x, z: e.z }); if (isCrit) AudioSys.play('crit', { x: e.x, z: e.z });
   if (isCrit) {
     state.hitStop = 0.035;
     addShake(0.24, knockX || 1, knockZ || 0);
@@ -134,19 +136,20 @@ function finishDeath(e) {
   var idx = state.enemies.indexOf(e);
   if (idx !== -1) state.enemies.splice(idx, 1);
 
+  if (e.summoned) { updateHUD(); return; } // Ağıtçının kaldırdığı ölü puan ve ganimet vermez, yoksa ona vurmamak kazançlı olurdu
   state.combo++;
   state.comboTimer = 4.0;
   var comboMult = 1 + Math.min(1.5, state.combo * 0.1);
   var mutGold = state.mutator === 'explosive_bones' ? 1.35 : (state.mutator === 'treasure_curse' ? 1.6 : 1.0);
-  var gBase = e.isBoss ? 80 : e.keeper ? 40 : (6 + Math.floor(Math.random() * 7));
+  var gBase = e.isBoss ? 80 : e.keeper ? 40 : e.elite ? 20 : (6 + Math.floor(Math.random() * 7));
   var gGain = Math.round(gBase * (1 + (state.floor - 1) * 0.3) * comboMult * mutGold);
   state.gold += gGain;
-  state.score += e.isBoss ? 500 : e.keeper ? 200 : (25 + state.combo * 5);
+  state.score += e.isBoss ? 500 : e.keeper ? 200 : e.elite ? 75 : (25 + state.combo * 5);
   spawnFloatingText(e.x, 1.4, e.z, '+' + gGain + ' Altın', 'gold');
   AudioSys.play('gold', { x: e.x, z: e.z, rate: 1 + Math.min(12, state.combo) * 0.045 }); // seri uzadıkça tizleşir
 
   // Bloat zombie or Mutator explosion
-  if (e.type === 'bloat_zombie') triggerExplosion(e.x, e.z, BALANCE.enemies.bloat_zombie.explosionRadius, floorBlast(24), true, 0, 'Şişkinin patlaması');
+  if (e.type === 'bloat_zombie') triggerExplosion(e.x, e.z, e.blast || BALANCE.enemies.bloat_zombie.explosionRadius, floorBlast(24), true, 0, 'Şişkinin patlaması');
   else if (state.mutator === 'explosive_bones') lightCurse(e.x, e.z);
   // Corpse shatter unique
   if (getPlayerStats().uniques.corpse_shatter) {
@@ -169,8 +172,8 @@ function finishDeath(e) {
       var sp = [[0, -1.5], [-1.5, 0], [1.5, 0], [0, 1.5]].filter(function (o) { return !isBlocked(e.x + o[0], e.z + o[1], 0.6); })[0] || [0, 0]; // dar koridorda duvara açılmasın
       spawnStairs(e.x + sp[0], e.z + sp[1]);
     }
-  } else if (Math.random() < (state.mutator === 'treasure_curse' ? 0.38 : 0.24)) {
-    spawnLoot(e.x, e.z, false);
+  } else if (e.elite || Math.random() < (state.mutator === 'treasure_curse' ? 0.38 : 0.24)) {
+    spawnLoot(e.x, e.z, e.elite && Math.random() < 0.35);
   }
   updateHUD();
 }

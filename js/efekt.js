@@ -43,7 +43,7 @@ var FX = (function () {
   }
 
   // Karanlıktaki gözler: ışığın bittiği yerden bakar. Yaklaşanı vurmadan önce ele veren ilk işaret budur.
-  var EYES = { skeleton_warrior: [0.055, 0.044], crypt_warden: [0.088, 0.062], bone_archer: [0, 0.052] }, ei = instanced(24, [['iA', 4], ['iB', 4]]), eyeV = new THREE.Vector3();
+  var EYES = { crawler: [0.055, 0.046], lid_bearer: [0.055, 0.044], mourner: [0.050, 0.036], skeleton_warrior: [0.055, 0.044], crypt_warden: [0.088, 0.062], bone_archer: [0, 0.052] }, ei = instanced(24, [['iA', 4], ['iB', 4]]), eyeV = new THREE.Vector3();
   var em = mesh(ei.g, overlayBlend(new THREE.ShaderMaterial({ vertexShader:
     'attribute vec4 iA,iB; varying vec2 v; varying vec4 b; void main(){ b=iB; v=position.xy*2.; vec3 R=vec3(.7071,0.,-.7071),Up=vec3(-.4475,.7743,-.4475); gl_Position=projectionMatrix*viewMatrix*vec4(iA.xyz+vec3(.219,.253,.219)+(R*position.x*2.+Up*position.y)*iA.w,1.); }', // kameraya biraz yakın: kendi başının arkasında kalmasın
     fragmentShader: 'varying vec2 v; varying vec4 b; void main(){ vec2 p=vec2(abs(v.x)*2.-b.x,v.y); float d=length(p*vec2(1.,1.25)); float a=(1.-smoothstep(b.y*.55,b.y,d))+.30*pow(max(0.,1.-d/.9),3.); a*=b.z; if(a<.01) discard; vec3 c=mix(vec3(.86,.88,.74),vec3(1.,.20,.07),b.w); gl_FragColor=vec4(c*a,a); }' })), 8);
@@ -58,7 +58,7 @@ var FX = (function () {
       }
       var ph = (artRndPhase(e) + U.uT.value * 0.19) % 1; if (ph < 0.035) continue; // arada kırpar
       eyeV.set(0, 0.16, 0.16); rg.p.head.updateWorldMatrix(true, false); rg.p.head.localToWorld(eyeV);
-      var sz = e.isBoss ? 0.62 : 0.40; ei.iA.setXYZW(n, eyeV.x, eyeV.y, eyeV.z, sz); ei.iB.setXYZW(n, k[0] * 2 / sz, k[1] * 2 / sz, al, rg.mat.uniforms.uHeat.value); n++;
+      var sz = e.isBoss ? 0.62 : e.elite ? 0.54 : 0.40; ei.iA.setXYZW(n, eyeV.x, eyeV.y, eyeV.z, sz); ei.iB.setXYZW(n, k[0] * 2 / sz, k[1] * 2 / sz, al, rg.mat.uniforms.uHeat.value); n++;
     }
     ei.g.instanceCount = n; ei.iA.needsUpdate = ei.iB.needsUpdate = true;
   }

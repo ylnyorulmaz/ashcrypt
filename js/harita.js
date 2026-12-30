@@ -182,6 +182,8 @@ function clearWorld() {
   state.loots = [];
   state.hazards = [];
   state.curseBlasts = [];
+  state.risers = [];
+  state.ambush = null;
   state.moveTarget = null;
   state.moveMarker = null;
 }

@@ -179,12 +179,16 @@ var learn = { step: depo.getItem('ashcrypt_ogrendi') ? 2 : 0, x: 0, z: 0, walked
 var KIND_TIP = {
   skeleton_warrior: 'Kefenli bıçağını kaldırınca kızaran halkadan çık.',
   bone_archer: 'Kör Okçu nişan alınca kızaran çizgiden yana çekil.',
-  bloat_zombie: 'Şişkin patlar. Halkası yanınca uzaklaş, öldürsen bile.'
+  bloat_zombie: 'Şişkin patlar. Halkası yanınca uzaklaş, öldürsen bile.',
+  crawler: 'Sürünen dümdüz atılır. Yana çekil, yere düşünce vur.',
+  lid_bearer: 'Kapak önden vuruşu keser. Kaldırmasını bekle ya da arkasına geç.',
+  mourner: 'Ağıtçı ölüleri kaldırır. Önce ona koş, vurunca susar.',
+  elite: 'Közle parlayan seçkindir. Art arda iki kez saldırır, iyi eşya bırakır.'
 }, seenKind = {};
 try { seenKind = JSON.parse(depo.getItem('ashcrypt_turler')) || {}; } catch (er) {}
 function kindTip() {
   for (var i = 0; i < state.enemies.length; i++) {
-    var e = state.enemies[i], t = e.type; if (!e.mesh.visible || e.dead || !KIND_TIP[t] || seenKind[t] === true) continue;
+    var e = state.enemies[i], t = e.elite && seenKind[e.type] === true ? 'elite' : e.type; if (!e.mesh.visible || e.dead || !KIND_TIP[t] || seenKind[t] === true) continue;
     seenKind[t] = (seenKind[t] || 0) + 0.12; // updateGoal saniyede yaklaşık 8 kez çalışır
     if (seenKind[t] > 6) { seenKind[t] = true; depo.setItem('ashcrypt_turler', JSON.stringify(seenKind)); }
     return KIND_TIP[t];

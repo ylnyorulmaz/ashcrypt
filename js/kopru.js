@@ -20,9 +20,25 @@ function hurtLevel(dt) {
   hurt = Math.max(0, hurt - dt * 2.6); if (state.phase === 'menu') return 0;
   var low = player.hp / (player.maxHp || 1); return Math.min(1, hurt * 0.75 + (low < 0.35 && state.phase === 'playing' ? (0.35 - low) * 1.6 * (0.75 + 0.25 * Math.sin(U.uT.value * 5)) : 0));
 }
+// Kapağa çarpan vuruş: tahta kıymığı ve kıvılcım, beden sarsılmaz
+function guardFx(e) {
+  var x = e.x + Math.sin(e.rotY) * 0.6, z = e.z + Math.cos(e.rotY) * 0.6;
+  FX.burst(x, 1.1, z, PAL.wood, 6, { sp: 3, s: 0.15, life: 0.5 }); FX.streaks(x, 1.2, z, PAL.steel, 5, 7, 0.10);
+}
+// Yerden uzanan eller
+function handsFx(x, z, R) {
+  FX.area('wave', x, 0.08, z, R * 1.15, 0.35, PAL.ash);
+  for (var i = 0; i < 6; i++) { var a = i / 6 * 6.283 + artRnd(), q = R * (0.25 + artRnd() * 0.55); FX.burst(x + Math.cos(a) * q, 0.1, z + Math.sin(a) * q, i % 2 ? PAL.bone : PAL.skin, 2, { sp: 0.6, up: 4.2, s: 0.22, life: 0.6 }); }
+  FX.burst(x, 0.1, z, PAL.ash, 8, { kind: 2, sp: 2.0, up: 1.4, g: 0, s: 0.45, gr: 0.8, life: 0.7, drag: 3, vr: 1, r: R * 0.6, al: 0.7 });
+}
+// Seçkinin bedeninden köz dökülür
+function eliteGlow(e, dt) {
+  e.glowT = (e.glowT || 0) - dt; if (e.glowT > 0) return; e.glowT = 0.10 + artRnd() * 0.10;
+  FX.burst(e.x, e.type === 'crawler' ? 0.35 : 1.0, e.z, PAL.ember, 1, { kind: 0, sp: 0.5, up: 0.9, g: -0.6, s: 0.10, life: 0.9, drag: 1, r: 0.35 });
+}
 function hitReact(e, crit, kx, kz) {
   var r = e.mesh.userData.rig; r.hit = 1; r.mat.uniforms.uFlash.value = crit ? 1 : 0.8;
-  var c = e.type === 'bloat_zombie' ? 0x8a3a24 : e.isBoss ? PAL.stoneLt : PAL.bone, y = e.isBoss ? 2.0 : 1.15;
+  var c = e.type === 'bloat_zombie' ? 0x8a3a24 : e.isBoss ? PAL.stoneLt : PAL.bone, y = e.isBoss ? 2.0 : e.type === 'crawler' ? 0.45 : 1.15;
   FX.burst(e.x, y, e.z, c, crit ? 9 : 5, { sp: 3, s: e.isBoss ? 0.24 : 0.17, life: 0.6, dx: (kx || 0) * 2.4, dz: (kz || 0) * 2.4 });
   FX.streaks(e.x, y, e.z, crit ? PAL.emberLt : 0xc8b08a, crit ? 7 : 3, crit ? 9 : 6, crit ? 0.13 : 0.08);
   if (crit) FX.flash(e.x, y, e.z, 5, PAL.emberLt, 1.1, 0.16);

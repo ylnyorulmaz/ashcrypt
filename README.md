@@ -42,17 +42,17 @@ Her katta merdiveni tutanı bul ve yen: üst katlarda iri bir **bekçi**, en alt
 | Standart Koşu | 4 | ~7 dk |
 | Sonsuz İniş | sınırsız | yok, ölene kadar |
 
-Derine indikçe düşman sayısı, çeşidi ve gücü birlikte artar. İlk kat öğreticidir. Her katın ilk odası sakindir ve yeni bir tür ilk kez orada, tek başına çıkar.
+Derine indikçe düşman sayısı, çeşidi ve gücü birlikte artar. İlk kat öğreticidir. Her katın ilk odaları sakindir ve yeni bir tür ilk kez orada, tek başına çıkar.
 
 | Standart | Oda başına | Yeni gelen | Merdiveni tutan | Can | Hasar |
 |---|---|---|---|---|---|
 | 1. kat | 1-2 | Kefenli | Kefenli Bekçi | %80 | %75 |
-| 2. kat | 2-3 | Kör Okçu | Kör Okçu Bekçi | %110 | %100 |
-| 3. kat | 3-4 | Şişkin | Kefenli Bekçi | %145 | %120 |
-| 4. kat | 3-5 | | Mahzen Gardiyanı | %180 | %140 |
+| 2. kat | 2-3 | Kör Okçu, Sürünen | Kör Okçu Bekçi | %110 | %100 |
+| 3. kat | 3-4 | Şişkin, Kapak Taşıyan, seçkinler, pusu | Kapak Taşıyan Bekçi | %140 | %112 |
+| 4. kat | 3-5 | Ağıtçı | Mahzen Gardiyanı | %180 | %145 |
 
-- **Hızlı:** 1. katta Kefenli ve az sayıda Kör Okçu, 2. katta Şişkin ve Mahzen Gardiyanı.
-- **Sonsuz:** Standart'ın dört katıyla başlar, sonra her katta can 28, hasar 18 puan artar ve odalar yavaşça kalabalıklaşır (en çok 7). Gardiyan dört katta bir çıkar.
+- **Hızlı:** 1. katta Kefenli ve az sayıda Kör Okçu, 2. katta Şişkin, Sürünen, seçkinler, bir pusu ve Mahzen Gardiyanı.
+- **Sonsuz:** Standart'ın dört katıyla başlar, sonra her katta can 28, hasar 18 puan artar ve odalar yavaşça kalabalıklaşır (en çok 7), seçkinler sıklaşır. Gardiyan dört katta bir çıkar.
 
 Ganimet de her katta %18 güçlenir.
 
@@ -95,8 +95,16 @@ Her saldırı vurmadan önce haber verir: beden gerilir, gözler kızarır, yerd
 | **Kefenli** | Yaklaşır, önündeki halkaya vurur | Halkadan çık, sonra vur |
 | **Kör Okçu** | Uzaktan ok atar, yaklaşınca geri çekilir | Çizgi belirince yana çekil, son anda nişanı değiştiremez |
 | **Şişkin** | Dibine gelince fitili yanar ve patlar. Öldürürsen de kısa süre sonra patlar | Uzaklaş. Patlama diğer düşmanlara da zarar verir |
-| **Bekçi** | Bir Kefenli ya da Kör Okçu'nun irisi. Canı üç kat, halkası daha geniş | Silahını daha yavaş kaldırır, uyarıyı görünce çekil |
+| **Sürünen** | Alçaktan hızlı gelir, durur ve dümdüz atılır | Çizgiden yana çekil. Iskalayınca bir saniye yerde kalır |
+| **Kapak Taşıyan** | Önünde mezar kapağı tutar, önden gelen vuruşun dörtte biri geçer. Kapağı kaldırıp geniş bir halkaya indirir | Kapağı kaldırınca ve indirince vur ya da arkasına dolan, yavaş döner. Kalkan ve Kasırga kapağı aşar |
+| **Ağıtçı** | Uzak durur. Durduğun yerden eller çıkarır, ağlayarak ölü kaldırır (en çok iki) | Yürümeye devam et ve önce ona koş. Vurulunca ağıtı kesilir |
+| **Seçkin** | Herhangi bir türün közle parlayan irisi. Kefenli, Sürünen ve Kapak Taşıyan art arda iki kez vurur, Okçu üç ok atar, Şişkin daha geniş patlar, Ağıtçı üç yerden el çıkarır | İkinci vuruşu bekle. Her zaman eşya bırakır |
+| **Bekçi** | Bir Kefenli, Kör Okçu ya da Kapak Taşıyan'ın irisi. Canı üç kat, halkası daha geniş | Silahını daha yavaş kaldırır, uyarıyı görünce çekil |
 | **Mahzen Gardiyanı** | Darbe, çevreye saçılan köz küreleri ve sıçrayış | Canı yarıya inince hızlanır ve iki Kefenli çağırır |
+
+### Pusu
+
+3. kattan sonra (Hızlı'da 2. katta) bir oda boş görünür. İçine girince yer kıpırdar, kırmızı halkalar yanar ve ölüler halkalardan çıkar. Halkalardan uzak dur. Hepsi düşünce odanın ortasında eşya kalır.
 
 ### Eşyalar
 
@@ -127,7 +135,7 @@ Katın ortalarındaki bir odada, diz çökmüş bir kefenli olarak durur. Hangis
 
 ### Skor
 
-Düşman öldürmek 25 puan ve seri başına 5 puan, bekçi 200, gardiyan 500 puan verir. Seri 4 saniye içinde yeni bir öldürme ister ve altını en çok %150 artırır. En yüksek skor üç modda ortaktır ve tarayıcında saklanır.
+Düşman öldürmek 25 puan ve seri başına 5 puan, seçkin 75, bekçi 200, gardiyan 500 puan verir. Ağıtçının kaldırdığı ölüler puan ve ganimet vermez. Seri 4 saniye içinde yeni bir öldürme ister ve altını en çok %150 artırır. En yüksek skor üç modda ortaktır ve tarayıcında saklanır.
 
 ## Ayarlar
 
