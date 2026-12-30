@@ -6,7 +6,7 @@ Bu dosyayla kod çelişirse kod doğrudur. Çelişkiyi görürsen dosyayı da d�
 
 ## Kısaca
 
-- Oyunun tamamı tek dosyada: `index.html` (yaklaşık 4.340 satır, 353 KB). CSS, HTML, oyun mantığı, gölgelendiriciler, modeller ve ses hep orada.
+- Oyunun tamamı tek dosyada: `index.html` (yaklaşık 4.410 satır, 358 KB). CSS, HTML, oyun mantığı, gölgelendiriciler, modeller ve ses hep orada.
 - Derleme adımı, `package.json`, paket, otomatik test ve CI yok. Bunları ekleme, gerekiyorsa önce sor.
 - Dışarıdan yalnız iki şey yüklenir: Three.js 0.187.0 (jsDelivr, sürüm sabit) ve Grenze yazı tipi (Google Fonts).
 - Dil Türkçe: oyundaki bütün yazılar, kod yorumları, belgeler, commit ve PR metinleri. Değişken ve fonksiyon adları çoğunlukla İngilizce.
@@ -63,8 +63,8 @@ Satır numaraları her değişiklikte kayar, o yüzden burada yok. Yukarıdaki k
 | D | Efektler, gözler, mermiler, ganimet görüntüsü | `FX`, `buildProjectile`, `buildLootMesh`, `ART.frame` |
 | E | Oyunla görselin bağlandığı yer, kapak | `hitReact`, `slashFx`, `buildTitleScene`, `heroFall`, `endFrame` |
 | 6 | Harita üretimi, çarpışma, yol bulma | `generateDungeon`, `hasLineOfSight`, `isBlocked`, `walkClear`, `findPath`, `moveWithSlide`, `clearWorld` |
-| 7 | Katı kur ve doldur | `buildFloor` |
-| 8 | Düşmanlar, saldırılar, gardiyan, ganimet | `spawnEnemy`, `beginAttack`, `stepAttack`, `chase`, `skeletonAI`, `archerAI`, `zombieAI`, `bossAI`, `spawnLoot` |
+| 7 | Katı planla, kur ve doldur | `floorPlan`, `buildFloor` |
+| 8 | Düşmanlar, saldırılar, gardiyan, ganimet | `spawnEnemy`, `spawnKeeper`, `beginAttack`, `stepAttack`, `chase`, `skeletonAI`, `archerAI`, `zombieAI`, `bossAI`, `spawnLoot` |
 | 9 | Dövüş ve hasar | `damagePlayer`, `damageEnemy`, `rawDamage`, `killEnemy`, `processDeaths`, `lightCurse`, `stepCurse`, `performBasicAttack`, `performSpecial`, `performDash` |
 | 10 | Etkileşim kartı ve HUD | `interactPrimary`, `updateInteractCard`, `updateHUD`, `showBanner`, `updateGoal` |
 | 11 | Mini harita | `updateMinimap` |
@@ -84,7 +84,9 @@ Satır numaraları her değişiklikte kayar, o yüzden burada yok. Yukarıdaki k
 
 **Koordinatlar.** Zemin x-z düzlemidir. Bir karo 2 birimdir ve karo `(gx, gz)`'nin merkezi dünyada `(gx * 2, gz * 2)`'dir. Dünyadan karoya: `Math.floor(x / TILE_SIZE + 0.5)`. Kamera `(+16, +19, +16)` yönünden bakar: ekranda sağ `(+1, -1)`, ekranda aşağı `(+1, +1)`.
 
-**Harita.** Hızlı modda 36x36 karo ve en çok 7 oda, diğerlerinde 44x44 ve en çok 10 oda. İlk oda başlangıçtır, son üretilen oda gardiyanındır.
+**Harita.** Hızlı modda 36x36 karo ve en çok 7 oda, diğerlerinde 44x44 ve en çok 10 oda. İlk oda başlangıçtır, odalar kurulunca başlangıca yürüme uzaklığına göre dizilir (`buildFloor`): `rooms[1]` en yakını, sonuncusu merdiveni tutanın odasıdır.
+
+**Derinlik.** Bir katta kimin, kaç tane ve ne güçte çıkacağı `BALANCE.depth` tablosunda, satır başına bir kattır. `floorPlan` satırı seçer, Sonsuz'da liste bitince formülle sürdürür. Sonuç `state.plan`'dadır, `spawnEnemy` can ve hasarı oradan alır. `state.boss` merdiveni tutandır: gardiyan (`isBoss`) ya da iri bir düşman (`keeper`, `spawnKeeper`). Yalnız gardiyana özgü işler `isBoss`'a, merdiveni tutana özgü işler `e === state.boss`'a bakar.
 
 **Görünürlük oynanışın parçasıdır.** `updatePlaying`, düşmanın `mesh.visible` değerini `hasLineOfSight` ve fener menzili (`torchRadius`) ile her karede yazar. Hedef seçme, otomatik vurma, tıklama ve mini harita bu değere bakar. Görsel bir iş için elle değiştirme.
 
@@ -110,7 +112,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Ses.** Sesler `DEF` içinde tanımlıdır: `ad: [çeşit sayısı, tepe seviyesi, yankı payı, en kısa aralık, kurucu]`. `AudioSys.play('ad', { x, z })` konum verilince uzaklık ve yönle çalar. Tarayıcı kuralı gereği ses ilk dokunuşta açılır.
 
-**Kayıt.** Yalnız `localStorage`: `ashcrypt_best` (rekor), `ashcrypt_gfx` (görüntü), `ashcrypt_isik` (parlaklık), `ashcrypt_ogrendi` (ilk ipuçları gösterildi). Adlarını değiştirirsen oyuncunun rekoru ve ayarı kaybolur.
+**Kayıt.** Yalnız `localStorage`: `ashcrypt_best` (rekor), `ashcrypt_gfx` (görüntü), `ashcrypt_isik` (parlaklık), `ashcrypt_ogrendi` (ilk ipuçları gösterildi), `ashcrypt_turler` (hangi düşmanın ipucu gösterildi). Adlarını değiştirirsen oyuncunun rekoru ve ayarı kaybolur.
 
 ## Uyulacak kurallar
 
@@ -139,7 +141,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 ## Sık işler
 
-**Denge ayarı.** `BALANCE` içindeki sayıyı değiştir, README'deki tabloyu da güncelle.
+**Denge ayarı.** `BALANCE` içindeki sayıyı değiştir, README'deki tabloyu da güncelle. Kat zorluğu için `BALANCE.depth`.
 
 **Yeni düşman.** Dokunulacak yerler, hepsi `index.html` içinde:
 
@@ -149,7 +151,8 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 4. Bölüm 8'de yeni bir davranış fonksiyonu ve `updatePlaying` içindeki düşman dalına bir satır
 5. `FX` içindeki `EYES`: karanlıkta görünen ilk işaret
 6. `DEF`: saldırı öncesi sesi. `hitReact`, `damageEnemy` ve `finishDeath` içindeki tür ayrımları
-7. `buildFloor` içindeki `pool`: ortaya çıkması
+7. `BALANCE.depth` içindeki `mix` (ve ilk çıktığı katta `intro`): ortaya çıkması
+8. `KIND_TIP`: ilk karşılaşmada görünen bir cümle
 
 **Yeni lanet.** `BALANCE.mutators`'a ekle, `<symbol id="i-…">` simgesini çiz, etkisini `state.mutator === '…'` denetimiyle yaz (`getPlayerStats`, `damagePlayer`, `rollRarity`, `finishDeath`, `updatePlaying` örnek).
 
@@ -211,7 +214,6 @@ Sonra konsolda örneğin `__G.startRun('quick')`, `__G.spawnStairs(__G.player.x 
 
 Bunlar bilinen durumlardır, istenmeden düzeltmeye girişme:
 
-- Aynı gardiyan her katta çıkar, odası bazen başlangıca yakındır.
 - Altının kullanım yeri yok.
 - Lanet seçmek zorunlu, pas geçilemez.
 - Yüzüğü kuşanınca eskisi kaybolur ve kart ikisini karşılaştırmaz. Silahta yalnız ortalama hasar farkı yazar.

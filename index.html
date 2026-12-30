@@ -542,9 +542,28 @@ window.onload = function () {
         dashCooldown: 1.5,
         potionHealPct: 0.45
       },
+      /* Kat planı: her satır bir kat.
+         count: oda başına en az ve en çok düşman. İlk oda hep en azdan başlar.
+         mix: tür ve ağırlığı. Yeni yaratığı bir kata sokmak için adını buraya yaz.
+         intro: bu katta ilk kez çıkan tür; ilk odada tek başına tanıtılır.
+         keeper: merdiveni tutan. 'crypt_warden' gardiyandır, başka bir tür yazılırsa o türün iri bekçisi olur.
+         guards: bekçinin yanındaki düşman sayısı. hp, dmg: can ve hasar çarpanı. */
+      depth: {
+        quick: [
+          { count: [1, 3], mix: { skeleton_warrior: 3, bone_archer: 1 }, keeper: 'skeleton_warrior', guards: 1, hp: 0.90, dmg: 0.85 },
+          { count: [2, 4], mix: { skeleton_warrior: 3, bone_archer: 2, bloat_zombie: 2 }, intro: 'bloat_zombie', keeper: 'crypt_warden', guards: 0, hp: 1.35, dmg: 1.20 }
+        ],
+        standard: [
+          { count: [1, 2], mix: { skeleton_warrior: 1 }, keeper: 'skeleton_warrior', guards: 0, hp: 0.80, dmg: 0.75 },
+          { count: [2, 3], mix: { skeleton_warrior: 3, bone_archer: 2 }, intro: 'bone_archer', keeper: 'bone_archer', guards: 1, hp: 1.10, dmg: 1.00 },
+          { count: [3, 4], mix: { skeleton_warrior: 3, bone_archer: 2, bloat_zombie: 2 }, intro: 'bloat_zombie', keeper: 'skeleton_warrior', guards: 2, hp: 1.45, dmg: 1.20 },
+          { count: [3, 5], mix: { skeleton_warrior: 3, bone_archer: 3, bloat_zombie: 2 }, keeper: 'crypt_warden', guards: 0, hp: 1.80, dmg: 1.40 }
+        ],
+        // Sonsuz, Standart'ın dört katıyla başlar. Sonrası: her katta can ve hasar artar, iki katta bir oda bir kişi kalabalıklaşır (en çok maxCount), dört katta bir gardiyan çıkar.
+        endless: { hp: 0.28, dmg: 0.18, maxCount: 7, wardenEvery: 4 }
+      },
+      keeper: { hp: 3, dmg: 1.2, size: 1.28, windMult: 1.35 }, // merdiven bekçisi: iri, dayanıklı, ama daha yavaş kaldırır
       floorScaling: {
-        enemyHpPerFloor: 0.28,
-        enemyDmgPerFloor: 0.20,
         lootStatPerFloor: 0.18,
         goldPerFloor: 0.30
       },
@@ -2019,8 +2038,8 @@ window.onload = function () {
     };
     // boy, kenar rengi, kenar gücü, iç ışıma tabanı
     var ENEMY_LOOK = { skeleton_warrior: [1.10, 0x8b8f92, 0.10, 1], bone_archer: [1.12, 0x8b8f92, 0.10, 0.0], bloat_zombie: [1.06, 0x8b8f92, 0.09, 0.0], crypt_warden: [1.0, 0x8b8f92, 0.10, 0.0] };
-    function buildEnemyMesh(type) {
-      var L = ENEMY_LOOK[type], m = inkMaterial({ body: true, rig: true, rim: L[2], glow: L[1], ph: artRnd() * 6, em: L[3], fill: 0 }), g = makeRig(type, ENEMY_DEFS[type], m, L[0]);
+    function buildEnemyMesh(type, size) {
+      var L = ENEMY_LOOK[type], m = inkMaterial({ body: true, rig: true, rim: L[2], glow: L[1], ph: artRnd() * 6, em: L[3], fill: 0 }), g = makeRig(type, ENEMY_DEFS[type], m, L[0] * (size || 1));
       g.userData.ownMat = m; if (type === 'crypt_warden') { g.userData.rig.p.bossEmbers.visible = false; g.userData.light = { x: 0, y: 2.6, z: 0, r: 8, c: new THREE.Color(0, 0, 0) }; }
       return g;
     }
@@ -2242,7 +2261,7 @@ window.onload = function () {
       }
       // Alev huzursuzlanır: ışığın dışında biri yaklaştıkça fener titrer ve kısılır
       var REACH = (torchRadius || 14.5) * 0.61, threat = 0, wake = 0, q0;
-      for (q0 = 0; q0 < state.enemies.length; q0++) { var en = state.enemies[q0], ed = Math.hypot(en.x - player.x, en.z - player.z); if (!en.mesh.visible || en.dead) continue; if (en.isBoss && ed < 13) wake = 1; if (ed > REACH * 0.55) threat = Math.max(threat, 1 - (ed - REACH * 0.55) / 9); }
+      for (q0 = 0; q0 < state.enemies.length; q0++) { var en = state.enemies[q0], ed = Math.hypot(en.x - player.x, en.z - player.z); if (!en.mesh.visible || en.dead) continue; if (en === state.boss && ed < 13) wake = 1; if (ed > REACH * 0.55) threat = Math.max(threat, 1 - (ed - REACH * 0.55) / 9); }
       if (state.enemies.some(function (e) { return e.mesh.visible && !e.dead && Math.hypot(e.x - player.x, e.z - player.z) < 4.2; })) threat *= 0.25; // dövüşte ışık kısılmaz
       if (state.phase === 'menu') { threat = 0.25; wake = 0; } U.uFear.value += (Math.max(0, threat) - U.uFear.value) * Math.min(1, dt * 1.6);
       ART.awake = Math.min(1, Math.max(0, (ART.awake || 0) + (wake ? dt / 1.5 : 0))); U.uLMk.value = 1 - ART.awake;
@@ -2530,6 +2549,29 @@ window.onload = function () {
        7. BUILD FLOOR & DYNAMIC WALL CUTAWAY
        ========================================================= */
 
+    // Bu katın planı; Sonsuz'da listenin bittiği yerden devam eder
+    function floorPlan() {
+      var L = BALANCE.depth[state.mode === 'quick' ? 'quick' : 'standard'], f = state.floor;
+      if (f <= L.length) return L[f - 1];
+      var E = BALANCE.depth.endless, over = f - L.length, last = L[L.length - 1], warden = f % E.wardenEvery === 0;
+      return {
+        count: [Math.min(E.maxCount - 1, last.count[0] + Math.floor(over / 3)), Math.min(E.maxCount, last.count[1] + Math.floor(over / 2))],
+        mix: last.mix, keeper: warden ? 'crypt_warden' : f % 2 ? 'skeleton_warrior' : 'bone_archer', guards: warden ? 0 : 3,
+        hp: last.hp + over * E.hp, dmg: last.dmg + over * E.dmg
+      };
+    }
+    function pickType(mix) {
+      var k = Object.keys(mix), total = 0, i; for (i = 0; i < k.length; i++) total += mix[k[i]];
+      var r = Math.random() * total; for (i = 0; i < k.length - 1; i++) if ((r -= mix[k[i]]) < 0) break;
+      return k[i];
+    }
+    function spawnInRoom(rm, type) {
+      for (var i = 0; i < 6; i++) {
+        var x = (rm.x + 1 + Math.random() * (rm.w - 2)) * TILE_SIZE, z = (rm.z + 1 + Math.random() * (rm.h - 2)) * TILE_SIZE;
+        if (!isBlocked(x, z, 0.5)) return spawnEnemy(type, x, z);
+      }
+    }
+
     function buildFloor() {
       clearWorld();
       var size = state.mode === 'quick' ? 36 : 44;
@@ -2537,8 +2579,13 @@ window.onload = function () {
       var d = generateDungeon(size, roomCount);
       state.grid = d.grid;
       state.gridSize = size;
-      state.rooms = d.rooms;
       state.explored = new Uint8Array(size * size);
+      var plan = state.plan = floorPlan();
+      // Odalar başlangıca yürüme uzaklığına göre dizilir: ilk oda en yakını, bekçinin odası en uzağı
+      var s0 = d.rooms[0];
+      d.rooms.forEach(function (r) { r.far = r === s0 ? -1 : findPath(s0.cx * TILE_SIZE, s0.cz * TILE_SIZE, r.cx * TILE_SIZE, r.cz * TILE_SIZE).length; });
+      d.rooms.sort(function (a, b) { return a.far - b.far; });
+      state.rooms = d.rooms;
 
       buildFloorArt(d);
 
@@ -2618,23 +2665,22 @@ window.onload = function () {
           });
         }
 
-        // Enemies or Boss
+        // Düşmanlar: ilk oda sakin, sonrası planın izin verdiği kadar kalabalık; son oda merdiveni tutanın
+        var n;
         if (isBossRoom) {
-          spawnBoss(rm.cx * TILE_SIZE, rm.cz * TILE_SIZE);
+          if (plan.keeper === 'crypt_warden') spawnBoss(rm.cx * TILE_SIZE, rm.cz * TILE_SIZE);
+          else spawnKeeper(plan.keeper, rm.cx * TILE_SIZE, rm.cz * TILE_SIZE);
+          for (n = 0; n < plan.guards; n++) spawnInRoom(rm, pickType(plan.mix));
+        } else if (ri === 1 && plan.intro) {
+          spawnInRoom(rm, plan.intro);
         } else {
-          var eCount = 2 + Math.floor(Math.random() * 2) + Math.min(2, Math.floor(state.floor / 2));
-          var pool = ['skeleton_warrior', 'bone_archer', 'bloat_zombie'];
-          for (var ei = 0; ei < eCount; ei++) {
-            var ex = (rm.x + 1 + Math.random() * (rm.w - 2)) * TILE_SIZE;
-            var ez = (rm.z + 1 + Math.random() * (rm.h - 2)) * TILE_SIZE;
-            if (!isBlocked(ex, ez, 0.5)) {
-              spawnEnemy(pool[Math.floor(Math.random() * pool.length)], ex, ez);
-            }
-          }
+          var eCount = ri === 1 ? plan.count[0] : plan.count[0] + Math.floor(Math.random() * (plan.count[1] - plan.count[0] + 1));
+          for (n = 0; n < eCount; n++) spawnInRoom(rm, pickType(plan.mix));
         }
       }
 
       document.getElementById('boss-bar-wrap').style.display = 'none';
+      document.getElementById('boss-title').textContent = state.boss.name;
       showBanner(['Mezarların yarısı boş.', 'Fenerini görüyorlar.', 'Biri onları topluyor.', 'Bir mezar da senin için açılmış.', 'Bu ayak sesleri senin değil.', 'Adını biliyorlar.'][(state.floor - 1) % 6]);
       updateGoal();
       updateHUD();
@@ -2643,33 +2689,41 @@ window.onload = function () {
     /* =========================================================
        8. ENEMIES, BOSS & LOOT GENERATION
        ========================================================= */
-    function spawnEnemy(type, x, z) {
-      var cfg = BALANCE.enemies[type];
-      var hpMult = 1 + (state.floor - 1) * BALANCE.floorScaling.enemyHpPerFloor;
-      var dmgMult = 1 + (state.floor - 1) * BALANCE.floorScaling.enemyDmgPerFloor;
-      var mesh = buildEnemyMesh(type);
+    // big: iri düşman ayarı ({ hp, dmg, size, windMult }); merdiven bekçisi bununla kurulur
+    function spawnEnemy(type, x, z, big) {
+      var cfg = BALANCE.enemies[type], B = big || { hp: 1, dmg: 1, size: 1, windMult: 1 };
+      var hp = Math.round(cfg.hp * state.plan.hp * B.hp);
+      var mesh = buildEnemyMesh(type, B.size);
       mesh.position.set(x, 0, z);
       worldGroup.add(mesh);
 
-      state.enemies.push({
+      var e = {
         type: type, isBoss: false, name: cfg.name,
         x: x, z: z, rotY: 0,
-        hp: Math.round(cfg.hp * hpMult), maxHp: Math.round(cfg.hp * hpMult),
-        damage: Math.round(cfg.damage * dmgMult),
-        moveSpeed: cfg.moveSpeed, radius: type === 'bloat_zombie' ? 0.55 : 0.45,
+        hp: hp, maxHp: hp,
+        damage: Math.round(cfg.damage * state.plan.dmg * B.dmg),
+        size: B.size, windMult: B.windMult,
+        moveSpeed: cfg.moveSpeed, radius: (type === 'bloat_zombie' ? 0.55 : 0.45) * B.size,
         aggroRange: cfg.aggroRange,
         attackRange: cfg.attackRange || cfg.triggerRange,
         cd: 0.4 + Math.random() * 0.6,
         stun: 0, burnTimer: 0, burnDps: 0,
         fuseTimer: -1, act: null, hunt: 0,
         mesh: mesh
-      });
+      };
+      state.enemies.push(e);
+      return e;
+    }
+
+    // Gardiyanın olmadığı katlarda merdiveni tutan iri düşman
+    function spawnKeeper(type, x, z) {
+      var e = spawnEnemy(type, x, z, BALANCE.keeper);
+      e.keeper = true; e.name = BALANCE.enemies[type].name + ' Bekçi';
+      state.boss = e;
     }
 
     function spawnBoss(x, z) {
       var cfg = BALANCE.boss;
-      var hpMult = 1 + (state.floor - 1) * BALANCE.floorScaling.enemyHpPerFloor;
-      var dmgMult = 1 + (state.floor - 1) * BALANCE.floorScaling.enemyDmgPerFloor;
       var mesh = buildEnemyMesh('crypt_warden');
       mesh.position.set(x, 0, z);
       worldGroup.add(mesh);
@@ -2677,8 +2731,8 @@ window.onload = function () {
       var boss = {
         type: 'crypt_warden', isBoss: true, name: cfg.name,
         x: x, z: z, rotY: 0,
-        hp: Math.round(cfg.hp * hpMult), maxHp: Math.round(cfg.hp * hpMult),
-        damage: Math.round(24 * dmgMult),
+        hp: Math.round(cfg.hp * state.plan.hp), maxHp: Math.round(cfg.hp * state.plan.hp),
+        damage: Math.round(24 * state.plan.dmg),
         moveSpeed: cfg.moveSpeed,
         aggroRange: cfg.aggroRange,
         phase: 1, cd: 0.8, stun: 0, burnTimer: 0, burnDps: 0,
@@ -2772,11 +2826,11 @@ window.onload = function () {
       var c = BALANCE.enemies.skeleton_warrior;
       if (dist > e.attackRange || !vis) return chase(e, spd, 0.42, dt);
       if (e.cd > 0) return;
-      var a = { wind: c.telegraphSec, rest: c.recoverSec, gap: c.attackCooldown, dx: dx, dz: dz, strike: function (e, a) {
+      var a = { wind: c.telegraphSec * e.windMult, rest: c.recoverSec, gap: c.attackCooldown, dx: dx, dz: dz, strike: function (e, a) {
         AudioSys.play('boneSwing', { x: e.x, z: e.z });
-        if (strikeHits(e, a)) damagePlayer(e.damage, 'Kefenlinin bıçağı');
+        if (strikeHits(e, a)) damagePlayer(e.damage, e.keeper ? 'Kefenli Bekçinin bıçağı' : 'Kefenlinin bıçağı');
       } };
-      ringMark(e, a, 0.95, 1.25); beginAttack(e, a);
+      ringMark(e, a, 0.95 * e.size, 1.25 * e.size); beginAttack(e, a);
       AudioSys.play('tellBone', { x: e.x, z: e.z });
     }
 
@@ -2788,19 +2842,19 @@ window.onload = function () {
       else if (dist < c.retreatDist) { stepAround(e, -dx * spd * dt, -dz * spd * dt, 0.4); e.rotY = Math.atan2(dx, dz); }
       if (e.cd > 0 || dist > e.attackRange || !vis) return;
       if (!walkClear(e.x, e.z, player.x, player.z, 0.2)) { e.cd = 0.15; e.seek = 0.4; return; } // önünde sütun var: yer değiştir
-      var a = { wind: c.telegraphSec, rest: c.recoverSec, gap: c.attackCooldown, dx: dx, dz: dz, during: function (e, a) {
+      var a = { wind: c.telegraphSec * e.windMult, rest: c.recoverSec, gap: c.attackCooldown, dx: dx, dz: dz, during: function (e, a) {
         if (a.t < a.wind - AIM_LOCK) { var x = player.x - e.x, z = player.z - e.z, d = Math.hypot(x, z) || 1; a.dx = x / d; a.dz = z / d; e.rotY = Math.atan2(x, z); }
         pointAim(e, a.marks[0], a.dx, a.dz);
       }, strike: function (e, a) {
         AudioSys.play('bow', { x: e.x, z: e.z });
-        shootAt(e, 'arrow', a.dx, a.dz, c.projSpeed, e.damage, 1.5);
+        shootAt(e, 'arrow', a.dx, a.dz, c.projSpeed, e.damage, 1.5, e.keeper ? 'Kör Okçu Bekçinin oku' : 'Kör Okçunun oku');
       } };
       a.marks = [aimMark(e, dx, dz, a.wind)]; beginAttack(e, a);
       AudioSys.play('tellBow', { x: e.x, z: e.z });
     }
-    function shootAt(e, kind, dx, dz, spd, dmg, life) {
+    function shootAt(e, kind, dx, dz, spd, dmg, life, by) {
       var m = buildProjectile(kind, dx, dz); m.position.set(e.x, 1.1, e.z); worldGroup.add(m);
-      state.projectiles.push({ fromPlayer: false, mesh: m, x: e.x, z: e.z, vx: dx * spd, vz: dz * spd, dmg: dmg, life: life });
+      state.projectiles.push({ fromPlayer: false, mesh: m, x: e.x, z: e.z, vx: dx * spd, vz: dz * spd, dmg: dmg, life: life, by: by });
     }
 
     function zombieAI(e, dist, spd, dt) {
@@ -2829,7 +2883,7 @@ window.onload = function () {
         a.marks = dirs.map(function (d) { return aimMark(e, d[0], d[1], a.wind); });
         a.strike = function (e) {
           FX.flash(e.x, 2, e.z, 10, PAL.vermil, 1.2, 0.35);
-          dirs.forEach(function (d) { shootAt(e, 'orb', d[0], d[1], 8.5, Math.round(e.damage * 0.6), 2.0); });
+          dirs.forEach(function (d) { shootAt(e, 'orb', d[0], d[1], 8.5, Math.round(e.damage * 0.6), 2.0, 'Mahzen Gardiyanının közü'); });
         };
         AudioSys.play('orbs', { x: e.x, z: e.z });
       } else {
@@ -3068,10 +3122,10 @@ window.onload = function () {
       state.comboTimer = 4.0;
       var comboMult = 1 + Math.min(1.5, state.combo * 0.1);
       var mutGold = state.mutator === 'explosive_bones' ? 1.35 : (state.mutator === 'treasure_curse' ? 1.6 : 1.0);
-      var gBase = e.isBoss ? 80 : (6 + Math.floor(Math.random() * 7));
+      var gBase = e.isBoss ? 80 : e.keeper ? 40 : (6 + Math.floor(Math.random() * 7));
       var gGain = Math.round(gBase * (1 + (state.floor - 1) * 0.3) * comboMult * mutGold);
       state.gold += gGain;
-      state.score += e.isBoss ? 500 : (25 + state.combo * 5);
+      state.score += e.isBoss ? 500 : e.keeper ? 200 : (25 + state.combo * 5);
       spawnFloatingText(e.x, 1.4, e.z, '+' + gGain + ' Altın', 'gold');
       AudioSys.play('gold', { x: e.x, z: e.z, rate: 1 + Math.min(12, state.combo) * 0.045 }); // seri uzadıkça tizleşir
 
@@ -3089,14 +3143,15 @@ window.onload = function () {
         }
       }
 
-      if (e.isBoss) {
+      if (e === state.boss) {
         state.boss = null;
         document.getElementById('boss-bar-wrap').style.display = 'none';
         spawnLoot(e.x, e.z, true);
         if (state.mode !== 'endless' && state.floor >= state.maxFloors) {
           endGame(true);
         } else {
-          spawnStairs(e.x, e.z - 1.5);
+          var sp = [[0, -1.5], [-1.5, 0], [1.5, 0], [0, 1.5]].filter(function (o) { return !isBlocked(e.x + o[0], e.z + o[1], 0.6); })[0] || [0, 0]; // dar koridorda duvara açılmasın
+          spawnStairs(e.x + sp[0], e.z + sp[1]);
         }
       } else if (Math.random() < (state.mutator === 'treasure_curse' ? 0.38 : 0.24)) {
         spawnLoot(e.x, e.z, false);
@@ -3104,7 +3159,7 @@ window.onload = function () {
       updateHUD();
     }
 
-    function floorBlast(base) { return Math.round(base * (1 + (state.floor - 1) * 0.2)); }
+    function floorBlast(base) { return Math.round(base * state.plan.dmg); } // patlamalar da kat planının hasarıyla büyür
     // Lanet: düşen beden hemen patlamaz. Külü tutuşur, halkası dolar, sonra patlar. Süre oyun saatinde akar.
     function lightCurse(x, z) {
       var c = BALANCE.curseBlast;
@@ -3495,6 +3550,22 @@ window.onload = function () {
 
     /* Hedef satırı hep durur; altındaki ipucu yalnız ilk oyunda, ilk düşman ölene kadar çıkar */
     var learn = { step: localStorage.getItem('ashcrypt_ogrendi') ? 2 : 0, x: 0, z: 0, walked: 0 };
+    // Her türün saldırısı, ilk karşılaşmada bir cümleyle anlatılır; 6 saniye göründükten sonra bir daha çıkmaz
+    var KIND_TIP = {
+      skeleton_warrior: 'Kefenli bıçağını kaldırınca kızaran halkadan çık.',
+      bone_archer: 'Kör Okçu nişan alınca kızaran çizgiden yana çekil.',
+      bloat_zombie: 'Şişkin patlar. Halkası yanınca uzaklaş, öldürsen bile.'
+    }, seenKind = {};
+    try { seenKind = JSON.parse(localStorage.getItem('ashcrypt_turler')) || {}; } catch (er) {}
+    function kindTip() {
+      for (var i = 0; i < state.enemies.length; i++) {
+        var e = state.enemies[i], t = e.type; if (!e.mesh.visible || e.dead || !KIND_TIP[t] || seenKind[t] === true) continue;
+        seenKind[t] = (seenKind[t] || 0) + 0.12; // updateGoal saniyede yaklaşık 8 kez çalışır
+        if (seenKind[t] > 6) { seenKind[t] = true; localStorage.setItem('ashcrypt_turler', JSON.stringify(seenKind)); }
+        return KIND_TIP[t];
+      }
+      return '';
+    }
     function updateGoal() {
       var touch = document.body.classList.contains('touch'), tip = '';
       if (learn.step < 2 && state.score > 0) { learn.step = 2; localStorage.setItem('ashcrypt_ogrendi', '1'); }
@@ -3502,8 +3573,9 @@ window.onload = function () {
         var d = Math.hypot(player.x - learn.x, player.z - learn.z); learn.x = player.x; learn.z = player.z; if (d < 3) learn.walked += d; // kat başındaki ışınlanma sayılmaz
         if (learn.walked > 4) learn.step = 1; else tip = touch ? 'Sol tarafa dokun ve sürükle, yürürsün.' : 'WASD ile ya da yere tıklayarak yürü.';
       }
+      if (learn.step === 2) tip = kindTip();
       if (learn.step === 1 && state.enemies.some(function (e) { return e.mesh.visible && !e.dead; })) tip = touch ? 'Düşmana yaklaş, kendiliğinden vurursun. Sıkışınca Kaçın.' : 'Düşmana tıkla. WASD ile yürüyorsan yaklaş, kendiliğinden vurursun.';
-      document.getElementById('goal-main').innerHTML = state.stairs ? 'Hedef: <b>merdivenden alt kata in</b>' : 'Hedef: <b>Mahzen Gardiyanı\'nı bul ve yen</b>';
+      document.getElementById('goal-main').innerHTML = state.stairs ? 'Hedef: <b>merdivenden alt kata in</b>' : state.plan && state.plan.keeper !== 'crypt_warden' ? 'Hedef: <b>merdiveni tutan bekçiyi bul ve yen</b>' : 'Hedef: <b>Mahzen Gardiyanı\'nı bul ve yen</b>';
       document.getElementById('goal-tip').textContent = tip;
       document.getElementById('goal').classList.toggle('off', document.getElementById('boss-bar-wrap').style.display === 'block');
     }
@@ -3555,7 +3627,7 @@ window.onload = function () {
       for (var s = 0; s < state.shrines.length; s++) { var sh = state.shrines[s]; if (!sh.used && ex[Math.floor(sh.z / TILE_SIZE + 0.5) * size + Math.floor(sh.x / TILE_SIZE + 0.5)]) dot(sh.x, sh.z, 0.7, '#a58a55'); }
       for (var i = 0; i < state.enemies.length; i++) {
         var e = state.enemies[i];
-        if (e.mesh.visible && Math.hypot(e.x - player.x, e.z - player.z) < U.uTorch.value.w * 0.85) dot(e.x, e.z, e.isBoss ? 1.2 : 0.62, '#a8321f');
+        if (e.mesh.visible && Math.hypot(e.x - player.x, e.z - player.z) < U.uTorch.value.w * 0.85) dot(e.x, e.z, e.isBoss ? 1.2 : e.keeper ? 0.95 : 0.62, '#a8321f');
       }
       dot(player.x, player.z, 1.15, '#060505'); dot(player.x, player.z, 0.8, '#dd9a52');
       mmCtx.restore(); mmCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -4174,7 +4246,7 @@ window.onload = function () {
         var edx = player.x - e.x, edz = player.z - e.z;
         var dist = Math.hypot(edx, edz) || 0.01; edx /= dist; edz /= dist;
 
-        if (e.isBoss && vis) {
+        if (e === state.boss && vis) {
           document.getElementById('boss-bar-wrap').style.display = 'block';
           document.getElementById('boss-hp-num').textContent = Math.max(0, Math.ceil(e.hp)) + ' / ' + e.maxHp;
           document.getElementById('boss-hp-fill').style.width = Math.max(0, (e.hp / e.maxHp) * 100) + '%';
@@ -4225,7 +4297,7 @@ window.onload = function () {
           }
         } else if (!hit && !pr.fromPlayer) {
           if (Math.hypot(player.x - pr.x, player.z - pr.z) < 0.65) {
-            damagePlayer(pr.dmg, pr.mesh.userData.kind === 'orb' ? 'Mahzen Gardiyanının közü' : 'Kör Okçunun oku');
+            damagePlayer(pr.dmg, pr.by);
             hit = true;
           }
         }
@@ -4287,7 +4359,7 @@ window.onload = function () {
       if ((fireT -= dt) <= 0) { fireT = 0.3; var m = 99; for (var j = 0; j < flames.list.length; j++) { var f = flames.list[j]; if (f.s > 0.5) m = Math.min(m, Math.hypot(f.x - player.x, f.z - player.z)); } fireNear = Math.max(0, 1 - m / 8); }
       if (play) {
         var R = U.uTorch.value.w * 0.62, near = null, nd = 14;
-        for (i = 0; i < state.enemies.length; i++) { e = state.enemies[i]; if (e.dead) continue; d = Math.hypot(e.x - player.x, e.z - player.z); if (e.isBoss) { if (d < 20 && !ART.awake && (dark.keys -= dt) <= 0) { dark.keys = 2.4 + artRnd() * 2.6; AudioSys.play(artRnd() < 0.6 ? 'keys' : 'chainDrag', { x: e.x, z: e.z, gain: 1.5, wet: 1.6 }); } } else if (d > R && d < nd) { nd = d; near = e; } }
+        for (i = 0; i < state.enemies.length; i++) { e = state.enemies[i]; if (e.dead) continue; d = Math.hypot(e.x - player.x, e.z - player.z); if (e === state.boss) { if (d < 20 && !ART.awake && (dark.keys -= dt) <= 0) { dark.keys = 2.4 + artRnd() * 2.6; AudioSys.play(artRnd() < 0.6 ? 'keys' : 'chainDrag', { x: e.x, z: e.z, gain: 1.5, wet: 1.6 }); } } else if (d > R && d < nd) { nd = d; near = e; } }
         if (near && (dark.t -= dt) <= 0) { dark.t = 0.9 + (nd / 14) * 1.6 + artRnd() * 1.2; AudioSys.play(artRnd() < 0.36 ? 'breath' : 'scuff', { x: near.x, z: near.z, gain: 1.7, wet: 1.5 }); }
         var sp0 = player.mesh.userData.rig.spd; if (sp0 > 3) dark.walk += dt; else if (sp0 < 0.6) { if (dark.walk > 1.2 && artRnd() < 0.45) setTimeout(function () { AudioSys.play('step', { x: player.x - Math.sin(player.rotY) * 5, z: player.z - Math.cos(player.rotY) * 5, gain: 1.25, rate: 0.84, wet: 2.4 }); }, 330); dark.walk = 0; }
         if (ART.awake > 0 && !dark.was) { AudioSys.play('snuff', {}); dark.hush = 2.3; } dark.was = ART.awake > 0; dark.hush -= dt; if (dark.hush > 0) boss = 0;
