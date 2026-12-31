@@ -29,7 +29,13 @@ function trapMaterial(mud) {
       ' c+=vec3(.62,.10,.035)*hot*(vein*.9+.10)*(.75+.25*sin(uT*7.+r*6.)); gl_FragColor=vec4(c*a*rv,a*rv); }' }));
 }
 var TRAP_GEO = new THREE.PlaneGeometry(2, 2); TRAP_GEO.rotateX(-Math.PI / 2);
-var TRAP_MAT = { mud: trapMaterial(true), vine: trapMaterial(false) }, VINE = [0x352d24, 0x28221b, 0x40372b];
+function emberMaterial() {
+  var un = {}, k; for (k in U) un[k] = U[k]; un.uGrip = TRAP_GRIP;
+  return overlayBlend(new THREE.ShaderMaterial({ uniforms: un,
+    vertexShader: 'varying vec3 vP; varying vec2 v; void main(){ v=position.xz*1.12; vec4 q=modelMatrix*vec4(position.x*1.12,0.,position.z*1.12,1.); vP=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }',
+    fragmentShader: 'varying vec3 vP; varying vec2 v; uniform vec4 uGrip;\n' + LIGHT_GLSL + '\nvoid main(){ float r=length(v); if(r>1.) discard; float rv=reveal(vP.xz); if(rv<.01) discard; vec4 g=texture2D(uGrain,vP.xz*.22); float hot=length(vP.xz-uGrip.xy)<uGrip.z*1.25?uGrip.w:0.; vec3 c=vec3(.10,.07,.05)+vec3(.55,.16,.04)*(.25+g.r*.5)*smoothstep(1.,.2,r); c+=vec3(.7,.18,.04)*hot*.55; float a=smoothstep(1.,.72,r)*.9; gl_FragColor=vec4(c*a*rv,a*rv); }' }));
+}
+var TRAP_MAT = { mud: trapMaterial(true), vine: trapMaterial(false), ember: emberMaterial() }, VINE = [0x352d24, 0x28221b, 0x40372b];
 // Kuru, dikenli kollar. Uçları köşe ağırlığıyla kıpırdar (UBER_V), her karede hesap istemez
 function vineGeo(i) {
   return geo('vine' + i, function (S, r) {
@@ -51,7 +57,7 @@ function wrapMesh() {
   vineWrap.visible = false; return vineWrap;
 }
 function putTrap(t) {
-  var m = new THREE.Mesh(TRAP_GEO, TRAP_MAT[t.kind]); m.position.set(t.x, t.kind === 'mud' ? 0.040 : 0.033, t.z); m.scale.set(t.r, 1, t.r); m.renderOrder = 1.5; worldGroup.add(m); t.mesh = m;
+  var m = new THREE.Mesh(TRAP_GEO, TRAP_MAT[t.kind] || TRAP_MAT.vine); m.position.set(t.x, t.kind === 'mud' ? 0.040 : 0.033, t.z); m.scale.set(t.r, 1, t.r); m.renderOrder = 1.5; worldGroup.add(m); t.mesh = m;
   if (t.kind === 'vine') { t.arms = new THREE.Mesh(vineGeo(Math.round(t.x * 7 + t.z) % 2 ? 1 : 0), ART.groundMat); t.arms.position.set(t.x, 0, t.z); t.arms.rotation.y = t.x * 1.7 + t.z; t.arms.scale.set(t.r, t.hits < BALANCE.traps.vine.hits ? 0.75 : 1.25, t.r); worldGroup.add(t.arms); }
   if (!state.traps.length) worldGroup.add(wrapMesh());
   state.traps.push(t);
@@ -88,6 +94,19 @@ function placeTraps(rooms, plan, ambushAt) {
     if (n) k++;
   }
 }
+function placeEmbers(rooms, plan, ambushAt) {
+  var want = plan.embers || 0, n = 0, pass, i, t;
+  for (pass = 0; pass < 2 && n < want; pass++) for (i = 2; i < rooms.length - 1 && n < want; i++) {
+    if (i === ambushAt) continue;
+    var r = rooms[i];
+    if (pass === 0 && r.theme !== 'ash' && r.theme !== 'ossuary' && r.theme !== 'tomb') continue;
+    if (r.theme === 'wash' || r.theme === 'home' || r.theme === 'throne') continue;
+    for (t = 0; t < 8 && n < want; t++) {
+      var x = (r.cx + (t % 3 - 1) * 1.1) * TILE_SIZE, z = (r.cz + (t < 4 ? -1 : 1) * 0.8) * TILE_SIZE;
+      if (!trapAt(x, z, 2.2) && tryTrap({ kind: 'ember', x: x, z: z, r: 1.85 })) { n++; break; }
+    }
+  }
+}
 
 /* ---------- Her karede ---------- */
 var grip = { t: 0, tick: 0, on: null }; // oyuncunun içinde geçirdiği süre
@@ -114,6 +133,27 @@ function stepTraps(dt) {
     var e = state.enemies[i], et = e.dead || e.isBoss || e.rise > 0 ? null : trapAt(e.x, e.z);
     e.mired = et ? BALANCE.traps[et.kind].slow : 0;
     if (et && e.hunt > 0 && e.mesh.visible) rawDamage(e, BALANCE.traps[et.kind].enemyDps * state.plan.hp * dt);
+  }
+  stepHearths(dt);
+}
+var hearthGrip = { t: 0, tick: 0 };
+function hearthAt(x, z) {
+  for (var i = 0; i < state.hearths.length; i++) { var h = state.hearths[i]; if (Math.hypot(h.x - x, h.z - z) < h.r) return h; }
+  return null;
+}
+function stepHearths(dt) {
+  var c = BALANCE.traps.candle, h = player.dashTimer > 0 ? null : hearthAt(player.x, player.z), i;
+  if (h) {
+    hearthGrip.t += dt;
+    if (hearthGrip.t > c.delay) {
+      hearthGrip.tick -= dt;
+      if (hearthGrip.tick <= 0) { hearthGrip.tick = 0.5; damagePlayer(c.dps * 0.5 * state.plan.dmg, c.by, true); AudioSys.play('fire', { x: h.x, z: h.z, gain: 0.45 }); }
+    }
+  } else hearthGrip.t = 0;
+  for (i = state.enemies.length - 1; i >= 0; i--) {
+    var e = state.enemies[i];
+    if (e.dead || e.isBoss || e.rise > 0 || !(e.hunt > 0) || !e.mesh.visible) continue;
+    if (hearthAt(e.x, e.z)) rawDamage(e, c.enemyDps * state.plan.hp * dt);
   }
 }
 function showWrap(t, k) {

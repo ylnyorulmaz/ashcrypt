@@ -78,6 +78,7 @@ function drawPlan() {
   state.traps.forEach(function (t) {
     if (!at(t)) return; var p = spot(t), q = t.r / TILE_SIZE * S * 1.35, n; trapSeen = 1;
     if (t.kind === 'mud') { k.fillStyle = 'rgba(8,5,3,.62)'; k.beginPath(); for (n = 0; n < 26; n++) { var a = n / 26 * 6.283, e = q * (0.86 + rnd() * 0.22); k[n ? 'lineTo' : 'moveTo'](p[0] + Math.cos(a) * e, p[1] + Math.sin(a) * e * 0.76); } k.fill(); }
+    else if (t.kind === 'ember') { k.strokeStyle = 'rgba(10,7,5,.75)'; k.lineWidth = 1.2; k.beginPath(); k.ellipse(p[0], p[1], q, q * 0.76, 0, 0, 6.3); k.stroke(); }
     else { k.strokeStyle = 'rgba(10,7,5,.8)'; k.lineWidth = 1.3; for (n = 0; n < 7; n++) { a = n / 7 * 6.283; k.beginPath(); k.moveTo(p[0], p[1]); k.quadraticCurveTo(p[0] + Math.cos(a + 0.9) * q * 0.8, p[1] + Math.sin(a + 0.9) * q * 0.6, p[0] + Math.cos(a) * q * 1.1, p[1] + Math.sin(a) * q * 0.84); k.stroke(); } }
   });
   // Kömür kâğıdın pürüzüne tutunmaz: çizgilerde boşluk kalır

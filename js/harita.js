@@ -184,6 +184,7 @@ function clearWorld() {
   state.barrels = [];
   state.tools = [];
   state.shrines = [];
+  state.hearths = [];
   state.caches = [];
   state.traps = [];
   state.stairs = null;

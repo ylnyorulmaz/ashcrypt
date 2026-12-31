@@ -12,14 +12,35 @@ function floorPlan() {
   return {
     count: [Math.min(E.maxCount - 1, last.count[0] + Math.floor(over / 3)), Math.min(E.maxCount, last.count[1] + Math.floor(over / 2))],
     mix: last.mix, keeper: warden ? 'crypt_warden' : E.keepers[f % E.keepers.length], guards: warden ? 0 : 3,
-    elite: Math.min(E.maxElite, last.elite + over * E.elite), ambush: 1, traps: over > 3 ? 3 : 2,
+    elite: Math.min(E.maxElite, last.elite + over * E.elite), ambush: 1, traps: over > 3 ? 3 : 2, halls: Math.min(8, 6 + Math.floor(over / 2)), embers: 2,
     hp: last.hp + over * E.hp, dmg: last.dmg + over * E.dmg
   };
 }
-function pickType(mix) {
-  var k = Object.keys(mix), total = 0, i; for (i = 0; i < k.length; i++) total += mix[k[i]];
-  var r = Math.random() * total; for (i = 0; i < k.length - 1; i++) if ((r -= mix[k[i]]) < 0) break;
+function pickType(mix, heat) {
+  var k = Object.keys(mix), total = 0, i, w = [];
+  for (i = 0; i < k.length; i++) {
+    var heavy = k[i] !== 'rag_runner' && k[i] !== 'skeleton_warrior';
+    w[i] = mix[k[i]] * (heat == null ? 1 : heavy ? 0.4 + heat : 1.35 - heat * 0.7);
+    total += w[i];
+  }
+  var r = Math.random() * total; for (i = 0; i < k.length - 1; i++) if ((r -= w[i]) < 0) break;
   return k[i];
+}
+function inAnyRoom(gx, gz) {
+  for (var i = 0; i < state.rooms.length; i++) { var r = state.rooms[i]; if (gx >= r.x && gx < r.x + r.w && gz >= r.z && gz < r.z + r.h) return true; }
+  return false;
+}
+function spawnHalls(plan) {
+  var want = plan.halls || 0, placed = 0, size = state.gridSize, start = state.rooms[0];
+  for (var t = 0; t < 90 && placed < want; t++) {
+    var gx = 1 + Math.floor(Math.random() * (size - 2)), gz = 1 + Math.floor(Math.random() * (size - 2));
+    if (state.grid[gz * size + gx] !== TILE.FLOOR || inAnyRoom(gx, gz)) continue;
+    var x = gx * TILE_SIZE, z = gz * TILE_SIZE, far = Math.hypot(x - start.cx * TILE_SIZE, z - start.cz * TILE_SIZE);
+    if (far < 12 || isBlocked(x, z, 0.5) || trapAt(x, z, 0.4)) continue;
+    if (Math.random() > 0.28 + Math.min(0.55, far / 70)) continue;
+    spawnMaybeElite(pickType(plan.mix, Math.min(1, far / 46)), x, z);
+    placed++;
+  }
 }
 function spawnInRoom(rm, type, heat) {
   for (var i = 0; i < 12; i++) {
@@ -113,6 +134,7 @@ function buildFloor(saved) {
   if (plan.ambush && spots.length) ambushAt = spots[Math.floor(Math.random() * spots.length)];
 
   placeTraps(d.rooms, plan, ambushAt);
+  placeEmbers(d.rooms, plan, ambushAt);
 
   for (var ri = 1; ri < d.rooms.length; ri++) {
     var rm = d.rooms[ri];
@@ -163,16 +185,16 @@ function buildFloor(saved) {
     if (isBossRoom) {
       if (plan.keeper === 'crypt_warden') spawnBoss(rm.cx * TILE_SIZE, rm.cz * TILE_SIZE);
       else spawnKeeper(plan.keeper, rm.cx * TILE_SIZE, rm.cz * TILE_SIZE);
-      for (n = 0; n < plan.guards; n++) spawnInRoom(rm, pickType(plan.mix), 1);
+      for (n = 0; n < plan.guards; n++) spawnInRoom(rm, pickType(plan.mix, 1), 1);
     } else if (plan.intro && plan.intro[ri - 1]) {
       spawnAlone(rm, plan.intro[ri - 1]);
     } else if (ri === ambushAt) {
       state.ambush = { room: rm, list: null };
     } else {
       var heat = d.rooms.length <= 3 ? 0 : (ri - 1) / (d.rooms.length - 2); // 0 yakın oda, 1 bekçiye en yakın savaş odası
-      var lo = Math.max(1, plan.count[0] - (heat < 0.34 ? 1 : 0)), hi = plan.count[1] + (heat > 0.66 ? 1 : 0);
-      var eCount = ri === 1 ? lo : lo + Math.floor(Math.random() * (hi - lo + 1));
-      for (n = 0; n < eCount; n++) spawnInRoom(rm, pickType(plan.mix), heat);
+      var eCount = Math.round(plan.count[0] + (plan.count[1] - plan.count[0]) * heat);
+      if (ri > 1 && heat < 0.45 && Math.random() < 0.35) eCount = Math.max(2, eCount - 1); // bazı yakın odalar daha tenha kalır
+      for (n = 0; n < eCount; n++) spawnInRoom(rm, pickType(plan.mix, heat), heat);
     }
   }
 
@@ -183,6 +205,7 @@ function buildFloor(saved) {
     rm = d.rooms[cn]; cx = (rm.x + (Math.random() < 0.5 ? 0.9 : rm.w - 1.9)) * TILE_SIZE; cz = (rm.z + 1 + Math.random() * (rm.h - 3)) * TILE_SIZE;
     if (!isBlocked(cx, cz, 0.6) && !trapAt(cx, cz, 0.3) && !state.tools.some(function (t) { return Math.hypot(t.x - cx, t.z - cz) < 8; })) { placeCandle(cx, cz, BALANCE.candle.hits); lit--; }
   }
+  spawnHalls(plan);
   placeCaches(d.rooms);
   // Koşunun başında, ilk odada birinin bıraktığı kürek
   if (state.floor === 1) for (ti = 0; ti < 16; ti++) {

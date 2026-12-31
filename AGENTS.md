@@ -72,7 +72,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 | `dusman.js` | Düşmanlar, saldırılar, gardiyan, ganimet | `spawnEnemy`, `spawnKeeper`, `beginAttack`, `stepAttack`, `chase`, `spawnMaybeElite`, `stepRisers`, `skeletonAI`, `archerAI`, `zombieAI`, `crawlerAI`, `lidAI`, `mournerAI`, `bossAI`, `spawnLoot` |
 | `dovus.js` | Dövüş ve hasar | `damagePlayer`, `damageEnemy`, `rawDamage`, `killEnemy`, `processDeaths`, `lightCurse`, `stepCurse`, `performBasicAttack`, `performSpecial`, `performDash`, `paintGear` |
 | `alet.js` | Elde taşınanlar (şamdan, fıçı), küreğin Göm'ü, ustalık | `gearKind`, `takeTool`, `dropHeld`, `throwBarrel`, `shovelBury`, `train`, `skillLevel`, `skillText` |
-| `tuzak.js` | Tuzak odalar: ölü sarmaşık, kara çamur | `placeTraps`, `putTrap`, `trapAt`, `trapTile`, `openGround`, `stepTraps`, `mireOf`, `cutVines` |
+| `tuzak.js` | Tuzaklar: ölü sarmaşık, kara çamur, köz yatağı, yer mumu | `placeTraps`, `placeEmbers`, `putTrap`, `trapAt`, `trapTile`, `openGround`, `stepTraps`, `stepHearths`, `mireOf`, `cutVines` |
 | `arayuz.js` | Etkileşim kartı ve HUD | `interactPrimary`, `updateInteractCard`, `updateHUD`, `showBanner`, `updateGoal` |
 | `arayuz.js` | Mini harita | `updateMinimap` |
 | `girdi.js` | Girdi | `keys`, `joy`, `control`, `readMoveDir`, `paintControls`, `issueDesktopClick` |
@@ -99,7 +99,9 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 
 **Pusu ve topraktan çıkış.** `buildFloor` bir odayı boş bırakıp `state.ambush`'a yazar. `stepRisers` oyuncu odaya girince yere halka koyar (`riseLater`), süre dolunca düşmanı çıkarır (`riseNow`), hepsi ölünce eşya bırakır. Ağıtçı da ölü kaldırırken `riseNow` kullanır, o düşman `summoned` olur ve puan, altın, eşya vermez.
 
-**Tuzak odalar.** Tuzak yerde bir dairedir: `state.traps` içinde `{ kind, x, z, r, hp, hits }`. Sayılar `BALANCE.traps`'te, kattaki oda sayısı `BALANCE.depth`'te (`traps`). `placeTraps` yalnız odaların hepsine basmadan ulaşılıyorsa (`openGround`) koyar, bu denetimi atlama. Eşya, düşman, mum ve fıçı tuzağın üstüne konmaz (`trapAt`). `findPath`'in beşinci değeri: verilmezse tuzağı görmez (düşmanlar böyle yürür), `null` hepsinden dolaşır, bir tuzak verilirse yalnız ona basar. Zararı `damagePlayer(…, true)` ile verilir: bu, vuruş sonrası dokunulmazlığı ne bekler ne başlatır. Düşmanlar yalnız seni kovalarken ve görünürken can kaybeder, yoksa sen gelmeden ölürlerdi.
+**Karşılaşma.** Oda sayısı `BALANCE.depth` içindeki `count` ile, koridor sayısı `halls` ile artar. Yakın oda tenha, uzak oda kalabalık ve daha çeşitli olur. İlk oda boş kalır.
+
+**Tuzak odalar.** Tuzak yerde bir dairedir: `state.traps` içinde `{ kind, x, z, r, hp, hits }`. Köz yatağı `ember` türüdür, `placeEmbers` koyar. Yer mumu `state.hearths` içindedir, kat görseli kurulurken yazılır, kayda ayrıca girmez. Sayılar `BALANCE.traps`'te, kattaki oda sayısı `BALANCE.depth`'te (`traps`). `placeTraps` yalnız odaların hepsine basmadan ulaşılıyorsa (`openGround`) koyar, bu denetimi atlama. Eşya, düşman, mum ve fıçı tuzağın üstüne konmaz (`trapAt`). `findPath`'in beşinci değeri: verilmezse tuzağı görmez (düşmanlar böyle yürür), `null` hepsinden dolaşır, bir tuzak verilirse yalnız ona basar. Zararı `damagePlayer(…, true)` ile verilir: bu, vuruş sonrası dokunulmazlığı ne bekler ne başlatır. Düşmanlar yalnız seni kovalarken ve görünürken can kaybeder, yoksa sen gelmeden ölürlerdi.
 
 **Büyük harita.** `openMap` evreyi `paused` yapar ama duraklat ekranı yerine `map-screen`'i açar. `drawPlan` açılışta bir kez çizer ve yalnız `state.explored`'daki yeri gösterir. Yeni bir kat nesnesi haritada görünecekse oraya `at(o)` denetimiyle ekle. Bekçi de böyledir: karosu görülmeden çizilmez. Küçük harita, merdiven yokken bekçinin yönünü kenarda gösterir.
 
