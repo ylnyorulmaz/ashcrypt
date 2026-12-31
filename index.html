@@ -18,8 +18,8 @@
   import * as THREE from 'three';
   window.THREE = THREE;
 </script>
-<link rel="stylesheet" href="css/yerlesim.css?v=8">
-<link rel="stylesheet" href="css/zifir.css?v=8">
+<link rel="stylesheet" href="css/yerlesim.css?v=9">
+<link rel="stylesheet" href="css/zifir.css?v=9">
 </head>
 <body>
 <!-- Simge takımı: tek renk + kesikler -->
@@ -75,7 +75,8 @@
       <div class="star-seal" title="Kat"><b id="ui-floor">1</b><i id="ui-floor-max">/ 2</i></div>
       <div class="stat-col">
         <div class="stat-row" title="Düşman"><svg class="ico"><use href="#i-skull"/></svg><span class="val" id="ui-enemies">0</span><span class="lbl">Düşman</span></div>
-        <div class="stat-row gold" title="Altın"><svg class="ico"><use href="#i-coin"/></svg><span class="val" id="ui-gold">0</span><span class="lbl">Altın</span></div>
+        <div class="stat-row gold" title="Altın şimdilik yalnız birikir"><svg class="ico"><use href="#i-coin"/></svg><span class="val" id="ui-gold">0</span><span class="lbl">Altın</span></div>
+        <div class="stat-row" id="bell-row" title="Kalan süre"><svg class="ico"><use href="#i-hour"/></svg><span class="val" id="ui-bell">0:00</span><span class="lbl">Süre</span></div>
         <div class="stat-row" title="Skor"><svg class="ico"><use href="#i-star"/></svg><span class="val" id="ui-score">0</span><span class="lbl">Skor</span></div>
       </div>
       <div id="mutator-badge"></div>
@@ -197,11 +198,11 @@
       <div class="menu-note"><span id="mode-who"></span><button class="text-btn menu-back" type="button">Geri</button></div>
       <div class="choice-card" data-mode="quick" role="button" tabindex="0">
         <div class="c-icon"><svg class="ico"><use href="#i-hour"/></svg></div>
-        <div class="c-text"><div class="c-name">Hızlı Koşu</div><div class="c-desc">~3 dk · 2 Kat · Kısa ve sert</div></div>
+        <div class="c-text"><div class="c-name">3 dakika</div><div class="c-desc">4 kat · Süre dolunca sorar</div></div>
       </div>
       <div class="choice-card" data-mode="standard" role="button" tabindex="0">
         <div class="c-icon"><svg class="ico"><use href="#i-gate"/></svg></div>
-        <div class="c-text"><div class="c-name">Standart Koşu</div><div class="c-desc">~7 dk · 4 Kat · Mahzenin dibine kadar</div></div>
+        <div class="c-text"><div class="c-name">7 dakika</div><div class="c-desc">4 kat · Süre dolunca sorar</div></div>
       </div>
       <div class="choice-card" data-mode="endless" role="button" tabindex="0">
         <div class="c-icon"><svg class="ico"><use href="#i-endless"/></svg></div>
@@ -214,6 +215,19 @@
       <button class="gfx-btn fb-btn" type="button">Geri bildirim</button>
     </div>
     <div class="controls-hint"></div>
+  </div>
+</div>
+
+<!-- Süre doldu: kat ve zorluk değişmez, yalnız devam sorulur -->
+<div class="overlay-screen hidden" id="bell-screen">
+  <div class="sheet">
+    <div class="game-title" id="bell-title">Süre doldu</div>
+    <div class="game-sub" id="bell-sub"></div>
+    <div id="bell-stats"></div>
+    <div class="btn-stack">
+      <button class="primary-btn" id="bell-go" type="button">Devam Et</button>
+      <button class="primary-btn secondary" id="bell-menu" type="button">Ana Menü</button>
+    </div>
   </div>
 </div>
 
@@ -310,28 +324,28 @@
 </div>
 
 <!-- Sıra önemlidir: dosyalar aynı genel alanı paylaşır, sonraki öncekini kullanır. Yayına giren her değişiklikte v sayısını artır. -->
-<script defer src="js/hata.js?v=8"></script>
-<script defer src="js/depo.js?v=8"></script>
-<script defer src="js/denge.js?v=8"></script>
-<script defer src="js/ses.js?v=8"></script>
-<script defer src="js/sahne.js?v=8"></script>
-<script defer src="js/durum.js?v=8"></script>
-<script defer src="js/sanat.js?v=8"></script>
-<script defer src="js/mahzen.js?v=8"></script>
-<script defer src="js/karakter.js?v=8"></script>
-<script defer src="js/efekt.js?v=8"></script>
-<script defer src="js/kopru.js?v=8"></script>
-<script defer src="js/harita.js?v=8"></script>
-<script defer src="js/kat.js?v=8"></script>
-<script defer src="js/dusman.js?v=8"></script>
-<script defer src="js/dovus.js?v=8"></script>
-<script defer src="js/alet.js?v=8"></script>
-<script defer src="js/tuzak.js?v=8"></script>
-<script defer src="js/arayuz.js?v=8"></script>
-<script defer src="js/girdi.js?v=8"></script>
-<script defer src="js/akis.js?v=8"></script>
-<script defer src="js/plan.js?v=8"></script>
-<script defer src="js/dongu.js?v=8"></script>
-<script defer src="js/kayit.js?v=8"></script>
+<script defer src="js/hata.js?v=9"></script>
+<script defer src="js/depo.js?v=9"></script>
+<script defer src="js/denge.js?v=9"></script>
+<script defer src="js/ses.js?v=9"></script>
+<script defer src="js/sahne.js?v=9"></script>
+<script defer src="js/durum.js?v=9"></script>
+<script defer src="js/sanat.js?v=9"></script>
+<script defer src="js/mahzen.js?v=9"></script>
+<script defer src="js/karakter.js?v=9"></script>
+<script defer src="js/efekt.js?v=9"></script>
+<script defer src="js/kopru.js?v=9"></script>
+<script defer src="js/harita.js?v=9"></script>
+<script defer src="js/kat.js?v=9"></script>
+<script defer src="js/dusman.js?v=9"></script>
+<script defer src="js/dovus.js?v=9"></script>
+<script defer src="js/alet.js?v=9"></script>
+<script defer src="js/tuzak.js?v=9"></script>
+<script defer src="js/arayuz.js?v=9"></script>
+<script defer src="js/girdi.js?v=9"></script>
+<script defer src="js/akis.js?v=9"></script>
+<script defer src="js/plan.js?v=9"></script>
+<script defer src="js/dongu.js?v=9"></script>
+<script defer src="js/kayit.js?v=9"></script>
 </body>
 </html>

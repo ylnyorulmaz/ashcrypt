@@ -6,7 +6,7 @@
 
 // Bu katın planı; Sonsuz'da listenin bittiği yerden devam eder
 function floorPlan() {
-  var L = BALANCE.depth[state.mode === 'quick' ? 'quick' : 'standard'], f = state.floor;
+  var L = BALANCE.depth[state.maxFloors === 2 ? 'quick' : 'standard'], f = state.floor; // eski Hızlı kayıt 2 katını korur
   if (f <= L.length) return L[f - 1];
   var E = BALANCE.depth.endless, over = f - L.length, last = L[L.length - 1], warden = f % E.wardenEvery === 0;
   return {
@@ -41,8 +41,8 @@ function spawnAlone(rm, type) { // tanıtım: seçkin olmaz, odanın ortasına y
 // saved: kayıttan açılan katın haritası; o zaman yalnız taş kurulur, içini placeSave doldurur (kayit.js)
 function buildFloor(saved) {
   clearWorld();
-  var size = saved ? saved.size : state.mode === 'quick' ? 36 : 44;
-  var roomCount = state.mode === 'quick' ? 7 : 10;
+  var size = saved ? saved.size : state.maxFloors === 2 ? 36 : 44;
+  var roomCount = state.maxFloors === 2 ? 7 : 10;
   var d = saved || generateDungeon(size, roomCount);
   state.grid = d.grid;
   state.gridSize = size;
@@ -82,7 +82,7 @@ function buildFloor(saved) {
   var shrineDescs = {
     blood: 'Canını tamamen doldurur ve +1 İksir verir.',
     ember: '25 saniye boyunca +%30 Hasar verir.',
-    eye: 'Tüm kat haritasını açar ve +%25 Görüş verir.'
+    eye: 'Tüm kat haritasını açar ve görüşünü %25 artırır.'
   };
   var shrinePlaced = false;
   // Pusu odası: tanıtım odalarından ve sunaktan uzak, bekçiden önce bir yer

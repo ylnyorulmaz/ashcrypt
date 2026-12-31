@@ -54,6 +54,7 @@ Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin iç
 
 ## Düşmanlar
 
+- **Savrulan:** Kefenliden küçük. Sırtındaki çözülmüş sargı koşarken savrulur. Gözleri solgun.
 - **Kefenli:** iki büklüm, gözleri solgun.
 - **Kör Okçu:** başında çuval. Gözü yok, seni duyunca okunun ucu yanar.
 - **Şişkin:** yüzü kapanmış. İçindeki gaz tutuşunca derisinden ışık sızar.

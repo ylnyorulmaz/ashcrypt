@@ -58,6 +58,7 @@ function stepEnemy(e, dt, st, mutSpd) {
     else if (e.type === 'lid_bearer') lidAI(e, dist, edx, edz, vis, spd, dt);
     else if (e.type === 'mourner') mournerAI(e, dist, edx, edz, vis, spd, dt);
     else if (e.isBoss) bossAI(e, dist, edx, edz, vis, spd, dt);
+    else if (e.type === 'rag_runner') ragAI(e, dist, edx, edz, vis, spd, dt);
     else skeletonAI(e, dist, edx, edz, vis, spd, dt);
   }
   if (e.isBoss && !e.hop && dist < 1.4 && player.dashTimer <= 0) moveWithSlide(player, edx * (1.4 - dist) * Math.min(1, dt * 10), edz * (1.4 - dist) * Math.min(1, dt * 10), 0.42); // gardiyanın içinden yürünmez
@@ -136,6 +137,10 @@ function updatePlaying(dt) {
   }
   if (!isFinite(player.x + player.z + player.hp)) throw new Error('Oyuncunun yeri ya da canı sayı değil');
   state.time += dt;
+  if (state.sessionLimit) {
+    state.sessionTime = (state.sessionTime || 0) + dt;
+    if (!state.timeAsked && state.sessionTime >= state.sessionLimit) { openBell(); return; }
+  }
 
   if (player.atkCd > 0) player.atkCd -= dt;
   if (player.specialCd > 0) player.specialCd -= dt;
