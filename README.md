@@ -174,9 +174,15 @@ Kayıtlar yalnız o cihazda ve o tarayıcıda durur, başka cihaza geçmez. Site
 
 ## Geri bildirim
 
-Ana menüde, duraklat ekranında ve bitiş ekranında **Geri bildirim** var. Yorumunu yazarsın, altında eklenecek bilgileri görürsün: mod, kat, silah, lanet, koşunun nasıl bittiği, ekran boyutu, görüntü ayarları ve tarayıcı.
+Ana menüde, duraklat ekranında ve bitiş ekranında **Geri bildirim** var. Yorumunu yazarsın, altında eklenecek bilgileri görürsün: mod, kat, silah, lanet, koşunun nasıl bittiği, ekran boyutu, görüntü ayarları, tarayıcı ve varsa oyunun son hataları.
 
 Oyun kendiliğinden bir şey göndermez. **E-postada aç** metni e-posta uygulamanda hazır açar, göndermek sana kalır. **Metni kopyala** ile başka bir uygulamadan da yollayabilirsin.
+
+## Bir şey bozulursa
+
+- Oyunun bir parçası hata verirse koşu sürmeye çalışır. Sürdüremezse **Fener söndü** ekranı açılır ve birkaç saniye önceki kayıttan devam edebilirsin.
+- Tarayıcı kayda izin vermiyorsa oyun bunu bir kez söyler.
+- Son olaylar yalnız kendi tarayıcında tutulur (son 40 satır). Adresin sonuna `?log` eklersen hepsi tarayıcı konsolunda da görünür.
 
 ## Proje düzeni
 
