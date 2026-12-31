@@ -199,16 +199,22 @@ var KIND_TIP = {
   crawler: 'Sürünen dümdüz atılır. Yana çekil, yere düşünce vur.',
   lid_bearer: 'Kapak önden vuruşu keser. Kaldırmasını bekle ya da arkasına geç.',
   mourner: 'Ağıtçı ölüleri kaldırır. Önce ona koş, vurunca susar.',
+  vine: 'Yerde ölü sarmaşık var. Dolanırsa vur ya da Kaçın.',
+  mud: 'Kara çamur ağır ağır içine çeker. Çevresinden dolaş.',
   elite: 'Közle parlayan seçkindir. Art arda iki kez saldırır, iyi eşya bırakır.'
 }, seenKind = {};
 try { seenKind = JSON.parse(depo.getItem('ashcrypt_turler')) || {}; } catch (er) { LOG.warn('arayüz', 'Görülen düşmanlar okunamadı', er); }
 function kindTip() {
-  for (var i = 0; i < state.enemies.length; i++) {
-    var e = state.enemies[i], t = e.elite && seenKind[e.type] === true ? 'elite' : e.type; if (!e.mesh.visible || e.dead || !KIND_TIP[t] || seenKind[t] === true) continue;
+  function tell(t) {
     seenKind[t] = (seenKind[t] || 0) + 0.12; // updateGoal saniyede yaklaşık 8 kez çalışır
     if (seenKind[t] > 6) { seenKind[t] = true; depo.setItem('ashcrypt_turler', JSON.stringify(seenKind)); }
     return KIND_TIP[t];
   }
+  for (var i = 0; i < state.enemies.length; i++) {
+    var e = state.enemies[i], t = e.elite && seenKind[e.type] === true ? 'elite' : e.type; if (!e.mesh.visible || e.dead || !KIND_TIP[t] || seenKind[t] === true) continue;
+    return tell(t);
+  }
+  for (i = 0; i < state.traps.length; i++) { t = state.traps[i]; if (seenKind[t.kind] !== true && hasLineOfSight(player.x, player.z, t.x, t.z, 9)) return tell(t.kind); }
   return '';
 }
 function updateGoal() {

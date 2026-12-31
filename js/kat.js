@@ -12,7 +12,7 @@ function floorPlan() {
   return {
     count: [Math.min(E.maxCount - 1, last.count[0] + Math.floor(over / 3)), Math.min(E.maxCount, last.count[1] + Math.floor(over / 2))],
     mix: last.mix, keeper: warden ? 'crypt_warden' : E.keepers[f % E.keepers.length], guards: warden ? 0 : 3,
-    elite: Math.min(E.maxElite, last.elite + over * E.elite), ambush: 1,
+    elite: Math.min(E.maxElite, last.elite + over * E.elite), ambush: 1, traps: over > 3 ? 3 : 2,
     hp: last.hp + over * E.hp, dmg: last.dmg + over * E.dmg
   };
 }
@@ -22,15 +22,19 @@ function pickType(mix) {
   return k[i];
 }
 function spawnInRoom(rm, type) {
-  for (var i = 0; i < 6; i++) {
+  for (var i = 0; i < 12; i++) {
     var x = (rm.x + 1 + Math.random() * (rm.w - 2)) * TILE_SIZE, z = (rm.z + 1 + Math.random() * (rm.h - 2)) * TILE_SIZE;
-    if (!isBlocked(x, z, 0.5)) return spawnMaybeElite(type, x, z);
+    if (!isBlocked(x, z, 0.5) && (i > 8 || !trapAt(x, z, 0.4))) return spawnMaybeElite(type, x, z);
   }
 }
 
 function spawnAlone(rm, type) { // tanıtım: seçkin olmaz, odanın ortasına yakın durur
   var x = rm.cx * TILE_SIZE, z = rm.cz * TILE_SIZE;
   if (state.shrines.some(function (s) { return s.x === x && s.z === z; })) z += TILE_SIZE;
+  if (trapAt(x, z, 0.4)) for (var i = 0; i < 20; i++) { // tuzağın içinde başlamasın
+    var a = (rm.x + 0.4 + Math.random() * (rm.w - 1.8)) * TILE_SIZE, b = (rm.z + 0.4 + Math.random() * (rm.h - 1.8)) * TILE_SIZE;
+    if (!isBlocked(a, b, 0.5) && !trapAt(a, b, 0.4)) { x = a; z = b; break; }
+  }
   spawnEnemy(type, x, z);
 }
 
@@ -86,6 +90,8 @@ function buildFloor(saved) {
   for (var ai = (plan.intro ? plan.intro.length : 0) + 2; ai < d.rooms.length - 1; ai++) if (ai !== Math.floor(d.rooms.length / 2)) spots.push(ai);
   if (plan.ambush && spots.length) ambushAt = spots[Math.floor(Math.random() * spots.length)];
 
+  placeTraps(d.rooms, plan, ambushAt);
+
   for (var ri = 1; ri < d.rooms.length; ri++) {
     var rm = d.rooms[ri];
     var isBossRoom = (ri === d.rooms.length - 1);
@@ -111,7 +117,7 @@ function buildFloor(saved) {
     for (var bi = 0; bi < bCount; bi++) {
       var bx = (rm.x + 1 + Math.random() * (rm.w - 2)) * TILE_SIZE;
       var bz = (rm.z + 1 + Math.random() * (rm.h - 2)) * TILE_SIZE;
-      if (!isBlocked(bx, bz, 0.5)) {
+      if (!isBlocked(bx, bz, 0.5) && !trapAt(bx, bz, 0.3)) {
         placeBarrel(bx, bz);
       }
     }
@@ -151,7 +157,7 @@ function buildFloor(saved) {
   for (var ti = 0; ti < 12 && lit > 0; ti++) {
     cn = 1 + Math.floor(Math.random() * (d.rooms.length - 2)); if (cn === ambushAt) continue;
     rm = d.rooms[cn]; cx = (rm.x + (Math.random() < 0.5 ? 0.9 : rm.w - 1.9)) * TILE_SIZE; cz = (rm.z + 1 + Math.random() * (rm.h - 3)) * TILE_SIZE;
-    if (!isBlocked(cx, cz, 0.6) && !state.tools.some(function (t) { return Math.hypot(t.x - cx, t.z - cz) < 8; })) { placeCandle(cx, cz, BALANCE.candle.hits); lit--; }
+    if (!isBlocked(cx, cz, 0.6) && !trapAt(cx, cz, 0.3) && !state.tools.some(function (t) { return Math.hypot(t.x - cx, t.z - cz) < 8; })) { placeCandle(cx, cz, BALANCE.candle.hits); lit--; }
   }
   // Koşunun başında, ilk odada birinin bıraktığı kürek
   if (state.floor === 1) for (ti = 0; ti < 16; ti++) {

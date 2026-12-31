@@ -42,15 +42,16 @@ function addShake(mag, dx, dz) {
 }
 
 // by: kim vurdu (bitiş ekranı bunu söyler)
-function damagePlayer(amount, by) {
+// seep: tuzağın yavaş zararı. Dokunulmazlık vermez, yoksa çamurda durmak düşmandan korurdu
+function damagePlayer(amount, by, seep) {
   if (player.invuln > 0 || state.phase !== 'playing') return;
   var mutTaken = state.mutator === 'treasure_curse' ? 1.25 : 1.0;
   var finalAmt = Math.max(1, Math.round(amount * mutTaken));
   player.hp = Math.max(0, player.hp - finalAmt);
-  player.invuln = 0.28;
+  if (!seep) player.invuln = 0.28;
   spawnFloatingText(player.x, 2.0, player.z, '-' + finalAmt, 'player-hit');
-  addShake(0.32, 1, 0);
-  AudioSys.play('hurt');
+  addShake(seep ? 0.10 : 0.32, 1, 0);
+  if (!seep) AudioSys.play('hurt');
   heroHurt();
   updateHUD();
   if (player.hp <= 0) { state.killedBy = by || ''; endGame(false); }
@@ -298,7 +299,7 @@ function performBasicAttack() {
     AudioSys.play(heavy ? 'swingAxe' : 'swing');
     slashFx(st.range, heavy || kind === 'candle' ? 1 : 0);
     var range = st.range, hits = 0, knock = kind === 'shovel' ? BALANCE.shovel.knock : 1;
-    smashBarrelsNear(player.x + fx * 1.1, player.z + fz * 1.1, 1.5);
+    smashBarrelsNear(player.x + fx * 1.1, player.z + fz * 1.1, 1.5); cutVines(player.x + fx * 1.1, player.z + fz * 1.1, 1.4, kind === 'shovel' || kind === 'candle');
     for (var i = state.enemies.length - 1; i >= 0; i--) {
       var e = state.enemies[i];
       var dx = e.x - player.x, dz = e.z - player.z;
@@ -335,7 +336,7 @@ function performSpecial() {
     FX.streaks(player.x + fx * 0.9, 1.0, player.z + fz * 0.9, PAL.emberLt, 12, 15, 0.2);
     FX.burst(player.x, 0.2, player.z, PAL.ash, 10, { kind: 2, sp: 5.5, up: 0.5, g: 0, s: 0.5, gr: 1.1, life: 0.5, drag: 5, vr: 1, r: 0.6, al: 0.75 });
     FX.flash(player.x + fx, 1.0, player.z + fz, 7, PAL.emberLt, 1.3, 0.25); addShake(0.26, fx, fz);
-    smashBarrelsNear(player.x + fx * 1.4, player.z + fz * 1.4, 2.4);
+    smashBarrelsNear(player.x + fx * 1.4, player.z + fz * 1.4, 2.4); cutVines(player.x + fx * 1.4, player.z + fz * 1.4, 2.2, true);
     for (var i = state.enemies.length - 1; i >= 0; i--) {
       var e = state.enemies[i];
       var dx = e.x - player.x, dz = e.z - player.z;
@@ -355,7 +356,7 @@ function performSpecial() {
     FX.area('wave', player.x, 0.09, player.z, 4.1, 0.6, PAL.ember);
     for (var fr = 0; fr < 18; fr++) { var fa = fr / 18 * 6.283; FX.spawn({ x: player.x + Math.cos(fa) * 0.8, y: 0.35, z: player.z + Math.sin(fa) * 0.8, vx: Math.cos(fa) * 9, vy: 1.4, vz: Math.sin(fa) * 9, g: -1, s: 0.3, gr: -0.3, rot: fa, vr: 3, k: 0, l: 0.5, L: 0.5, c: fr % 2 ? [1, 0.45, 0.1] : [1, 0.68, 0.25], drag: 3, st: 1, al: 1 }); }
     FX.flash(player.x, 1.0, player.z, 9, PAL.ember, 1.6, 0.4); FX.mark(player.x, player.z, 3.4, 2);
-    smashBarrelsNear(player.x, player.z, 3.8);
+    smashBarrelsNear(player.x, player.z, 3.8); cutVines(player.x, player.z, 3.6, true);
     for (var j = state.enemies.length - 1; j >= 0; j--) {
       var e2 = state.enemies[j];
       var dx2 = e2.x - player.x, dz2 = e2.z - player.z;
@@ -371,6 +372,8 @@ function performSpecial() {
 // Çubuk, tuş ya da tıklayarak yürünen yön; yoksa yakındaki düşmandan en çok uzaklaştıran açık yön
 function dashDirection() {
   if (moveDir.x || moveDir.z) return moveDir;
+  var tr = trapAt(player.x, player.z), td = tr && Math.hypot(player.x - tr.x, player.z - tr.z); // tuzaktaysan en yakın kıyıya
+  if (tr && td > 0.2 && !isBlocked(player.x + (player.x - tr.x) / td * 2.4, player.z + (player.z - tr.z) / td * 2.4, 0.4)) return { x: (player.x - tr.x) / td, z: (player.z - tr.z) / td };
   var near = state.enemies.filter(function (e) { return e.mesh.visible && !e.dead && Math.hypot(e.x - player.x, e.z - player.z) < 7; });
   var best = { x: Math.sin(player.rotY), z: Math.cos(player.rotY) }, bestS = -1;
   if (near.length) for (var k = 0; k < 16; k++) {

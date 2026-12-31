@@ -30,6 +30,7 @@ var state = {
   pillars: [],
   barrels: [],
   tools: [], // yerde duran şamdanlar
+  traps: [], // tuzak odalar (tuzak.js)
   shrines: [],
   stairs: null,
   enemies: [],
