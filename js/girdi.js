@@ -186,6 +186,7 @@ canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
 window.addEventListener('keydown', function (e) {
   if (fbOpen()) { if (e.code === 'Escape') closeFeedback(); return; } // yazarken oyun tuşları çalışmasın
+  if (e.target.tagName === 'INPUT') return;
   if (!document.getElementById('fault-screen').classList.contains('hidden')) return;
   if (mapOpen()) { if (e.code === 'KeyM' || e.code === 'Escape') closeMap(); return; }
   keys[e.code] = true;

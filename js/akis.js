@@ -13,6 +13,7 @@ function setPause(paused) {
   if (paused && state.phase === 'playing') {
     state.phase = 'paused';
     endJoystick();
+    document.getElementById('pause-hero').textContent = heroText(state.hero);
     document.getElementById('pause-skill').textContent = skillText(state.hero) || 'Neyi çok kullanırsan onda ustalaşırsın.';
     showScreen('pause-screen');
     AudioSys.play('select');
@@ -48,6 +49,7 @@ function startRun(mode, save, hero) {
   player.rotY = 0.35; // yüzü kameraya
   if (save) placeSave(save);
   else { state.hero = hero || newHero(); makeFloor(); }
+  pickHero(state.hero.id); // menü en son oynananı göstersin
   resetHeroLook();
 
   document.getElementById('start-screen').classList.add('hidden');
@@ -81,10 +83,10 @@ function broke(part) {
   if (state.phase === 'broken') return;
   state.phase = 'broken'; state.outcome = 'Hata: ' + part; // bu evrede ne oyun ilerler ne kayıt yazılır
   LOG.error('oyun', 'Koşu durduruldu: ' + part); LOG.flush();
-  var ok = !!usable('auto');
+  var ok = !!(state.hero && usable(autoSlot(state.hero.id)));
   showFault('Fener söndü', ok ? 'Oyun bir hatada takıldı. Koşun birkaç saniye önceki yerinden kayıtlı.' : 'Oyun bir hatada takıldı. Bunu bize yazarsan düzeltiriz.', ok);
 }
-document.getElementById('fault-resume').addEventListener('click', function () { resumeRun('auto'); });
+document.getElementById('fault-resume').addEventListener('click', function () { resumeRun(autoSlot(state.hero.id)); });
 document.getElementById('fault-reload').addEventListener('click', function () { location.reload(); });
 document.getElementById('fault-menu').addEventListener('click', goMenu);
 
@@ -144,6 +146,7 @@ function endGame(victory) {
     '<div class="g"><b>' + state.gold + '</b>Toplanan Altın</div>' +
     '<div><b>' + state.score + '</b>Skor<small>Rekor: ' + state.bestScore + '</small></div>';
   document.getElementById('end-by').innerHTML = !victory && state.killedBy ? 'Seni öldüren: <b>' + state.killedBy + '</b>' : '';
+  document.getElementById('end-hero').textContent = heroText(state.hero);
   document.getElementById('end-skill').textContent = skillText(state.hero);
   showScreen('end-screen');
 }
@@ -162,7 +165,7 @@ for (gb = 0; gb < gfxBtns.length; gb++) { var lb = document.createElement('butto
 paintLum();
 var modeCards = document.querySelectorAll('#mode-menu .choice-card');
 for (var mc = 0; mc < modeCards.length; mc++) {
-  modeCards[mc].addEventListener('click', function () { startRun(this.dataset.mode, null, lastHero()); });
+  modeCards[mc].addEventListener('click', function () { startRun(this.dataset.mode, null, currentHero()); });
 }
 var wTabs = document.querySelectorAll('.w-tab');
 // Oyun içi butonlar parmak değer değmez çalışır. 'click' burada işe yaramaz: başka parmak ekrandayken (çubuk) tarayıcı onu hiç üretmez.
@@ -208,6 +211,7 @@ function feedbackInfo() {
   var L = [], card = document.querySelector('[data-mode="' + state.mode + '"] .c-name');
   if (state.outcome) {
     L.push('Mod: ' + card.textContent + ', kat ' + state.floor + (state.mode === 'endless' ? '' : ' / ' + state.maxFloors));
+    L.push('Karakter: ' + heroClass(state.hero).name);
     L.push('Silah: ' + player.weapons[player.activeSlot].name);
     BALANCE.mutators.forEach(function (m) { if (m.id === state.mutator) L.push('Lanet: ' + m.name); });
     L.push('Koşu: ' + state.outcome);

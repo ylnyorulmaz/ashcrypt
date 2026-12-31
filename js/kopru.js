@@ -78,7 +78,7 @@ function buildTitleScene() {
 }
 function titleFrame(dt, now) {
   var a = window.innerWidth / window.innerHeight, wide = a > 1.05, zm = wide ? 1.42 : 1.42; if (camera.zoom !== zm) { camera.zoom = zm; camera.updateProjectionMatrix(); }
-  var fh = camera.top * 2 / zm, sx = wide ? -fh * a * 0.17 : 0, sy = wide ? 0.35 : -fh * 0.105, t = now * 0.0002; sx += Math.sin(t) * 0.25; sy += Math.cos(t * 1.3) * 0.15; // ekran-uzayı kaydırma
+  var fh = camera.top * 2 / zm, sx = wide ? -fh * a * 0.17 : 0, sy = wide ? 0.35 : -fh * 0.13, t = now * 0.0002; sx += Math.sin(t) * 0.25; sy += Math.cos(t * 1.3) * 0.15; // ekran-uzayı kaydırma
   var cx = 20.6 + sx * 0.7071 - sy * 1.1, cz = 19.9 - sx * 0.7071 - sy * 1.1; camera.position.set(cx + CAM_OFFSET.x, CAM_OFFSET.y, cz + CAM_OFFSET.z); camera.lookAt(cx, 0.5, cz);
   animRig(player.mesh, player.x, player.z, dt, now * 0.001, {}); var e = state.enemies[0]; if (e) animRig(e.mesh, e.x, e.z, dt, now * 0.001, {});
   player.mesh.userData.rig.mat.uniforms.uDrag.value = 0.35 + Math.sin(now * 0.001) * 0.1;

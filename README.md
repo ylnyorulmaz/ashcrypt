@@ -104,7 +104,11 @@ Parantezdeki süre, yeteneğin yeniden dolma süresidir. Gardiyan sersemlemez. K
 
 Neyi kullanırsan onda gelişirsin: kılıç, balta, kürek, asa, şamdan ve fıçı ayrı sayılır. Beş kademe var (Eli yatkın, Kalfa, Usta, Azılı, Efsane), her biri o şeyle verdiğin hasarı %3 artırır. Kademelerin duraklat ve bitiş ekranında yazar.
 
-Ustalık karakterine aittir. Ölünce eşyan gider, ustalığın kalır: **Tekrar Oyna** aynı karakterle başlar. Sıfırlamak için menüde **Yeni karakter**'e bas.
+Ustalık karakterine aittir. Ölünce eşyan gider, ustalığın kalır: **Tekrar Oyna** aynı karakterle başlar. Sıfırdan başlamak için yeni bir karakter aç.
+
+### Karakterler
+
+Menüdeki **Karakterler**'den istediğin kadar karakter açarsın. Her birinin adı, ustalığı, süren koşusu ve elle kayıtları ayrıdır: birini yarıda bırakıp öbürüyle devam edebilirsin. Adını oradan sonradan da değiştirirsin.
 
 ### Düşmanlar
 
@@ -180,8 +184,9 @@ Rekor, ayarlar ve ilk oyun ipuçlarının gösterilip gösterilmediği yalnız k
 ## Kayıt
 
 - **Otomatik:** beş saniyede bir, kat değişince, merdiven açılınca, duraklatınca ve sayfadan çıkarken. Menüdeki **Devam Et** aynı karaktere, aynı kata ve aynı yere döner: canın, eşyaların, düşmanların kalan canı, açtığın harita ve yerdeki ganimet olduğu gibi durur.
-- **Elle:** duraklat ekranındaki **Kaydet / Yükle** ile üç yer. Yükleme menüden ve ölüm ekranından da yapılır.
-- **Yeni Oyun:** süren koşun varsa yeni bir karakterle en baştan başlar ve onun yerini alır. Koşun bittiyse aynı karakterin ustalığıyla yeni koşuya çıkarsın. Elle kaydettiklerin kalır.
+- **Elle:** duraklat ekranındaki **Kaydet / Yükle** ile, istediğin kadar. Kayıtlar o karaktere aittir. Yükleme menüden ve ölüm ekranından da yapılır.
+- **Karakter başına bir süren koşu:** başka karaktere geçmek öbürünün koşusuna dokunmaz. **Yeni Koşu** yalnız seçili karakterin süren koşusunun yerini alır, elle kaydettiklerin kalır.
+- **Eski bir kaydı yükleyince** koşu o ana döner, ustalık ve isim geri gitmez.
 - **Ölünce ya da kazanınca** otomatik kayıt silinir, çünkü koşu bitmiştir. Elle kaydettiklerin kalır ve yeniden yüklenebilir.
 - **Dövüşün ortasında kapatırsan** dövüşe dönersin: havadaki oklar ve yarım kalmış saldırılar silinir, 1,5 saniye hasar almazsın. Telefon tarayıcıyı habersiz öldürürse en çok son beş saniye kaybolur.
 - **Lanet ekranında kapatırsan** aynı iki lanet gelir.

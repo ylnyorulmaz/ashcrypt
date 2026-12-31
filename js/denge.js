@@ -15,6 +15,10 @@ var BALANCE = {
     dashCooldown: 1.5,
     potionHealPct: 0.45
   },
+  // Oynanan karakterler. ad: sınıfın adı, desc: seçim ekranındaki cümle
+  heroes: {
+    knight: { name: 'Şövalye', desc: 'Dengeli. Kalkanı var, her silahı taşır.' }
+  },
   /* Kat planı: her satır bir kat.
      count: oda başına en az ve en çok düşman. İlk oda hep en azdan başlar.
      mix: tür ve ağırlığı. Yeni yaratığı bir kata sokmak için adını buraya yaz.
