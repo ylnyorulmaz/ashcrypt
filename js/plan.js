@@ -24,7 +24,7 @@ function toggleMap() { if (mapOpen()) closeMap(); else openMap(); }
 
 function drawPlan() {
   var d = Math.min(2, window.devicePixelRatio || 1), W = mapCanvas.clientWidth, H = mapCanvas.clientHeight, size = state.gridSize, g = state.grid, ex = state.explored, F = TILE.FLOOR;
-  var rnd = mulberry(state.floor * 97 + size), x, z, i;
+  var rnd = mulberry(state.floor * 97 + size), x, z, i, trapSeen = 0;
   mapCanvas.width = W * d; mapCanvas.height = H * d;
   var c = mapCanvas.getContext('2d'), coal = document.createElement('canvas'); coal.width = W * d; coal.height = H * d;
   var k = coal.getContext('2d'); c.scale(d, d); k.scale(d, d); k.lineCap = 'round';
@@ -74,6 +74,12 @@ function drawPlan() {
   });
   function spot(o) { return P(o.x / TILE_SIZE + 0.5, o.z / TILE_SIZE + 0.5); }
   state.pillars.forEach(function (o) { if (!at(o)) return; var p = spot(o); k.fillStyle = 'rgba(10,7,5,.8)'; k.beginPath(); k.ellipse(p[0], p[1], S * 0.36, S * 0.28, 0, 0, 6.3); k.fill(); });
+  // Tuzaklar: çamur koyu leke, sarmaşık karalama
+  state.traps.forEach(function (t) {
+    if (!at(t)) return; var p = spot(t), q = t.r / TILE_SIZE * S * 1.35, n; trapSeen = 1;
+    if (t.kind === 'mud') { k.fillStyle = 'rgba(8,5,3,.62)'; k.beginPath(); for (n = 0; n < 26; n++) { var a = n / 26 * 6.283, e = q * (0.86 + rnd() * 0.22); k[n ? 'lineTo' : 'moveTo'](p[0] + Math.cos(a) * e, p[1] + Math.sin(a) * e * 0.76); } k.fill(); }
+    else { k.strokeStyle = 'rgba(10,7,5,.8)'; k.lineWidth = 1.3; for (n = 0; n < 7; n++) { a = n / 7 * 6.283; k.beginPath(); k.moveTo(p[0], p[1]); k.quadraticCurveTo(p[0] + Math.cos(a + 0.9) * q * 0.8, p[1] + Math.sin(a + 0.9) * q * 0.6, p[0] + Math.cos(a) * q * 1.1, p[1] + Math.sin(a) * q * 0.84); k.stroke(); } }
+  });
   // Kömür kâğıdın pürüzüne tutunmaz: çizgilerde boşluk kalır
   k.globalCompositeOperation = 'destination-out';
   for (i = 0; i < W * H / 16; i++) { k.globalAlpha = 0.25 + rnd() * 0.5; k.fillRect(rnd() * W, rnd() * H, 1.1, 1.1); }
@@ -95,7 +101,7 @@ function drawPlan() {
   c.globalCompositeOperation = 'destination-in'; c.fillStyle = '#000'; c.beginPath();
   [[0, 0, W, 0], [W, 0, W, H], [W, H, 0, H], [0, H, 0, 0]].forEach(function (e, n) { var L = Math.hypot(e[2] - e[0], e[3] - e[1]); for (var t = 0; t < L; t += 5 + rnd() * 12) { var u = t / L, q = 1 + rnd() * rnd() * 9; c[n || t ? 'lineTo' : 'moveTo'](e[0] + (e[2] - e[0]) * u + [0, -q, 0, q][n], e[1] + (e[3] - e[1]) * u + [q, 0, -q, 0][n]); } });
   c.closePath(); c.fill(); c.globalCompositeOperation = 'source-over';
-  document.getElementById('map-key').innerHTML = '<span><i class="k-me"></i>Sen</span>' + (shr ? '<span>' + icon('bowl') + 'Sunak</span>' : '') + (st0 ? '<span>' + icon('steps') + 'Merdiven</span>' : '');
+  document.getElementById('map-key').innerHTML = '<span><i class="k-me"></i>Sen</span>' + (shr ? '<span>' + icon('bowl') + 'Sunak</span>' : '') + (st0 ? '<span>' + icon('steps') + 'Merdiven</span>' : '') + (trapSeen ? '<span>' + icon('thorn') + 'Tuzak</span>' : '');
 }
 
 press(mmCanvas, openMap);

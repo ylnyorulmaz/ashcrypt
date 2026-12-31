@@ -106,6 +106,7 @@ function barrelHit(p) {
     var e = state.enemies[i];
     if (e.hp > 0 && Math.hypot(e.x - p.x, e.z - p.z) < c.radius + (e.isBoss ? 0.6 : 0)) { damageEnemy(e, p.dmg, false, 0, 0, c.stun); n++; } // yönsüz: Kapak Taşıyanın kapağını da aşar
   }
+  cutVines(p.x, p.z, c.radius, true);
   train('barrel', n * 6);
 }
 
@@ -116,7 +117,7 @@ function shovelBury(dmg, fx, fz) {
   FX.area('wave', x, 0.09, z, c.buryRadius * 1.1, 0.5, PAL.wood); FX.mark(x, z, c.buryRadius, 1); addShake(0.32, fx, fz);
   FX.burst(x, 0.2, z, PAL.stoneDk, 14, { sp: 3.6, up: 3.2, s: 0.22, life: 0.8, r: 0.8 });
   FX.burst(x, 0.2, z, PAL.ash, 12, { kind: 2, sp: 3, up: 1, g: 0, s: 0.55, gr: 1, life: 0.6, drag: 4, vr: 1, r: 0.8, al: 0.8 });
-  smashBarrelsNear(x, z, 1.6);
+  smashBarrelsNear(x, z, 1.6); cutVines(x, z, c.buryRadius, true);
   for (var i = state.enemies.length - 1; i >= 0; i--) {
     var e = state.enemies[i], dx = e.x - x, dz = e.z - z, d = Math.hypot(dx, dz) || 1;
     if (e.hp <= 0 || d > c.buryRadius + (e.isBoss ? 0.8 : 0)) continue;

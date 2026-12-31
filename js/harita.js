@@ -114,16 +114,18 @@ function walkClear(ax, az, bx, bz, r) {
   for (var i = 1; i <= n; i++) if (isBlocked(ax + (bx - ax) * i / n, az + (bz - az) * i / n, r || 0.42)) return false;
   return true;
 }
-function findPath(ax, az, bx, bz) {
+// but: verilirse tuzaklara girmez (içinden çıkabilir); but'un kendisi serbesttir. null hepsinden kaçınır
+function findPath(ax, az, bx, bz, but) {
   var n = state.gridSize, g = state.grid, prev = new Int32Array(n * n).fill(-2);
   var sx = Math.floor(ax / TILE_SIZE + 0.5), sz = Math.floor(az / TILE_SIZE + 0.5), start = sz * n + sx, q = [start], best = start, bestD = 1e9;
   prev[start] = -1;
+  var inside = but !== undefined && trapAt(ax, az); // tuzağın içindeyse çıkana kadar içinden yürür
   for (var h = 0; h < q.length; h++) {
     var c = q[h], cx = c % n, cz = (c / n) | 0, d = Math.hypot(cx * TILE_SIZE - bx, cz * TILE_SIZE - bz);
     if (d < bestD - 0.01) { bestD = d; best = c; } // hedef duvarsa ona en yakın ulaşılabilir karo
     if (d < TILE_SIZE * 0.5) break;
     var nb = [c + 1, c - 1, c + n, c - n];
-    for (var k = 0; k < 4; k++) if (prev[nb[k]] === -2 && g[nb[k]] === TILE.FLOOR) { prev[nb[k]] = c; q.push(nb[k]); }
+    for (var k = 0; k < 4; k++) if (prev[nb[k]] === -2 && g[nb[k]] === TILE.FLOOR && (but === undefined || !trapTile(nb[k] % n, (nb[k] / n) | 0, but) || inside && trapTile(cx, cz, but))) { prev[nb[k]] = c; q.push(nb[k]); }
   }
   var path = [];
   for (var p = best; p !== -1; p = prev[p]) path.push({ x: (p % n) * TILE_SIZE, z: ((p / n) | 0) * TILE_SIZE });
@@ -133,8 +135,10 @@ function pathStep(mt, tx, tz, dt) {
   mt.wait = (mt.wait || 0) - dt;
   if (mt.step && mt.wait > 0 && Math.hypot(mt.step.x - player.x, mt.step.z - player.z) > 0.25) return mt.step;
   mt.wait = 0.2;
-  if (walkClear(player.x, player.z, tx, tz)) return (mt.step = { x: tx, z: tz });
+  var but = state.traps.length ? trapAt(tx, tz) : undefined; // tuzağın içine tıklandıysa bilerek basılır, öbürlerinin çevresinden dolaşılır
+  if (walkClear(player.x, player.z, tx, tz) && (but === undefined || dryLine(player.x, player.z, tx, tz, but))) return (mt.step = { x: tx, z: tz });
   var path = findPath(player.x, player.z, tx, tz), end = path[path.length - 1];
+  if (but !== undefined) { var dry = findPath(player.x, player.z, tx, tz, but), de = dry[dry.length - 1]; if (de.x === end.x && de.z === end.z) path = dry; else but = undefined; }
   if (!mt.enemy && !mt.barrel) {
     // Zemine tıklandıysa ve nokta yürünemiyorsa hedefi en yakın karoya çek
     if (isBlocked(tx, tz, 0.42)) {
@@ -145,11 +149,16 @@ function pathStep(mt, tx, tz, dt) {
     }
     path.push({ x: mt.x, z: mt.z });
   }
-  return (mt.step = farthestClear(player, path));
+  return (mt.step = farthestClear(player, path, undefined, but));
 }
-function farthestClear(o, path, r) { // yolda düz yürünebilen en uzak nokta
+function dryLine(ax, az, bx, bz, but) { // düz çizgi bir tuzağa girmiyor mu
+  var n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.3), was = trapAt(ax, az);
+  for (var i = 1; i <= n; i++) { var t = trapAt(ax + (bx - ax) * i / n, az + (bz - az) * i / n, 0.1); if (t && t !== but && t !== was) return false; if (!t) was = null; }
+  return true;
+}
+function farthestClear(o, path, r, but) { // yolda düz yürünebilen en uzak nokta
   var pick = path[1] || path[0];
-  for (var i = 1; i < path.length; i++) { if (walkClear(o.x, o.z, path[i].x, path[i].z, r)) pick = path[i]; else if (i > 1) break; }
+  for (var i = 1; i < path.length; i++) { if (walkClear(o.x, o.z, path[i].x, path[i].z, r) && (but === undefined || dryLine(o.x, o.z, path[i].x, path[i].z, but))) pick = path[i]; else if (i > 1) break; }
   return pick;
 }
 
@@ -175,6 +184,7 @@ function clearWorld() {
   state.barrels = [];
   state.tools = [];
   state.shrines = [];
+  state.traps = [];
   state.stairs = null;
   state.enemies = [];
   deadQueue.length = 0;

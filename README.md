@@ -47,11 +47,11 @@ Derine indikçe düşman sayısı, çeşidi ve gücü birlikte artar. İlk kat �
 | Standart | Oda başına | Yeni gelen | Merdiveni tutan | Can | Hasar |
 |---|---|---|---|---|---|
 | 1. kat | 1-2 | Kefenli | Kefenli Bekçi | %80 | %75 |
-| 2. kat | 2-3 | Kör Okçu, Sürünen | Kör Okçu Bekçi | %110 | %100 |
+| 2. kat | 2-3 | Kör Okçu, Sürünen, tuzak odalar | Kör Okçu Bekçi | %110 | %100 |
 | 3. kat | 3-4 | Şişkin, Kapak Taşıyan, seçkinler, pusu | Kapak Taşıyan Bekçi | %140 | %112 |
 | 4. kat | 3-5 | Ağıtçı | Mahzen Gardiyanı | %180 | %145 |
 
-- **Hızlı:** 1. katta Kefenli ve az sayıda Kör Okçu, 2. katta Şişkin, Sürünen, seçkinler, bir pusu ve Mahzen Gardiyanı.
+- **Hızlı:** 1. katta Kefenli ve az sayıda Kör Okçu, 2. katta Şişkin, Sürünen, seçkinler, bir pusu, tuzak odalar ve Mahzen Gardiyanı.
 - **Sonsuz:** Standart'ın dört katıyla başlar, sonra her katta can 28, hasar 18 puan artar ve odalar yavaşça kalabalıklaşır (en çok 7), seçkinler sıklaşır. Gardiyan dört katta bir çıkar.
 
 Ganimet de her katta %18 güçlenir.
@@ -78,7 +78,7 @@ Kaçın gittiğin yöne atılır. Durduğunda yakındaki düşmanlardan uzağa a
 
 ### Harita
 
-Sağ üstteki küçük harita yakın çevreni, gördüğün düşmanları ve açılınca merdivenin yönünü gösterir. Büyük harita bütün katın kömürle çizilmiş planıdır: yalnız gezdiğin yer, bulduğun sunaklar ve merdiven görünür. Açıkken oyun durur.
+Sağ üstteki küçük harita yakın çevreni, gördüğün düşmanları ve açılınca merdivenin yönünü gösterir. Büyük harita bütün katın kömürle çizilmiş planıdır: yalnız gezdiğin yer, bulduğun sunaklar, tuzaklar ve merdiven görünür. Açıkken oyun durur.
 
 ### Silahlar
 
@@ -125,6 +125,17 @@ Her saldırı vurmadan önce haber verir: beden gerilir, gözler kızarır, yerd
 ### Pusu
 
 3. kattan sonra (Hızlı'da 2. katta) bir oda boş görünür. İçine girince yer kıpırdar, kırmızı halkalar yanar ve ölüler halkalardan çıkar. Halkalardan uzak dur. Hepsi düşünce odanın ortasında eşya kalır.
+
+### Tuzak odalar
+
+2. kattan sonra bazı odaların kendisi düşmandır. İkisi de fenerde kıpırdar, basmadan önce görünür. Yavaşlatır ama kilitlemez, zarar başlamadan önce yer kızarır. Her odadan basmadan da geçilir. Düşmanlar da takılır ve can kaybeder.
+
+| Tuzak | Nerede | Ne yapar | Ne yapmalı |
+|---|---|---|---|
+| **Ölü sarmaşık** | Mezar odası | Ayağına dolanır, 1 saniye sonra sıkar | İki kez vur ya da Kaçın. Kürek, şamdan, fıçı ve özel yetenekler tek seferde söker |
+| **Kara çamur** | Yıkama odası | 1,5 saniye sonra can alır ve ortadaki gidere çeker | Kıyıya yürü ya da Kaçın. Düşmanı içine çek |
+
+Bir yere tıklayınca kahraman tuzağın çevresinden dolaşır. Çamurun içine tıklarsan basar, sarmaşığa tıklarsan gidip keser.
 
 ### Eşyalar
 
