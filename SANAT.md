@@ -1,10 +1,10 @@
 # ASHCRYPT sanat yönü: "Zifir"
 
-Mezarların yarısı boş. Biri ölüleri topluyor ve sen bir fenerle aşağı iniyorsun. Işığın bittiği yerde dünya biter; oyuncu orada ne olduğunu bilmemeli, ama bir şey olduğunu sezmeli.
+Mezarların yarısı boş. Biri ölüleri topluyor. Ölünü çaldılar; sen bir fenerle geri almaya iniyorsun. Işığın bittiği yerde dünya biter; oyuncu orada ne olduğunu bilmemeli, ama bir şey olduğunu sezmeli.
 
 ## Kurallar
 
-- **Işık:** tek gerçek ışık şövalyenin direkte sallanan feneridir. Alçakta durur, yüzleri alttan aydınlatır, yüksek olanın başı karanlıkta kalır. Duvarlarda yanan meşale, pencere ve ay ışığı yok; birkaç mum var.
+- **Işık:** tek gerçek ışık kahramanın direkte sallanan feneridir. Alçakta durur, yüzleri alttan aydınlatır, yüksek olanın başı karanlıkta kalır. Duvarlarda yanan meşale, pencere ve ay ışığı yok; birkaç mum var.
 - **Sıra:** bir düşman önce duyulur, sonra gözleri ya da okunun ucu görünür, en son bedeni ışığa girer. Bu sıra hem korkuyu hem adaleti kurar, bozma.
 - **Fener korkar:** ışığın dışındaki bir şey yaklaştıkça fener titrer. Dövüşte kısılmaz.
 - **Biçim:** ıslak taş, bez, kemik, demir. Oranlar ince ve uzun. Kontur, desen, yıldız, sivri kemer, külah yok.
@@ -43,6 +43,14 @@ Mezarların yarısı boş. Biri ölüleri topluyor ve sen bir fenerle aşağı i
 Büyük harita, eski bir mezarlık planıdır: yırtık, lekeli kâğıda titrek elle çizilmiş kömür. Tek renk, senin yerini gösteren köz izidir.
 
 Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin içi ne sunağı olduğunu söyler (kan, köz, göz).
+
+## Kahramanlar
+
+Üçü de aynı feneri taşır. Dövüşleri aynıdır; siluetleri ayrıdır.
+
+- **Şövalye:** isli miğfer, kül rengi pelerin.
+- **Terzi:** zırh yok, uzun bez önlük, belinde kısa makas.
+- **Tabutçu:** sırtında kapağı aralık, içi boş tabut.
 
 ## Düşmanlar
 

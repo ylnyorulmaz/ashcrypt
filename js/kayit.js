@@ -295,6 +295,7 @@ function paintMenu() {
   if (view === 'heroes') paintHeroes();
   if (view === 'new') paintNew();
   saveEl('end-saves-btn').style.display = hero && n ? '' : 'none';
+  if (state.phase === 'menu' && player.mesh && player.mesh.userData.look !== heroLookId()) buildTitleScene();
 }
 function setMenu(view) { menuView = view; renaming = ''; paintMenu(); saveEl('start-screen').scrollTop = 0; showScreen('start-screen'); } // showScreen ikinci dokunuşu yutar
 
