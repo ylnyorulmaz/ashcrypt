@@ -150,7 +150,7 @@ function glyphMat(hex) {
 function buildLootMesh(item, hex) {
   var g = new THREE.Group(), inner = new THREE.Group(), rare = item.rarity === 'rare', m = rare || item.rarity === 'magic' ? 1 : 0.6;
   var it = new THREE.Mesh(item.slot === 'weapon' ? weaponGeo(item.weaponSlot, item.rarity, item.kind) : geo('ring_' + item.rarity, function (S) { S.add(new THREE.TorusGeometry(0.26, 0.055, 6, 14), PAL.gold, null, { k: 1 }); S.add(new THREE.OctahedronGeometry(0.15, 0), hex, mat4(0, 0.33, 0, 0, 0, 0, 1, 1.15, 1), { e: 0.7, k: 4 }); }), glowMat);
-  if (item.slot === 'weapon') { it.scale.setScalar(0.85); it.position.y = item.weaponSlot ? -0.35 : -0.35; it.rotation.z = 0.35; } inner.position.y = 0.85; inner.add(it); inner.name = 'item'; g.add(inner);
+  if (item.slot === 'weapon') { it.scale.setScalar(item.kind === 'mace' ? 1.18 : 0.85); it.position.y = -0.35; it.rotation.z = item.kind === 'mace' ? 0.08 : 0.35; if (item.kind === 'mace') it.rotation.y = 0.7; } inner.position.y = 0.85; inner.add(it); inner.name = 'item'; g.add(inner);
   var gl = new THREE.Mesh(glyphGeo, glyphMat(hex)); gl.rotation.x = -Math.PI / 2; gl.position.y = 0.045; gl.renderOrder = 3; g.add(gl);
   var b = new THREE.Mesh(beamGeo, beamMat(hex, m)); b.frustumCulled = false; b.renderOrder = 7; g.add(b);
   g.userData.light = { x: 0, y: 0.7, z: 0, r: rare ? 4.5 : 3.2, c: new THREE.Color(hex).multiplyScalar(rare ? 0.9 : 0.55) }; return g;

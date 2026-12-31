@@ -142,10 +142,18 @@ function ensureHeroMesh() {
 function weaponGeo(slot, rarity, kind) {
   var tint = rarity === 'magic' ? 0x8e9cae : rarity === 'rare' ? 0xb59a66 : 0xa09d96, edge = rarity === 'magic' ? 0x6f9ac4 : rarity === 'rare' ? 0xe0a850 : 0xc4c0b6, em = rarity === 'common' ? 0 : 0.5;
   return geo('w' + (kind || slot) + rarity, function (S, r) {
-    if (kind === 'mace') { // kısa sap, ağır ve dilimli baş
-      S.add(cyl(0.028, 0.034, 0.95, 6), PAL.woodDk, mat4(0, 0.28, 0), K2); S.add(lump(0.20, 1.05, 0.95, 1.05, 0.03), tint, mat4(0, 0.92, 0), MS);
-      for (var mi = 0; mi < 6; mi++) { var ma = mi / 6 * 6.283; S.add(chip(0.05, 0.22, 0.08, 0.01, r, 0), PAL.ironDk, mat4(Math.cos(ma) * 0.16, 0.82, Math.sin(ma) * 0.16, 0, ma, 0), MET); }
-      S.add(lump(0.055, 1, 0.7, 1, 0), PAL.ironDk, mat4(0, -0.22, 0), MS);
+    if (kind === 'mace') { // kısa sap, ağır ve küt demir baş
+      S.add(cyl(0.036, 0.042, 0.48, 7), PAL.woodDk, mat4(0, -0.04, 0), K2);
+      S.add(cyl(0.044, 0.044, 0.04, 7), 0x3a2a20, mat4(0, 0.08, 0), K2); S.add(cyl(0.044, 0.044, 0.04, 7), 0x3a2a20, mat4(0, 0.18, 0), K2);
+      S.add(cyl(0.030, 0.034, 0.68, 7), PAL.woodDk, mat4(0, 0.50, 0), SM);
+      S.add(cyl(0.070, 0.056, 0.11, 8), PAL.iron, mat4(0, 0.88, 0), MET);
+      S.add(cyl(0.20, 0.23, 0.36, 8), PAL.steel, mat4(0, 1.08, 0), MET);
+      for (var mi = 0; mi < 4; mi++) {
+        var ma = mi / 4 * 6.2832 + 0.4, cx = Math.cos(ma), cz = Math.sin(ma);
+        S.add(chip(0.14, 0.34, 0.20, 0.024, r, 0.004), tint, mat4(cx * 0.22, 0.91, cz * 0.22, 0, Math.PI / 2 - ma, 0), MET);
+      }
+      S.add(cyl(0.15, 0.08, 0.10, 8), edge, mat4(0, 1.28, 0), MET);
+      S.add(lump(0.055, 1, 0.7, 1, 0), PAL.ironDk, mat4(0, -0.32, 0), MS);
     } else if (kind === 'halberd') { // uzun sap, balta ağzı, saplama ucu, kanca
       S.add(tube([[0, -0.55, 0], [0.01, 0.6, 0], [0, 1.85, 0]], [0.028, 0.026, 0.024], 6), PAL.woodDk, null, SM);
       var hb = new THREE.Shape(); hb.moveTo(0.0, 1.42); hb.lineTo(0.28, 1.36); hb.quadraticCurveTo(0.40, 1.18, 0.30, 1.02); hb.lineTo(0.0, 1.12); hb.closePath();
@@ -383,7 +391,7 @@ function animRig(mesh, x, z, dt, t, extra) {
   if (r.atk > 0) { r.atk -= dt; k = 1 - Math.max(0, r.atk) / r.atkDur; a = k < 0.28 ? -ease(k / 0.28) : lerp(-1, 1, ease((k - 0.28) / 0.34)); if (k > 0.78) a *= 1 - (k - 0.78) / 0.22; lunge = a * (boss ? 0.55 : bloat ? 0 : r.type === 'bone_archer' || hero && player.activeSlot === 2 && !player.held ? -0.16 : 0.34); crouch = Math.max(0, a) * 0.10 + (a < 0 ? -a * 0.05 : 0); if (run < 0.4 && !bloat) { p.legL.rotation.x = -a * 0.55 * r.side; p.legR.rotation.x = a * 0.55 * r.side; } }
   p.body.position.y = step * (boss ? 0.09 : 0.115) * run + idle * 0.018 - crouch; p.body.position.z = lunge;
   if (hero) {
-    var slot = player.held ? 0 : player.activeSlot, W = p.weapon; p.armR.rotation.set(-0.55 + aR, 0, -0.14); W.rotation.set(slot === 0 ? 0.95 : slot === 1 ? 0.62 : 0.5, 0, slot === 0 ? -0.5 : -0.16); p.armL.rotation.set(-0.7 + aL * 0.4, 0, 0.18);
+    var slot = player.held ? 0 : player.activeSlot, W = p.weapon, mace = !player.held && weaponKind(0) === 'mace' && slot === 0; p.armR.rotation.set(-0.55 + aR, 0, -0.14); W.rotation.set(mace ? 0.42 : slot === 0 ? 0.95 : slot === 1 ? 0.62 : 0.5, 0, mace ? -0.18 : slot === 0 ? -0.5 : -0.16); p.armL.rotation.set(-0.7 + aL * 0.4, 0, 0.18);
     if (slot === 1) { p.armR.rotation.set(-0.85 + aR * 0.5, 0, -0.1); p.armL.rotation.set(-0.9 + aL * 0.4, -0.5, 0.1); }
     if (player.held && player.held.id === 'barrel') { p.armR.rotation.set(-2.85 + aR * 0.15, 0, 0.30); p.armL.rotation.set(-2.85 + aL * 0.15, 0, -0.30); T.rotation.x = lean * 0.5; }
     else if (e.spin) { p.armR.rotation.set(-1.45, 0, -0.5); W.rotation.set(1.45, 0, 0); p.armL.rotation.set(-1.2, 0, 0.8); T.rotation.x = 0.1; }
