@@ -62,6 +62,8 @@ Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin iç
 - **Kapak Taşıyan:** kendi mezarının kapağını önünde tutar; kapakta tırnak izleri.
 - **Ağıtçı:** baştan ayağa örtülü, elleri yüzünde. Ağlarken başı geri düşer, kolları açılır.
 - **Seçkin:** aynı beden, biraz iri; içinden köz dökülür ve çevresini turuncu aydınlatır. Köz burada tehlike demektir.
+- **Gürz ve Teber:** gürz kısa saplı, ağır başlı. Teber uzun saplı: balta ağzı, saplama ucu, kanca. İkisi de ciddi durur.
+- **Niş ganimeti:** boş gömü nişinin yanında küçük bir iksir ya da birkaç altın. Süs değil, alınacak şey.
 - **Mezarcı küreği, şamdan, fıçı:** kahramanın çaresizliği. Şaka eşyanın ne olduğundadır, görüntüsünde değil: ağzı toprakla körelmiş kürek, eğri demir şamdan, omuzdan yüksekte tahta fıçı. Çizim hep ciddi kalır.
 - **Bekçi:** gardiyanın olmadığı katlarda merdiveni tutan iri Kefenli, Okçu ya da Kapak Taşıyan. Aynı beden, daha büyük; onu odası ve anahtar sesi ele verir.
 - **Mahzen Gardiyanı:** demir kafes maske, uzun kollar, sırtında topladığı ölüler.

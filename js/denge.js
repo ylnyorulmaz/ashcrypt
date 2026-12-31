@@ -15,7 +15,9 @@ var BALANCE = {
   playerBase: {
     maxHp: 100,
     moveSpeed: 6.6,
-    critChance: 0.08,
+    critChance: 0.05,
+    missChance: 0.05,
+    missRecover: 0.72,
     critMultiplier: 1.75,
     dashCooldown: 1.5,
     potionHealPct: 0.45
@@ -121,6 +123,8 @@ var BALANCE = {
   ],
   // Kürek baltanın yuvasına girer. blunt: Kefenliye hasar çarpanı, knock: savurma, bury: Göm'ün toprağa soktuğu can oranı
   shovel: { kind: 'shovel', slot: 1, name: 'Mezarcı Küreği', icon: 'shovel', spLabel: 'GÖM', baseDmg: [25, 33], atkSpd: 0.95, range: 2.6, cd: 5.0, blunt: 1.35, knock: 2.0, bury: 0.30, buryRadius: 2.5 },
+  mace: { kind: 'mace', slot: 0, name: 'Gürz', icon: 'bash', spLabel: 'İN', baseDmg: [18, 24], atkSpd: 1.15, range: 2.2, cd: 5.0 },
+  halberd: { kind: 'halberd', slot: 1, name: 'Teber', icon: 'axe', spLabel: 'ÇEK', baseDmg: [20, 28], atkSpd: 1.05, range: 3.15, cd: 5.2 },
   // Elde taşınanlar. dps: vuruş başına hasar, o anki silahın saniyelik hasarının katı
   candle: { hits: 8, atkSpd: 1.7, range: 2.35, dps: 0.90, burnSec: 3, burn: 0.35, light: 1.2 },
   barrel: { atkSpd: 2, range: 7, speed: 13, dps: 2.4, radius: 2.0, stun: 1.5, slow: 0.9 },
@@ -146,9 +150,30 @@ var BALANCE = {
     { id: 'corpse_shatter', label: 'Ölen Düşman Kemik Saçar', slots: ['weapon'] }
   ],
   mutators: [
-    { id: 'blind_dark', icon: 'dark', name: 'Kör Karanlık', desc: 'Fener menzili %30 azalır, Sarı eşya şansı %100 artar.' },
-    { id: 'explosive_bones', icon: 'boom', name: 'Patlayan Ölüler', desc: 'Ölen her düşman az sonra patlar, halkasından çık. Altın ve Hasar +%35.' },
-    { id: 'blood_haste', icon: 'haste', name: 'Kanlı Acele', desc: 'Sen ve tüm düşmanlar %25 daha hızlı hareket eder.' },
-    { id: 'treasure_curse', icon: 'crown', name: 'Hazine Laneti', desc: 'Düşmanlar +%25 daha sert vurur, Altın ve Eşya şansı +%60.' }
+    { id: 'blind_dark', icon: 'dark', name: 'Kör Karanlık', desc: 'Fener kısalır, sarı eşya şansı artar.' },
+    { id: 'explosive_bones', icon: 'boom', name: 'Patlayan Ölüler', desc: 'Ölen düşman patlar. Canın, altının ve hasarın artar.' },
+    { id: 'blood_haste', icon: 'haste', name: 'Kanlı Acele', desc: 'Sen ve düşmanlar hızlanırsınız.' },
+    { id: 'treasure_curse', icon: 'crown', name: 'Hazine Laneti', desc: 'Daha sert vurulursun. Altın ve eşya şansı artar.' },
+    { id: 'long_flame', icon: 'flame', name: 'Uzun Alev', desc: 'Fener uzar, düşmanların canı artar.' }
   ]
 };
+// Lanet sayıları kata göre. floor 2 taban, sonraki katlarda bedel ve karşılık büyür.
+function curseMods(floor) {
+  var s = Math.max(0, Math.min(2, (floor || 2) - 2));
+  return {
+    blindTorch: [0.70, 0.64, 0.58][s], blindRare: [2.0, 2.25, 2.5][s],
+    boneDmg: [1.35, 1.42, 1.50][s], boneHp: [1.10, 1.14, 1.18][s],
+    haste: [1.25, 1.30, 1.35][s],
+    taken: [1.25, 1.32, 1.40][s], loot: [1.60, 1.75, 1.90][s],
+    flameTorch: [1.20, 1.26, 1.32][s], flameHp: [1.10, 1.16, 1.22][s]
+  };
+}
+function curseDesc(id, floor) {
+  var c = curseMods(floor), p = function (x) { return Math.round((x - 1) * 100); };
+  if (id === 'blind_dark') return 'Fener menzili %' + Math.round((1 - c.blindTorch) * 100) + ' azalır. Sarı eşya şansı %' + Math.round((c.blindRare - 1) * 100) + ' artar.';
+  if (id === 'explosive_bones') return 'Ölen düşman patlar. Canın %' + p(c.boneHp) + ', altının ve hasarın %' + p(c.boneDmg) + ' artar.';
+  if (id === 'blood_haste') return 'Sen ve düşmanlar %' + p(c.haste) + ' hızlanırsınız.';
+  if (id === 'treasure_curse') return 'Düşmanlar %' + p(c.taken) + ' daha sert vurur. Altın ve eşya şansı %' + p(c.loot) + ' artar.';
+  if (id === 'long_flame') return 'Fener menzili %' + p(c.flameTorch) + ' artar. Düşmanların canı %' + p(c.flameHp) + ' artar.';
+  return '';
+}

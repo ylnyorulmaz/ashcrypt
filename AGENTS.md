@@ -95,7 +95,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 
 **Harita.** Eski 2 katlık kayıtta 36x36 karo ve en çok 7 oda, diğerlerinde 44x44 ve en çok 10 oda. İlk oda başlangıçtır, odalar kurulunca başlangıca yürüme uzaklığına göre dizilir (`buildFloor`): `rooms[1]` en yakını, sonuncusu merdiveni tutanın odasıdır.
 
-**Derinlik.** Bir katta kimin, kaç tane ve ne güçte çıkacağı `BALANCE.depth` tablosunda, satır başına bir kattır. `floorPlan` satırı seçer, Sonsuz'da liste bitince formülle sürdürür. Sonuç `state.plan`'dadır, `spawnEnemy` can ve hasarı oradan alır. `state.boss` merdiveni tutandır: gardiyan (`isBoss`) ya da iri bir düşman (`keeper`, `spawnKeeper`). Yalnız gardiyana özgü işler `isBoss`'a, merdiveni tutana özgü işler `e === state.boss`'a bakar. Seçkinler (`elite`) `spawnMaybeElite` ile, planın `elite` olasılığıyla çıkar.
+**Derinlik.** Bir katta kimin, kaç tane ve ne güçte çıkacağı `BALANCE.depth` tablosunda, satır başına bir kattır. Aynı katta yakın oda daha seyrek, uzak oda daha kalabalık ve biraz daha canlıdır. Temizlenen oda yeniden dolmaz. `floorPlan` satırı seçer, Sonsuz'da liste bitince formülle sürdürür. Sonuç `state.plan`'dadır, `spawnEnemy` can ve hasarı oradan alır. `state.boss` merdiveni tutandır: gardiyan (`isBoss`) ya da iri bir düşman (`keeper`, `spawnKeeper`). Yalnız gardiyana özgü işler `isBoss`'a, merdiveni tutana özgü işler `e === state.boss`'a bakar. Seçkinler (`elite`) `spawnMaybeElite` ile, planın `elite` olasılığıyla çıkar.
 
 **Pusu ve topraktan çıkış.** `buildFloor` bir odayı boş bırakıp `state.ambush`'a yazar. `stepRisers` oyuncu odaya girince yere halka koyar (`riseLater`), süre dolunca düşmanı çıkarır (`riseNow`), hepsi ölünce eşya bırakır. Ağıtçı da ölü kaldırırken `riseNow` kullanır, o düşman `summoned` olur ve puan, altın, eşya vermez.
 
@@ -144,6 +144,8 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 - `makeFloor`, kurulamayan katı iki kez daha dener.
 - Oyuncunun ya da çizimin kendisi 30 kare üst üste bozulursa `broke` koşuyu durdurur ve "Fener söndü" ekranını açar. Bu sırada kayıt yazılmaz, `writeSave` da bozuk koşuyu reddeder, böylece son sağlam kayda dönülür.
 - Ekran kartı bağlantısı koparsa oyun duraklar, geri gelince sürer (`sahne.js`).
+
+**Silah yerleri.** Üç yer sabittir. Gürz kılıcın yerini, Teber ve Kürek baltanın yerini paylaşır; `kind` alanı ayırır. Lanet sayıları `curseMods(state.floor)` ile okunur. Niş ganimeti `state.caches` içindedir, kayda `floor.caches` olarak girer.
 
 **Karakterler.** Sınıflar `BALANCE.heroes`'da, karakter `state.hero`'dadır: `{ id, born, sec, cls, name, skill }`. `cls` ya da `name` eski kayıtta yoktur, bu yüzden hep `heroClass(h)` ve `heroName(h)` ile oku. Görünüş `heroLookId` ile seçilir (`knight`, `tailor`, `coffin`); üçü de `lamp`, `weapon`, `off`, `armL`, `armR` ve `cape` kemiklerini taşır, `animRig` onları `hero` diye yürütür. Sınıf değişince `ensureHeroMesh` ağı yeniler. Başlangıç ekranının hangi yüzü göstereceğini `menuView` söyler (`setMenu`), CSS onu `data-view`'dan okur. İsim oyuncunun yazdığı metindir: ekrana `textContent` ile yaz, günlüğe koyma.
 

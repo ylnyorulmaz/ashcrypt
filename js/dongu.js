@@ -143,6 +143,7 @@ function updatePlaying(dt) {
   }
 
   if (player.atkCd > 0) player.atkCd -= dt;
+  if (player.recover > 0) player.recover -= dt;
   if (player.specialCd > 0) player.specialCd -= dt;
   if (player.dashCd > 0) player.dashCd -= dt;
   if (player.invuln > 0) player.invuln -= dt;
@@ -307,7 +308,7 @@ function updatePlaying(dt) {
   processDeaths();
 
   // Update Enemies & Boss AI
-  var mutSpd = state.mutator === 'blood_haste' ? 1.25 : 1.0;
+  var mutSpd = state.mutator === 'blood_haste' ? curseMods(state.floor).haste : 1.0;
   for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
     var e = state.enemies[ei]; if (e.dead) continue;
     try { stepEnemy(e, dt, st, mutSpd); if (e.bad) e.bad = 0; } catch (err) { // bir düşmanın hatası öbürlerini ve oyuncuyu dondurmasın
