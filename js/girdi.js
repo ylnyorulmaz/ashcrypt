@@ -184,6 +184,7 @@ canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
 window.addEventListener('keydown', function (e) {
   if (fbOpen()) { if (e.code === 'Escape') closeFeedback(); return; } // yazarken oyun tuşları çalışmasın
+  if (!document.getElementById('fault-screen').classList.contains('hidden')) return;
   keys[e.code] = true;
   if (e.code === 'Escape' && (state.phase === 'playing' || state.phase === 'paused')) {
     setPause(state.phase === 'playing');

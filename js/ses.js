@@ -156,8 +156,9 @@ var AudioSys = (function () {
     var d = data(name, v), b = ctx.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); delete raw[k]; return bufs[k] = b;
   }
   function gainNode(v, to) { var g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }
+  function asleep(e) { LOG.debug('ses', 'Ses uyanmadı ya da uyumadı', e); } // sonraki dokunuşta yeniden denenir
   var broken = false; // ses kurulamazsa oyun sessiz devam eder
-  function ensure() { if (broken) return null; try { return open(); } catch (e) { broken = true; ctx = null; return null; } }
+  function ensure() { if (broken) return null; try { return open(); } catch (e) { broken = true; ctx = null; LOG.warn('ses', 'Ses açılamadı, oyun sessiz', e); return null; } }
   function open() {
     if (!ctx) {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -169,7 +170,7 @@ var AudioSys = (function () {
       rs = 99; var R0 = ctx.sampleRate, n = Math.floor(R0 * 1.9), ir = ctx.createBuffer(2, n, R0); for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c), lp = 0; for (var i = 0; i < n; i++) { var t = i / R0; lp += ((rnd() * 2 - 1) - lp) * (0.20 + 0.55 * Math.exp(-t * 3.2)); d[i] = t < 0.012 ? 0 : lp * Math.exp(-t * 3.1); } }
       var cv = ctx.createConvolver(); cv.buffer = ir; var hp = ctx.createBiquadFilter(); /* baslar yankılanıp çamurlaşmasın */ hp.type = 'highpass'; hp.frequency.value = 190; hp.connect(cv); wet = gainNode(1, hp); cv.connect(gainNode(1.6, lim));
     }
-    if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(function () {});
+    if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(asleep);
     return ctx;
   }
   function fire(name, bus, o) {
@@ -184,7 +185,7 @@ var AudioSys = (function () {
   function play(name, o) {
     if (muted || !DEF[name] || !ensure() || voices > 40) return; o = o || {}; var t = ctx.currentTime, k = DEF[name]; if (last[name] && t - last[name] < k[3]) return; last[name] = t;
     var g = o.gain === undefined ? 1 : o.gain, pan = 0; if (o.x !== undefined) { var dx = o.x - player.x, dz = o.z - player.z, d = Math.hypot(dx, dz); if (d > 24) return; g *= 1 / (1 + Math.pow(d / 9, 2)); pan = Math.max(-0.75, Math.min(0.75, (dx - dz) * 0.7071 / 11)); }
-    try { fire(name, sfx, { wet: o.wet, gain: g * (0.86 + mr() * 0.24), rate: (o.rate || 1) * (0.955 + mr() * 0.09), pan: pan }); } catch (e) {}
+    try { fire(name, sfx, { wet: o.wet, gain: g * (0.86 + mr() * 0.24), rate: (o.rate || 1) * (0.955 + mr() * 0.09), pan: pan }); } catch (e) { LOG.warn('ses', 'Çalınamadı: ' + name, e); }
   }
 
   /* ---- Müzik: ezgi yok. Uğultu, uzun sessizlik; tehlike yaklaşınca nabız ve uyumsuz teller ---- */
@@ -217,7 +218,7 @@ var AudioSys = (function () {
     var root = KOK[(i.floor - 1) % KOK.length];
     while (M.t < now + 0.22) {
       var N = M.mode === 2 ? 9 : 8; if (M.step === 0) M.mode = i.hush > 0 ? 0 : i.boss ? 2 : M.heat > 0.22 ? 1 : 0; N = M.mode === 2 ? 9 : 8;
-      var spb = M.mode === 2 ? 0.30 - (M.boss > 1 ? 0.05 : 0) : M.mode === 1 ? 0.33 - 0.07 * M.heat : 0.42; try { beat(M.step, M.t, spb, root); } catch (e) {} M.t += spb; if (++M.step >= N) { M.step = 0; M.bar++; }
+      var spb = M.mode === 2 ? 0.30 - (M.boss > 1 ? 0.05 : 0) : M.mode === 1 ? 0.33 - 0.07 * M.heat : 0.42; try { beat(M.step, M.t, spb, root); } catch (e) { LOG.warn('ses', 'Müzik vuruşu atlandı', e); } M.t += spb; if (++M.step >= N) { M.step = 0; M.bar++; }
     }
     if (!i.quiet) {
       M.drip -= dt; if (M.drip <= 0) { M.drip = 4 + mr() * 9; if (M.heat < 0.4 && !(i.hush > 0)) { var q = mr(), nm = q < 0.42 ? 'drip' : q < 0.58 ? 'drag' : q < 0.72 ? 'knock' : q < 0.88 ? 'moan' : 'breath'; fire(nm, amb, { gain: nm === 'drip' ? 0.3 + mr() * 0.4 : 0.34 + mr() * 0.3, rate: (nm === 'moan' ? 0.7 : 0.88) + mr() * 0.2, pan: mr() < 0.5 ? -0.85 : 0.85, wet: 1.6 }); } }
@@ -225,7 +226,7 @@ var AudioSys = (function () {
     }
   }
   function toggleMute() { muted = !muted; if (out) out.gain.setTargetAtTime(muted ? 0 : 0.72, ctx.currentTime, 0.03); return muted; }
-  document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend().catch(function () {}); else if (M.on) ctx.resume().catch(function () {}); });
+  document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend().catch(asleep); else if (M.on) ctx.resume().catch(asleep); });
   setTimeout(prepare, 400);
 
   return { play: play, start: start, tick: tick, toggleMute: toggleMute, synth: { render: render, def: DEF, rate: SR }, music: M };

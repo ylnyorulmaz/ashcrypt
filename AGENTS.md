@@ -56,7 +56,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 
 | Dosya | İçinde | Önemli adlar |
 |---|---|---|
-| `hata.js` | Açılış hatası yazısı | `showFatalError` |
+| `hata.js` | Günlük, karedeki hatayı yalıtma, açılış hatası yazısı | `LOG`, `guard`, `showFatalError` |
 | `depo.js` | `localStorage` sarmalayıcısı | `depo` |
 | `denge.js` | Denge ve oyun verisi | `BALANCE`, `TILE`, `TILE_SIZE` |
 | `ses.js` | Ses sentezi, efektler, müzik | `AudioSys` (`play`, `start`, `tick`, `toggleMute`), `DEF` |
@@ -81,7 +81,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 
 ## Nasıl işler
 
-**Evreler.** `state.phase` beş değerden biridir: `menu`, `playing`, `paused`, `mutator`, `gameover`. Oyun yalnız `playing` iken ilerler.
+**Evreler.** `state.phase` altı değerden biridir: `menu`, `playing`, `paused`, `mutator`, `gameover`, `broken` (koşu bir hatayla durdu). Oyun yalnız `playing` iken ilerler.
 
 **Kare.** `animate` her karede evreye göre `updatePlaying`, `titleFrame` ya da `endFrame` çağırır, sonra sesi günceller ve `POST.render()` ile çizer. `dt` en çok 0,05 saniyedir: saniyede 20 karenin altında oyun atlamaz, ağır çekime girer.
 
@@ -127,6 +127,16 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Ayarlar.** `localStorage`: `ashcrypt_best` (rekor), `ashcrypt_gfx` (görüntü), `ashcrypt_isik` (parlaklık), `ashcrypt_ogrendi` (ilk ipuçları gösterildi), `ashcrypt_turler` (hangi düşmanın ipucu gösterildi). Adlarını değiştirirsen oyuncunun rekoru ve ayarı kaybolur. Kodda `localStorage` yerine hep `depo` kullan (`depo.js`): depo kapalı ya da doluyken hata atmaz.
 
+**Günlük.** `LOG.debug`, `info`, `warn`, `error` (`alan, mesaj, ek`). Bellekte 200, `localStorage`'da (`ashcrypt_gunluk`) 40 satır kalır, hiçbir yere gönderilmez. Uyarı ve hatalar konsola da düşer, adrese `?log` eklenince hepsi. `LOG.text()` hepsini verir. Geri bildirim ekranı son hataları oyuncuya gösterip metne ekler (`LOG.tail`). Yinelenen satır yeni satır açmaz, sayısı artar.
+
+**Hata olunca.** Bir parçanın hatası öbürlerini durdurmaz:
+
+- Karedeki parçalar `guard('ad', fonksiyon, dt)` ile çalışır. Düşman ve mermi tek tek yalıtılır: art arda altı kare bozulan düşman `dropEnemy` ile çıkarılır.
+- `checkExit`, merdiveni tutan hatayla kaybolduysa merdiveni açar.
+- `makeFloor`, kurulamayan katı iki kez daha dener.
+- Oyuncunun ya da çizimin kendisi 30 kare üst üste bozulursa `broke` koşuyu durdurur ve "Fener söndü" ekranını açar. Bu sırada kayıt yazılmaz, `writeSave` da bozuk koşuyu reddeder, böylece son sağlam kayda dönülür.
+- Ekran kartı bağlantısı koparsa oyun duraklar, geri gelince sürer (`sahne.js`).
+
 **Koşu kaydı.** Dört yer var: `auto`, `k1`, `k2`, `k3`. Bir kayıt düz veridir: `{ slot, v, savedAt, hero, run, player, floor }`.
 
 - `hero` karakterin koşudan ayrı bilgisidir (`state.hero`, `newHero`). Karaktere kalıcı bir şey eklenecekse yeri orasıdır.
@@ -141,6 +151,9 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 **Oynanış**
 
 - Her saldırı vurmadan önce hem bedende hem yerde haber verir. Yerdeki işaret, vuruşun gerçekten değdiği yerle aynı olmalı.
+- Boş `catch` yazma: en azından `LOG.warn` ile neyin neden atlandığını yaz. Her karede çalışan yere `LOG.info` koyma.
+- `updatePlaying`'e yeni bir bölüm eklerken `guard` ile çağır.
+- Günlüğe oyuncunun yazdığı metni ya da kişisel bilgi koyma. Metin e-postaya eklenebilir.
 - Saldırı zamanlamasını `setTimeout` ile yapma, `beginAttack` kullan. Eski sürümde duraklatınca darbeler kayboluyordu.
 - Düşman canını doğrudan azaltma. Vuruş tepkisi olacaksa `damageEnemy`, olmayacaksa (yanık, iz, kıvılcım) `rawDamage`. Diziden kendin silme.
 - `damagePlayer(miktar, kim)` çağrısında ikinci değeri hep ver. Bitiş ekranı "Seni öldüren" satırında onu yazar.
@@ -199,7 +212,7 @@ Otomatik test yok. "Çalışıyor" demek için oyunu açıp denemek gerekir.
 **Her değişiklikte**
 
 1. Söz dizimi denetimi (yukarıda).
-2. Oyunu aç, tarayıcı konsolunda hata olmadığına bak. Açılışta hata olursa ekranı kaplayan bir hata yazısı çıkar (`showFatalError`), oyun sırasındaki hatalar yalnız konsola düşer.
+2. Oyunu aç, tarayıcı konsolunda hata olmadığına bak. Açılışta hata olursa ekranı kaplayan bir hata yazısı çıkar (`showFatalError`), oyun sırasındaki hatalar konsola ve günlüğe düşer. Hatalar yalıtıldığı için oyun sürüyor görünebilir: `LOG.text()` içinde `HATA` arama işini atlama.
 3. Değiştirdiğin şeyi oyunda gör.
 
 **Değişikliğe göre**

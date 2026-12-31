@@ -14,7 +14,7 @@ var MODE_NAME = { quick: 'Hızlı Koşu', standard: 'Standart Koşu', endless: '
 // Kayda girmeyenler. Gerisi (ileride eklenecek düz alanlar da) kendiliğinden girer ve geri gelir
 var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'tools', 'shrines', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
 var PLAYER_SKIP = ['maxHp', 'dashTimer', 'whirlwindTimer', 'whirlwindTick', 'swingAnim', 'invuln'];
-var ENEMY_SKIP = ['mesh', 'act', 'dead', 'hop', 'way', 'pathT', 'fuseMark', 'raised'];
+var ENEMY_SKIP = ['mesh', 'act', 'dead', 'bad', 'hop', 'way', 'pathT', 'fuseMark', 'raised'];
 
 // Karakterle birlikte yaşayan, koşudan ayrı bilgi. Seviye ya da ustalık gelirse yeri burası
 function newHero() { return { id: Date.now().toString(36), born: Date.now(), sec: 0 }; }
@@ -126,20 +126,24 @@ function goodSave(s) {
 function takeSave(s) {
   if (!s || SLOTS.indexOf(s.slot) < 0 || !isFinite(s.savedAt)) return;
   var old = saves[s.slot];
-  if (!s.empty && !goodSave(s)) s = { slot: s.slot, savedAt: s.savedAt, bad: true };
+  if (!s.empty && !goodSave(s)) { s = { slot: s.slot, savedAt: s.savedAt, bad: true }; LOG.warn('kayıt', 'Okunamayan kayıt: ' + s.slot); }
   if (!old || (old.bad && !s.bad) || (!!old.bad === !!s.bad && s.savedAt > old.savedAt)) saves[s.slot] = s;
 }
 function usable(slot) { var s = saves[slot]; return s && !s.empty && !s.bad ? s : null; }
 
 // sync: hemen localStorage'a da yaz. done(oldu mu)
 function writeSave(s, sync, done) {
+  if (!s.empty && !goodSave(s)) { LOG.error('kayıt', 'Bozuk koşu kaydedilmedi, eski kayıt duruyor: ' + s.slot); if (done) done(false); return; }
   saves[s.slot] = s;
   var kept = (sync || !saveDb || saveBusy) && depo.setItem('ashcrypt_kayit_' + s.slot, JSON.stringify(s));
   if (kept && done) done(true);
   saveQueue[s.slot] = { s: s, kept: kept, done: kept ? null : done };
   flushSaves();
 }
-function saveDone(q, ok) { saveFailed = !ok; if (q.done) q.done(ok); }
+function saveDone(q, ok) {
+  if (!ok && !saveFailed) { LOG.error('kayıt', 'Hiçbir depoya yazılamadı'); if (state.phase === 'playing') showBanner('Koşun kaydedilemiyor. Sekmeyi kapatma.'); }
+  saveFailed = !ok; if (q.done) q.done(ok);
+}
 function flushSaves() {
   if (saveBusy) return;
   var slot = Object.keys(saveQueue)[0]; if (!slot) return;
@@ -147,27 +151,27 @@ function flushSaves() {
   if (!saveDb) { if (savesOpen || q.kept) { delete saveQueue[slot]; saveDone(q, q.kept); flushSaves(); } return; }
   delete saveQueue[slot]; saveBusy = true;
   saveDb.saves.put(q.s).then(function () { return true; }, function (err) {
-    console.warn('Kayıt Dexie\'ye yazılamadı', err);
+    LOG.warn('kayıt', 'Dexie\'ye yazılamadı, localStorage deneniyor', err);
     return q.kept || depo.setItem('ashcrypt_kayit_' + slot, JSON.stringify(q.s));
   }).then(function (ok) { saveBusy = false; saveDone(q, ok); flushSaves(); });
 }
 
 // Dexie sayfa açıldıktan sonra yüklenir: gelmezse ya da takılırsa oyun beklemez
 function openSaves() {
-  SLOTS.forEach(function (slot) { try { takeSave(JSON.parse(depo.getItem('ashcrypt_kayit_' + slot))); } catch (err) { console.warn(err); } });
+  SLOTS.forEach(function (slot) { try { takeSave(JSON.parse(depo.getItem('ashcrypt_kayit_' + slot))); } catch (err) { LOG.warn('kayıt', 'localStorage kaydı okunamadı: ' + slot, err); } });
   function ready() { if (!savesOpen) { savesOpen = true; savesWaiting.splice(0).forEach(function (fn) { fn(); }); } flushSaves(); paintMenu(); }
-  function failed(err) { console.warn('Dexie açılamadı, kayıtlar localStorage\'da', err); ready(); }
+  function failed(err) { LOG.warn('kayıt', 'Dexie açılamadı, kayıtlar localStorage\'da', err && err.type === 'error' ? 'dosya gelmedi' : err); ready(); }
   var js = document.createElement('script');
   js.src = DEXIE_URL; js.onerror = failed;
   js.onload = function () {
     try {
       var db = new window.Dexie('ashcrypt');
       db.version(1).stores({ saves: '&slot' });
-      db.saves.toArray().then(function (rows) { rows.forEach(takeSave); saveDb = db; ready(); }).catch(failed);
+      db.saves.toArray().then(function (rows) { rows.forEach(takeSave); saveDb = db; LOG.info('kayıt', 'Dexie açık', SLOTS.filter(usable).join(', ') || 'kayıt yok'); ready(); }).catch(failed);
     } catch (err) { failed(err); }
   };
   document.head.appendChild(js);
-  setTimeout(ready, 6000);
+  setTimeout(function () { if (!savesOpen) { LOG.warn('kayıt', 'Dexie 6 saniyede açılmadı'); ready(); } }, 6000);
 }
 
 /* ---------- Otomatik kayıt ---------- */
@@ -204,7 +208,7 @@ function resumeRun(slot) {
     if (s.run.choosing && state.stairs) openMutatorScreen(s.run.curses);
     lastTime = performance.now();
   } catch (err) {
-    console.error(err);
+    LOG.error('kayıt', 'Kayıt açılamadı: ' + slot, err);
     saves[slot] = { slot: slot, savedAt: s.savedAt, bad: true };
     goMenu(); showSaves('start-screen', 'Bu kayıt okunamadı.');
   }
@@ -265,7 +269,7 @@ function paintSaves(note) {
     text.innerHTML = '<b>' + SLOT_NAME[slot] + '</b><span></span>';
     text.lastChild.textContent = s ? floorText(s) + ' · Can ' + Math.ceil(s.player.hp) + ' · ' + s.run.gold + ' altın · ' + ago(s.savedAt) : bad ? 'Bu kayıt okunamıyor' : 'Boş';
     if (live && slot !== 'auto') saveBtn(btns, s || bad ? 'Üstüne yaz' : 'Kaydet', s || bad, function () {
-      writeSave(snapshot(slot), true, function (ok) { if (!saveEl('save-screen').classList.contains('hidden')) paintSaves(ok ? SLOT_NAME[slot] + ' yazıldı.' : ''); });
+      writeSave(snapshot(slot), true, function (ok) { if (!saveEl('save-screen').classList.contains('hidden')) paintSaves(ok ? SLOT_NAME[slot] + ' yazıldı.' : saveFailed ? '' : 'Bu kayıt yazılamadı.'); });
     });
     if (s && !(live && slot === 'auto')) saveBtn(btns, 'Yükle', live || (slot !== 'auto' && usable('auto')), function () { resumeRun(slot); });
     if ((s || bad) && slot !== 'auto') saveBtn(btns, 'Sil', true, function () {

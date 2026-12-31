@@ -6,11 +6,135 @@
 var lastTime = performance.now();
 var minimapAccum = 0, lastRaw = lastTime;
 
+// Bir düşmanın bir karesi
+function stepEnemy(e, dt, st, mutSpd) {
+  if (!isFinite(e.x + e.z + e.hp)) throw new Error('Düşmanın yeri ya da canı sayı değil');
+  var vis = hasLineOfSight(player.x, player.z, e.x, e.z, st.torchRadius);
+  e.mesh.visible = vis;
+  if (vis) {
+    var nd = Math.hypot(e.x - player.x, e.z - player.z), at = e.act;
+    e.mesh.position.set(e.x, (e.hop || 0) - (e.rise || 0) * 1.9, e.z); e.near = lerp(e.near || 0, nd < e.aggroRange ? 1 : 0, Math.min(1, dt * 3));
+    animRig(e.mesh, e.x, e.z, dt, state.time, { fuse: e.fuseTimer > 0 ? 1 - e.fuseTimer / e.fuseDur : 0, near: e.near, wail: at && at.raise && !at.done, open: at || e.stun > 0 });
+    if (e.elite) eliteGlow(e, dt);
+    if (e.type === 'bone_archer') e.mesh.userData.rig.mat.uniforms.uEm.value = at && !at.done ? Math.min(1, at.t / at.wind * 1.6) : 0; // kirişteki ok ucu karanlıkta görünür
+  }
+
+  if (e.burnTimer > 0) {
+    e.burnTimer -= dt;
+    rawDamage(e, e.burnDps * dt);
+    if (e.dead) return;
+  }
+  // Şişkinin fitili sersemlese de görüşten çıksa da işler; halka hep bedenin altında
+  if (e.fuseTimer > 0) {
+    e.fuseTimer -= dt; moveMark(e.fuseMark, e.x, e.z);
+    if (e.fuseTimer <= 0) { e.burst = true; killEnemy(e); return; }
+  }
+  if (e.rise > 0) e.rise = Math.max(0, e.rise - dt / 0.7);
+  if (e.stun > 0) { e.stun -= dt; cancelAttack(e); return; }
+
+  var edx = player.x - e.x, edz = player.z - e.z;
+  var dist = Math.hypot(edx, edz) || 0.01; edx /= dist; edz /= dist;
+
+  if (e === state.boss && vis) {
+    document.getElementById('boss-bar-wrap').style.display = 'block';
+    document.getElementById('boss-hp-num').textContent = Math.max(0, Math.ceil(e.hp)) + ' / ' + e.maxHp;
+    document.getElementById('boss-hp-fill').style.width = Math.max(0, (e.hp / e.maxHp) * 100) + '%';
+    if (e.phase === 2) {
+      var emRing = e.mesh.getObjectByName('bossEmbers');
+      if (emRing) { emRing.visible = true; emRing.rotation.y += dt * 3.2; }
+    }
+  }
+
+  // Köşeyi dönünce hemen unutmaz: son görüşten sonra HUNT_SEC boyunca peşinden gelir
+  if (vis && dist <= e.aggroRange) e.hunt = HUNT_SEC; else e.hunt -= dt;
+  if (e.act) stepAttack(e, dt);
+  else if (e.hunt > 0) {
+    e.rotY = Math.atan2(edx, edz);
+    if (e.cd > 0) e.cd -= dt * (e.isBoss && e.phase === 2 ? 1.5 : 1.0);
+    var spd = e.moveSpeed * mutSpd;
+    if (e.type === 'bloat_zombie') zombieAI(e, dist, spd, dt);
+    else if (e.type === 'bone_archer') archerAI(e, dist, edx, edz, vis, spd, dt);
+    else if (e.type === 'crawler') crawlerAI(e, dist, edx, edz, vis, spd, dt);
+    else if (e.type === 'lid_bearer') lidAI(e, dist, edx, edz, vis, spd, dt);
+    else if (e.type === 'mourner') mournerAI(e, dist, edx, edz, vis, spd, dt);
+    else if (e.isBoss) bossAI(e, dist, edx, edz, vis, spd, dt);
+    else skeletonAI(e, dist, edx, edz, vis, spd, dt);
+  }
+  if (e.isBoss && !e.hop && dist < 1.4 && player.dashTimer <= 0) moveWithSlide(player, edx * (1.4 - dist) * Math.min(1, dt * 10), edz * (1.4 - dist) * Math.min(1, dt * 10), 0.42); // gardiyanın içinden yürünmez
+  e.mesh.rotation.y = e.rotY;
+  e.mesh.position.set(e.x, e.hop || 0, e.z);
+}
+
+// Mermi bir şeye değdiyse ya da ömrü bittiyse true
+function stepProjectile(pr, dt) {
+  pr.life -= dt;
+  pr.x += pr.vx * dt;
+  pr.z += pr.vz * dt;
+  pr.mesh.position.set(pr.x, 1.1, pr.z);
+  trailProjectile(pr, dt);
+  var hit = pr.life <= 0 || isBlocked(pr.x, pr.z, 0.2);
+
+  if (!hit && pr.fromPlayer) {
+    if (!pr.barrel) smashBarrelsNear(pr.x, pr.z, 0.9);
+    for (var pe = state.enemies.length - 1; pe >= 0; pe--) {
+      var te = state.enemies[pe];
+      if (te.dead) continue;
+      if (Math.hypot(te.x - pr.x, te.z - pr.z) < (te.isBoss ? 1.1 : 0.65)) {
+        if (!pr.barrel) { damageEnemy(te, pr.dmg, pr.isCrit, pr.vx * 0.05, pr.vz * 0.05, 0); train('staff', 1); }
+        hit = true; break;
+      }
+    }
+  } else if (!hit && !pr.fromPlayer) {
+    if (Math.hypot(player.x - pr.x, player.z - pr.z) < 0.65) {
+      damagePlayer(pr.dmg, pr.by);
+      hit = true;
+    }
+  }
+  if (hit) { if (pr.barrel) barrelHit(pr); else { projectileHitFx(pr); AudioSys.play(pr.mesh.userData.kind === 'arrow' ? 'arrowHit' : 'boltHit', { x: pr.x, z: pr.z }); } }
+  return hit;
+}
+function stepProjectiles(dt) {
+  for (var pi = state.projectiles.length - 1; pi >= 0; pi--) {
+    var pr = state.projectiles[pi], hit = true; // hata veren mermi de söner
+    try { hit = stepProjectile(pr, dt); } catch (err) { LOG.error('mermi', 'Karede hata', err); }
+    if (hit) { worldGroup.remove(pr.mesh); state.projectiles.splice(pi, 1); }
+  }
+}
+
+// Alev izi
+function stepHazards(dt) {
+  for (var hi = state.hazards.length - 1; hi >= 0; hi--) {
+    var hz = state.hazards[hi];
+    hz.life -= dt;
+    for (var he = state.enemies.length - 1; he >= 0; he--) {
+      var hen = state.enemies[he];
+      if (Math.hypot(hen.x - hz.x, hen.z - hz.z) < hz.r) {
+        rawDamage(hen, hz.dps * dt);
+      }
+    }
+    if (hz.life <= 0) state.hazards.splice(hi, 1);
+  }
+}
+
+// Yerdeki eşyalar ve sunaklar: görünürlük, salınma
+function stepThings(dt, st) {
+  for (var li = 0; li < state.loots.length; li++) {
+    var lt = state.loots[li];
+    lt.mesh.visible = hasLineOfSight(player.x, player.z, lt.x, lt.z, st.torchRadius);
+    var li3 = lt.mesh.getObjectByName('item'); li3.rotation.y += dt * 1.6; li3.position.y = 0.85 + Math.sin(state.time * 2.4 + li) * 0.08;
+  }
+  for (var shi = 0; shi < state.shrines.length; shi++) {
+    var sg = state.shrines[shi].mesh.getObjectByName('shrineGem');
+    if (sg && state.shrines[shi].type === 'eye') sg.rotation.set(0.55 + Math.sin(state.time * 0.9) * 0.12, Math.atan2(player.x - state.shrines[shi].x, player.z - state.shrines[shi].z) - 0.62, 0, 'YXZ'); // göz seni izler
+  }
+}
+
 function updatePlaying(dt) {
   if (state.hitStop > 0) {
     state.hitStop -= dt;
     return;
   }
+  if (!isFinite(player.x + player.z + player.hp)) throw new Error('Oyuncunun yeri ya da canı sayı değil');
   state.time += dt;
 
   if (player.atkCd > 0) player.atkCd -= dt;
@@ -176,127 +300,22 @@ function updatePlaying(dt) {
   // Update Enemies & Boss AI
   var mutSpd = state.mutator === 'blood_haste' ? 1.25 : 1.0;
   for (var ei = state.enemies.length - 1; ei >= 0; ei--) {
-    var e = state.enemies[ei];
-    if (e.dead) continue;
-    var vis = hasLineOfSight(player.x, player.z, e.x, e.z, st.torchRadius);
-    e.mesh.visible = vis;
-    if (vis) {
-      var nd = Math.hypot(e.x - player.x, e.z - player.z), at = e.act;
-      e.mesh.position.set(e.x, (e.hop || 0) - (e.rise || 0) * 1.9, e.z); e.near = lerp(e.near || 0, nd < e.aggroRange ? 1 : 0, Math.min(1, dt * 3));
-      animRig(e.mesh, e.x, e.z, dt, state.time, { fuse: e.fuseTimer > 0 ? 1 - e.fuseTimer / e.fuseDur : 0, near: e.near, wail: at && at.raise && !at.done, open: at || e.stun > 0 });
-      if (e.elite) eliteGlow(e, dt);
-      if (e.type === 'bone_archer') e.mesh.userData.rig.mat.uniforms.uEm.value = at && !at.done ? Math.min(1, at.t / at.wind * 1.6) : 0; // kirişteki ok ucu karanlıkta görünür
+    var e = state.enemies[ei]; if (e.dead) continue;
+    try { stepEnemy(e, dt, st, mutSpd); if (e.bad) e.bad = 0; } catch (err) { // bir düşmanın hatası öbürlerini ve oyuncuyu dondurmasın
+      LOG.error('düşman', 'Karede hata: ' + e.type, err);
+      e.bad = (e.bad || 0) + 1; if (e.bad > 5) { LOG.warn('düşman', 'Koşudan çıkarıldı: ' + e.type); dropEnemy(e); }
     }
-
-    if (e.burnTimer > 0) {
-      e.burnTimer -= dt;
-      rawDamage(e, e.burnDps * dt);
-      if (e.dead) continue;
-    }
-    // Şişkinin fitili sersemlese de görüşten çıksa da işler; halka hep bedenin altında
-    if (e.fuseTimer > 0) {
-      e.fuseTimer -= dt; moveMark(e.fuseMark, e.x, e.z);
-      if (e.fuseTimer <= 0) { e.burst = true; killEnemy(e); continue; }
-    }
-    if (e.rise > 0) e.rise = Math.max(0, e.rise - dt / 0.7);
-    if (e.stun > 0) { e.stun -= dt; cancelAttack(e); continue; }
-
-    var edx = player.x - e.x, edz = player.z - e.z;
-    var dist = Math.hypot(edx, edz) || 0.01; edx /= dist; edz /= dist;
-
-    if (e === state.boss && vis) {
-      document.getElementById('boss-bar-wrap').style.display = 'block';
-      document.getElementById('boss-hp-num').textContent = Math.max(0, Math.ceil(e.hp)) + ' / ' + e.maxHp;
-      document.getElementById('boss-hp-fill').style.width = Math.max(0, (e.hp / e.maxHp) * 100) + '%';
-      if (e.phase === 2) {
-        var emRing = e.mesh.getObjectByName('bossEmbers');
-        if (emRing) { emRing.visible = true; emRing.rotation.y += dt * 3.2; }
-      }
-    }
-
-    // Köşeyi dönünce hemen unutmaz: son görüşten sonra HUNT_SEC boyunca peşinden gelir
-    if (vis && dist <= e.aggroRange) e.hunt = HUNT_SEC; else e.hunt -= dt;
-    if (e.act) stepAttack(e, dt);
-    else if (e.hunt > 0) {
-      e.rotY = Math.atan2(edx, edz);
-      if (e.cd > 0) e.cd -= dt * (e.isBoss && e.phase === 2 ? 1.5 : 1.0);
-      var spd = e.moveSpeed * mutSpd;
-      if (e.type === 'bloat_zombie') zombieAI(e, dist, spd, dt);
-      else if (e.type === 'bone_archer') archerAI(e, dist, edx, edz, vis, spd, dt);
-      else if (e.type === 'crawler') crawlerAI(e, dist, edx, edz, vis, spd, dt);
-      else if (e.type === 'lid_bearer') lidAI(e, dist, edx, edz, vis, spd, dt);
-      else if (e.type === 'mourner') mournerAI(e, dist, edx, edz, vis, spd, dt);
-      else if (e.isBoss) bossAI(e, dist, edx, edz, vis, spd, dt);
-      else skeletonAI(e, dist, edx, edz, vis, spd, dt);
-    }
-    if (e.isBoss && !e.hop && dist < 1.4 && player.dashTimer <= 0) moveWithSlide(player, edx * (1.4 - dist) * Math.min(1, dt * 10), edz * (1.4 - dist) * Math.min(1, dt * 10), 0.42); // gardiyanın içinden yürünmez
-    e.mesh.rotation.y = e.rotY;
-    e.mesh.position.set(e.x, e.hop || 0, e.z);
   }
-  stepRisers(dt);
-  separateEnemies(dt);
+  guard('pusu', stepRisers, dt);
+  guard('düşman', separateEnemies, dt);
   processDeaths();
 
-  // Projectiles
-  for (var pi = state.projectiles.length - 1; pi >= 0; pi--) {
-    var pr = state.projectiles[pi];
-    pr.life -= dt;
-    pr.x += pr.vx * dt;
-    pr.z += pr.vz * dt;
-    pr.mesh.position.set(pr.x, 1.1, pr.z);
-    trailProjectile(pr, dt);
-    var hit = pr.life <= 0 || isBlocked(pr.x, pr.z, 0.2);
-
-    if (!hit && pr.fromPlayer) {
-      if (!pr.barrel) smashBarrelsNear(pr.x, pr.z, 0.9);
-      for (var pe = state.enemies.length - 1; pe >= 0; pe--) {
-        var te = state.enemies[pe];
-        if (te.dead) continue;
-        if (Math.hypot(te.x - pr.x, te.z - pr.z) < (te.isBoss ? 1.1 : 0.65)) {
-          if (!pr.barrel) { damageEnemy(te, pr.dmg, pr.isCrit, pr.vx * 0.05, pr.vz * 0.05, 0); train('staff', 1); }
-          hit = true; break;
-        }
-      }
-    } else if (!hit && !pr.fromPlayer) {
-      if (Math.hypot(player.x - pr.x, player.z - pr.z) < 0.65) {
-        damagePlayer(pr.dmg, pr.by);
-        hit = true;
-      }
-    }
-    if (hit) {
-      if (pr.barrel) barrelHit(pr); else { projectileHitFx(pr); AudioSys.play(pr.mesh.userData.kind === 'arrow' ? 'arrowHit' : 'boltHit', { x: pr.x, z: pr.z }); }
-      worldGroup.remove(pr.mesh);
-      state.projectiles.splice(pi, 1);
-    }
-  }
-
-  // Hazards (Flame Trail)
-  for (var hi = state.hazards.length - 1; hi >= 0; hi--) {
-    var hz = state.hazards[hi];
-    hz.life -= dt;
-    for (var he = state.enemies.length - 1; he >= 0; he--) {
-      var hen = state.enemies[he];
-      if (Math.hypot(hen.x - hz.x, hen.z - hz.z) < hz.r) {
-        rawDamage(hen, hz.dps * dt);
-      }
-    }
-    if (hz.life <= 0) state.hazards.splice(hi, 1);
-  }
-  stepCurse(dt);
+  guard('mermi', stepProjectiles, dt);
+  guard('iz', stepHazards, dt);
+  guard('lanet', stepCurse, dt);
   processDeaths();
-
-  // Loots & Shrines Visibility / Bobbing
-  for (var li = 0; li < state.loots.length; li++) {
-    var lt = state.loots[li];
-    lt.mesh.visible = hasLineOfSight(player.x, player.z, lt.x, lt.z, st.torchRadius);
-    var li3 = lt.mesh.getObjectByName('item'); li3.rotation.y += dt * 1.6; li3.position.y = 0.85 + Math.sin(state.time * 2.4 + li) * 0.08;
-  }
-  for (var shi = 0; shi < state.shrines.length; shi++) {
-    var sg = state.shrines[shi].mesh.getObjectByName('shrineGem');
-    if (sg && state.shrines[shi].type === 'eye') sg.rotation.set(0.55 + Math.sin(state.time * 0.9) * 0.12, Math.atan2(player.x - state.shrines[shi].x, player.z - state.shrines[shi].z) - 0.62, 0, 'YXZ'); // göz seni izler
-  }
-
-  updateInteractCard();
+  guard('eşya', stepThings, dt, st);
+  guard('kart', updateInteractCard);
 
   // Camera Follow + Directional Shake
   var sx = 0, sz = 0;
@@ -307,10 +326,10 @@ function updatePlaying(dt) {
   }
   camera.position.set(player.x + CAM_OFFSET.x + sx, CAM_OFFSET.y, player.z + CAM_OFFSET.z + sz);
   camera.lookAt(player.x + sx, 0.5, player.z + sz);
-  ART.frame(dt, st.torchRadius);
+  guard('görsel', ART.frame, dt, st.torchRadius);
 
   minimapAccum += dt;
-  if (minimapAccum > 0.12) { minimapAccum = 0; updateMinimap(); updateGoal(); }
+  if (minimapAccum > 0.12) { minimapAccum = 0; guard('harita', updateMinimap); guard('hedef', updateGoal); guard('kat', checkExit); }
 }
 
 // Müziğe durumu bildirir: yakındaki uyanık düşman, gardiyan, en yakın ateş, can
@@ -335,21 +354,27 @@ function animate(now) {
   var dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
+  if (now - lastRaw > 1500 && state.phase === 'playing') LOG.warn('kare', 'Oyun bir saniyeden uzun takıldı');
   if (state.phase === 'playing') {
-    updatePlaying(dt);
+    if (guard('oyun', updatePlaying, dt) >= FAULT_FRAMES) broke('oyun');
     watchFrameTime(now - lastRaw);
   } else if (state.phase === 'menu') {
-    titleFrame(dt, now);
+    guard('menü', titleFrame, dt, now);
   } else if (state.phase === 'gameover') {
-    endFrame(dt);
+    guard('bitiş', endFrame, dt);
   }
   lastRaw = now;
-  saveTick(dt);
-  audioFrame(dt);
+  if (!faults.oyun) guard('kayıt', saveTick, dt); // bozuk karenin durumu sağlam kaydın üstüne yazılmasın
+  if (!audioOff && guard('ses', audioFrame, dt) >= FAULT_FRAMES) { audioOff = true; LOG.warn('ses', 'Müzik kapatıldı'); }
+  if (guard('çizim', drawFrame, dt) === FAULT_FRAMES) broke('çizim');
+}
+var FAULT_FRAMES = 30, audioOff = false; // üst üste bu kadar kare bozulursa koşu durur
+function drawFrame(dt) {
   POST.comp.uniforms.hurt.value = hurtLevel(dt);
   renderer.info.reset();
   POST.render();
 }
+document.addEventListener('visibilitychange', function () { lastRaw = performance.now(); }); // arka planda geçen süre takılma sayılmaz
 
 window.addEventListener('resize', updateCameraProjection);
 

@@ -201,7 +201,7 @@ var KIND_TIP = {
   mourner: 'Ağıtçı ölüleri kaldırır. Önce ona koş, vurunca susar.',
   elite: 'Közle parlayan seçkindir. Art arda iki kez saldırır, iyi eşya bırakır.'
 }, seenKind = {};
-try { seenKind = JSON.parse(depo.getItem('ashcrypt_turler')) || {}; } catch (er) {}
+try { seenKind = JSON.parse(depo.getItem('ashcrypt_turler')) || {}; } catch (er) { LOG.warn('arayüz', 'Görülen düşmanlar okunamadı', er); }
 function kindTip() {
   for (var i = 0; i < state.enemies.length; i++) {
     var e = state.enemies[i], t = e.elite && seenKind[e.type] === true ? 'elite' : e.type; if (!e.mesh.visible || e.dead || !KIND_TIP[t] || seenKind[t] === true) continue;

@@ -26,9 +26,10 @@ function gfxScale() {
 function applyGfx(mode) {
   GFX.mode = GFX_LABEL[mode] ? mode : 'auto'; GFX.n = GFX.sum = GFX.good = 0; GFX.cap = 7; GFX.i = ('ontouchstart' in window) ? 2 : 6;
   GFX.level = GFX.mode === 'high' ? 2 : GFX.mode === 'medium' ? 1 : GFX.mode === 'low' ? 0 : 2;
+  LOG.info('görüntü', 'Ayar: ' + GFX.mode);
   updateCameraProjection();
 }
-function gfxStep(d) { GFX.i = Math.max(0, Math.min(GFX.cap, GFX.i + d)); GFX.level = GFX.i > 2 ? 2 : GFX.i > 0 ? 1 : 0; GFX.n = GFX.sum = GFX.good = 0; updateCameraProjection(); }
+function gfxStep(d) { GFX.i = Math.max(0, Math.min(GFX.cap, GFX.i + d)); GFX.level = GFX.i > 2 ? 2 : GFX.i > 0 ? 1 : 0; GFX.n = GFX.sum = GFX.good = 0; LOG.info('görüntü', 'Otomatik basamak ' + GFX.i); updateCameraProjection(); }
 function watchFrameTime(ms) {
   if (GFX.mode !== 'auto' || ms > 400) return;
   GFX.sum += ms; if (++GFX.n < 45) return;
@@ -54,3 +55,16 @@ function updateCameraProjection() {
   renderer.setPixelRatio(s); renderer.setSize(w, h);
   if (POST) { POST.resize(w, h, s); POST.bloom = GFX.level > 0; var tp = GFX.level === 2 ? 7 : 5; if (POST.comp.defines.OUT !== tp) { POST.comp.defines.OUT = tp; POST.comp.needsUpdate = true; } U.uPx.value = frustumSize / (h * s); }
 }
+
+// Ekran kartı bağlantısı kopabilir (telefonda arka plana atılan sekme, sürücü çökmesi). Three.js geri gelince sahneyi kendisi yeniden yükler
+canvas.addEventListener('webglcontextlost', function () {
+  LOG.error('görüntü', 'Ekran kartı bağlantısı koptu');
+  setPause(true); // evre değişince otomatik kayıt yazılır
+  showFault('Fener söndü', 'Ekran kartı bağlantısı koptu. Birazdan kendiliğinden dönebilir. Dönmezse sayfayı yenile, koşun kayıtlı.', false);
+});
+canvas.addEventListener('webglcontextrestored', function () {
+  LOG.info('görüntü', 'Ekran kartı bağlantısı geri geldi');
+  document.getElementById('fault-screen').classList.add('hidden');
+  var back = { menu: 'start-screen', paused: 'pause-screen', mutator: 'mutator-screen', gameover: 'end-screen' }[state.phase]; if (back) showScreen(back);
+  updateCameraProjection();
+});

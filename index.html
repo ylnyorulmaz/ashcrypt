@@ -18,8 +18,8 @@
   import * as THREE from 'three';
   window.THREE = THREE;
 </script>
-<link rel="stylesheet" href="css/yerlesim.css?v=3">
-<link rel="stylesheet" href="css/zifir.css?v=3">
+<link rel="stylesheet" href="css/yerlesim.css?v=4">
+<link rel="stylesheet" href="css/zifir.css?v=4">
 </head>
 <body>
 <!-- Simge takımı: tek renk + kesikler -->
@@ -58,8 +58,9 @@
 <div id="joystick-base"><div id="joystick-knob"></div></div>
 
 <div id="error-banner">
-  <h2>WebGL Başlatılamadı</h2>
-  <p id="error-msg">Tarayıcınız veya cihazınız 3D hızlandırmayı desteklemiyor olabilir.</p>
+  <h2>Oyun açılamadı</h2>
+  <p id="error-msg">Tarayıcın ya da cihazın 3D çizimi desteklemiyor olabilir.</p>
+  <button class="primary-btn secondary" type="button" onclick="location.reload()">Sayfayı yenile</button>
 </div>
 
 <div id="fx-layer"></div>
@@ -244,6 +245,20 @@
   </div>
 </div>
 
+<!-- Koşu sürdürülemezse -->
+<div class="overlay-screen hidden" id="fault-screen">
+  <div class="sheet">
+    <div class="game-title" id="fault-title">Fener söndü</div>
+    <div class="game-sub" id="fault-sub"></div>
+    <div class="btn-stack">
+      <button class="primary-btn" id="fault-resume">Kaldığın yerden devam</button>
+      <button class="primary-btn secondary" id="fault-reload">Sayfayı yenile</button>
+      <button class="primary-btn secondary" id="fault-menu">Ana Menü</button>
+      <button class="gfx-btn fb-btn" type="button">Geri bildirim</button>
+    </div>
+  </div>
+</div>
+
 <!-- Geri bildirim: kendiliğinden hiçbir şey göndermez, oyuncunun e-posta uygulamasını açar ya da metni kopyalar -->
 <div class="overlay-screen hidden" id="feedback-screen">
   <div class="sheet">
@@ -261,26 +276,26 @@
 </div>
 
 <!-- Sıra önemlidir: dosyalar aynı genel alanı paylaşır, sonraki öncekini kullanır. Yayına giren her değişiklikte v sayısını artır. -->
-<script defer src="js/hata.js?v=3"></script>
-<script defer src="js/depo.js?v=3"></script>
-<script defer src="js/denge.js?v=3"></script>
-<script defer src="js/ses.js?v=3"></script>
-<script defer src="js/sahne.js?v=3"></script>
-<script defer src="js/durum.js?v=3"></script>
-<script defer src="js/sanat.js?v=3"></script>
-<script defer src="js/mahzen.js?v=3"></script>
-<script defer src="js/karakter.js?v=3"></script>
-<script defer src="js/efekt.js?v=3"></script>
-<script defer src="js/kopru.js?v=3"></script>
-<script defer src="js/harita.js?v=3"></script>
-<script defer src="js/kat.js?v=3"></script>
-<script defer src="js/dusman.js?v=3"></script>
-<script defer src="js/dovus.js?v=3"></script>
-<script defer src="js/alet.js?v=3"></script>
-<script defer src="js/arayuz.js?v=3"></script>
-<script defer src="js/girdi.js?v=3"></script>
-<script defer src="js/akis.js?v=3"></script>
-<script defer src="js/dongu.js?v=3"></script>
-<script defer src="js/kayit.js?v=3"></script>
+<script defer src="js/hata.js?v=4"></script>
+<script defer src="js/depo.js?v=4"></script>
+<script defer src="js/denge.js?v=4"></script>
+<script defer src="js/ses.js?v=4"></script>
+<script defer src="js/sahne.js?v=4"></script>
+<script defer src="js/durum.js?v=4"></script>
+<script defer src="js/sanat.js?v=4"></script>
+<script defer src="js/mahzen.js?v=4"></script>
+<script defer src="js/karakter.js?v=4"></script>
+<script defer src="js/efekt.js?v=4"></script>
+<script defer src="js/kopru.js?v=4"></script>
+<script defer src="js/harita.js?v=4"></script>
+<script defer src="js/kat.js?v=4"></script>
+<script defer src="js/dusman.js?v=4"></script>
+<script defer src="js/dovus.js?v=4"></script>
+<script defer src="js/alet.js?v=4"></script>
+<script defer src="js/arayuz.js?v=4"></script>
+<script defer src="js/girdi.js?v=4"></script>
+<script defer src="js/akis.js?v=4"></script>
+<script defer src="js/dongu.js?v=4"></script>
+<script defer src="js/kayit.js?v=4"></script>
 </body>
 </html>

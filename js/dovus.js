@@ -125,7 +125,33 @@ function rawDamage(e, amount) {
   if (e.hp <= 0) killEnemy(e);
 }
 function processDeaths() {
-  while (deadQueue.length) finishDeath(deadQueue.shift());
+  while (deadQueue.length) {
+    var e = deadQueue.shift();
+    try { finishDeath(e); } catch (err) { // yarım kalan ölüm bedeni sahnede bırakmasın; merdiveni checkExit açar
+      LOG.error('dövüş', 'Ölüm yarım kaldı: ' + e.type, err); dropEnemy(e);
+    }
+  }
+}
+// Bozulan düşmanı koşudan çıkarır, koşu sürer
+function dropEnemy(e) {
+  var i = state.enemies.indexOf(e); e.dead = true;
+  if (i >= 0) state.enemies.splice(i, 1);
+  if (e.mesh) worldGroup.remove(e.mesh);
+  if (e.act && e.act.marks) e.act.marks.forEach(function (m) { m.fx.l = 0; });
+  if (e === state.boss) { state.boss = null; document.getElementById('boss-bar-wrap').style.display = 'none'; }
+}
+// Merdiveni tutan düşünce: son katta koşu kazanılır, üst katlarda merdiven açılır
+function leaveFloor(x, z) {
+  if (state.mode !== 'endless' && state.floor >= state.maxFloors) { endGame(true); return; }
+  var sp = [[0, -1.5], [-1.5, 0], [1.5, 0], [0, 1.5]].filter(function (o) { return !isBlocked(x + o[0], z + o[1], 0.6); })[0] || [0, 0]; // dar koridorda duvara açılmasın
+  spawnStairs(x + sp[0], z + sp[1]);
+}
+// Hangi hata olursa olsun kat çıkışsız kalmasın
+function checkExit() {
+  if (state.boss || state.stairs || state.phase !== 'playing') return;
+  var r = state.rooms[state.rooms.length - 1];
+  LOG.warn('kat', 'Merdiveni tutan yok, çıkış açılıyor');
+  leaveFloor(r.cx * TILE_SIZE, r.cz * TILE_SIZE);
 }
 
 function finishDeath(e) {
@@ -167,12 +193,8 @@ function finishDeath(e) {
     state.boss = null;
     document.getElementById('boss-bar-wrap').style.display = 'none';
     spawnLoot(e.x, e.z, true);
-    if (state.mode !== 'endless' && state.floor >= state.maxFloors) {
-      endGame(true);
-    } else {
-      var sp = [[0, -1.5], [-1.5, 0], [1.5, 0], [0, 1.5]].filter(function (o) { return !isBlocked(e.x + o[0], e.z + o[1], 0.6); })[0] || [0, 0]; // dar koridorda duvara açılmasın
-      spawnStairs(e.x + sp[0], e.z + sp[1]);
-    }
+    LOG.info('kat', 'Merdiveni tutan düştü: ' + e.type);
+    leaveFloor(e.x, e.z);
   } else if (e.elite || Math.random() < (state.mutator === 'treasure_curse' ? 0.38 : 0.24)) {
     spawnLoot(e.x, e.z, e.elite && Math.random() < 0.35);
   }

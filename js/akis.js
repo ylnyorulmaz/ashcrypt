@@ -27,6 +27,8 @@ function setPause(paused) {
 // hero: aynı karakterle yeni koşu
 function startRun(mode, save, hero) {
   AudioSys.start();
+  LOG.info('koşu', (save ? 'Kayıttan: ' : 'Başladı: ') + (mode || 'quick') + (save ? ', kat ' + save.run.floor : ''));
+  faults = {};
   state.mode = mode || 'quick';
   state.maxFloors = mode === 'quick' ? 2 : (mode === 'standard' ? 4 : 999);
   state.floor = 1;
@@ -45,7 +47,7 @@ function startRun(mode, save, hero) {
   resetPlayer();
   player.rotY = 0.35; // yüzü kameraya
   if (save) placeSave(save);
-  else { state.hero = hero || newHero(); buildFloor(); }
+  else { state.hero = hero || newHero(); makeFloor(); }
   resetHeroLook();
 
   document.getElementById('start-screen').classList.add('hidden');
@@ -53,9 +55,38 @@ function startRun(mode, save, hero) {
   document.getElementById('pause-screen').classList.add('hidden');
   document.getElementById('end-screen').classList.add('hidden');
   document.getElementById('save-screen').classList.add('hidden');
+  document.getElementById('fault-screen').classList.add('hidden');
   document.getElementById('hud').style.display = 'block';
   paintHeld();
 }
+
+// Üretim nadir bir yerleşimde hata verirse başka bir yerleşimle yeniden dener
+function makeFloor() {
+  for (var i = 1; ; i++) {
+    try { buildFloor(); LOG.info('kat', 'Kat ' + state.floor + ' kuruldu', state.rooms.length + ' oda, ' + state.enemies.length + ' düşman' + (state.mutator ? ', ' + state.mutator : '')); return; }
+    catch (err) { LOG.error('kat', 'Kat ' + state.floor + ' kurulamadı, deneme ' + i, err); if (i === 3) { broke('kat'); throw err; } }
+  }
+}
+
+/* ---------- Koşu sürdürülemezse ----------
+   Oyun durur, kaydı bozmaz, oyuncuya sakin bir ekran ve çıkış yolu verir. */
+function showFault(title, sub, canResume) {
+  endJoystick();
+  document.querySelectorAll('.overlay-screen').forEach(function (el) { el.classList.add('hidden'); });
+  document.getElementById('fault-title').textContent = title; document.getElementById('fault-sub').textContent = sub;
+  document.getElementById('fault-resume').style.display = canResume ? '' : 'none';
+  showScreen('fault-screen');
+}
+function broke(part) {
+  if (state.phase === 'broken') return;
+  state.phase = 'broken'; state.outcome = 'Hata: ' + part; // bu evrede ne oyun ilerler ne kayıt yazılır
+  LOG.error('oyun', 'Koşu durduruldu: ' + part); LOG.flush();
+  var ok = !!usable('auto');
+  showFault('Fener söndü', ok ? 'Oyun bir hatada takıldı. Koşun birkaç saniye önceki yerinden kayıtlı.' : 'Oyun bir hatada takıldı. Bunu bize yazarsan düzeltiriz.', ok);
+}
+document.getElementById('fault-resume').addEventListener('click', function () { resumeRun('auto'); });
+document.getElementById('fault-reload').addEventListener('click', function () { location.reload(); });
+document.getElementById('fault-menu').addEventListener('click', goMenu);
 
 function openMutatorScreen(ids) {
   state.phase = 'mutator';
@@ -77,7 +108,8 @@ function openMutatorScreen(ids) {
         state.phase = 'playing';
         AudioSys.play('descend');
         document.getElementById('mutator-screen').classList.add('hidden');
-        buildFloor();
+        LOG.info('koşu', 'Lanet: ' + m.id);
+        makeFloor();
         recalcPlayerStats(false);
         lastTime = performance.now();
       };
@@ -91,6 +123,7 @@ function openMutatorScreen(ids) {
 function endGame(victory) {
   state.phase = 'gameover';
   state.outcome = victory ? 'Sağ çıktı' : 'Düştü' + (state.killedBy ? ', öldüren: ' + state.killedBy : '');
+  LOG.info('koşu', state.outcome, 'kat ' + state.floor + ', skor ' + state.score);
   if (!victory) { heroFall(); AudioSys.play('heroDeath'); }
   setTimeout(function () { if (state.phase === 'gameover') AudioSys.play(victory ? 'win' : 'lose'); }, victory ? 900 : 1300);
   endJoystick();
@@ -155,6 +188,7 @@ function goMenu() {
   document.getElementById('pause-screen').classList.add('hidden');
   document.getElementById('hud').style.display = 'none';
   document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('fault-screen').classList.add('hidden');
   showScreen('start-screen');
 }
 document.getElementById('quit-btn').addEventListener('click', goMenu);
@@ -180,6 +214,7 @@ function feedbackInfo() {
   }
   L.push('Ekran: ' + window.innerWidth + 'x' + window.innerHeight + ' (x' + Math.round(window.devicePixelRatio * 100) / 100 + '), görüntü ' + GFX_LABEL[GFX.mode] + ', parlaklık ' + LUM_LABEL[lumI]);
   L.push('Tarayıcı: ' + navigator.userAgent);
+  var log = LOG.tail(600); if (log) L.push('Son hatalar:\n' + log); // oyuncu göndermeden önce hepsini ekranda görür
   return L.join('\n');
 }
 function feedbackBody() { return fbText.value.trim() + '\n\n' + document.getElementById('fb-info').textContent; }
@@ -200,7 +235,7 @@ function copyFeedback() {
   function done(ok) { btn.textContent = ok ? 'Kopyalandı' : 'Kopyalanamadı'; }
   function old() { // güvenli bağlantı yoksa (dosyadan açılınca) pano arayüzü çalışmaz
     var a = document.createElement('textarea'), ok = false; a.value = t; a.style.cssText = 'position:fixed;opacity:0;user-select:text;-webkit-user-select:text'; fbScreen.appendChild(a); a.select();
-    try { ok = document.execCommand('copy'); } catch (err) { /* kopyalanamadı */ }
+    try { ok = document.execCommand('copy'); } catch (err) { LOG.warn('geri bildirim', 'Kopyalanamadı', err); }
     a.remove(); done(ok);
   }
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { done(true); }, old); else old();
