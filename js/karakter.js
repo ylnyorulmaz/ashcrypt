@@ -225,6 +225,19 @@ var ENEMY_DEFS = {
     ['armR', 'torso', [0.20, 0.55, 0.13], function (S) { thinArm(S, 0.98); strip(S, 0.0, -0.42, -0.04, 0.04, 0.34, 9); }],
     ['weapon', 'armR', [0, -0.96, 0.03], function (S) { S.base = mat4(0, 0, 0, 0, -Math.PI / 2, 0); S.add(extr(polyShape([[-0.03, 0.06], [0.03, 0.06], [0.045, 0.30], [0.085, 0.36], [0.075, 0.62], [0.10, 0.74], [0.02, 0.88], [-0.045, 0.70], [-0.035, 0.40]]), 0.02, 0), 0x6e5a4a, mat4(0, 0, -0.01), MET); S.add(cyl(0.02, 0.024, 0.2, 5), PAL.woodDk, mat4(0, 0, 0), K2); S.base = null; }]
   ],
+  // Savrulan: Kefenliden küçük; sırtındaki çözülmüş sargı koşarken savrulur
+  rag_runner: [
+    ['legL', 0, [-0.10, 0.78, 0], thinLeg], ['legR', 0, [0.10, 0.78, 0], thinLeg],
+    ['torso', 0, [0, 0.78, 0], function (S) {
+      S.add(tube([[0, -0.04, 0], [0, 0.16, 0.02], [0, 0.36, 0.03], [0, 0.50, 0.02]], [[0.12, 0.09], [0.10, 0.08], [0.14, 0.10], [0.05, 0.05]], 8), PAL.skin, null, sm({ g: PAL.skinDk }));
+      S.add(drape({ r0: 0.12, r1: 0.22, h: 0.62, seed: 44, torn: 0.7, fold: 0.16, nf: 5 }), PAL.linen, mat4(0, 0.02, 0), sm({ g: PAL.linenDk, w: 0.45 }));
+    }],
+    ['cape', 'torso', [0, 0.48, -0.04], function (S) { S.add(drape({ r0: 0.08, r1: 0.20, h: 1.15, arc: 1.2, seg: 10, rows: 7, seed: 48, torn: 0.55, fold: 0.14, nf: 4 }), 0x8a7d68, null, sm({ g: PAL.linenDk, w: function (x, y) { return Math.max(0, -y) * 0.5; } })); }],
+    ['head', 'torso', [0, 0.52, 0.06], function (S) { deadFace(S, 0.92, true); }],
+    ['armL', 'torso', [-0.16, 0.42, 0.04], function (S) { thinArm(S, 0.82); }],
+    ['armR', 'torso', [0.16, 0.42, 0.04], function (S) { thinArm(S, 0.80); }],
+    ['weapon', 'armR', [0, -0.78, 0.02], function (S) { S.add(tube([[0, 0.02, 0], [0.01, -0.22, 0.02], [0, -0.40, 0]], [0.018, 0.014, 0.006], 4), PAL.boneDk, null, SM); }]
+  ],
   // Kör Okçu: başında çuval, sesle nişan alır; okunun ucu karanlıkta kızarır
   bone_archer: [
     ['legL', 0, [-0.10, 0.92, 0], thinLeg], ['legR', 0, [0.10, 0.92, 0], thinLeg],
@@ -328,7 +341,7 @@ ENEMY_DEFS.mourner = [
   ['armR', 'torso', [0.18, 0.64, 0.05], function (S) { thinArm(S, 0.86, null, 0.6); strip(S, 0, -0.34, -0.02, 0.05, 0.44, 23, 0x5b5348); }]
 ];
 // boy, kenar rengi, kenar gücü, iç ışıma tabanı
-var ENEMY_LOOK = { skeleton_warrior: [1.10, 0x8b8f92, 0.10, 1], bone_archer: [1.12, 0x8b8f92, 0.10, 0.0], bloat_zombie: [1.06, 0x8b8f92, 0.09, 0.0], crypt_warden: [1.0, 0x8b8f92, 0.10, 0.0], crawler: [1.12, 0x8b8f92, 0.10, 1], lid_bearer: [1.20, 0x8b8f92, 0.10, 1], mourner: [1.14, 0x8b8f92, 0.10, 1] };
+var ENEMY_LOOK = { rag_runner: [0.92, 0x8b8f92, 0.10, 1], skeleton_warrior: [1.10, 0x8b8f92, 0.10, 1], bone_archer: [1.12, 0x8b8f92, 0.10, 0.0], bloat_zombie: [1.06, 0x8b8f92, 0.09, 0.0], crypt_warden: [1.0, 0x8b8f92, 0.10, 0.0], crawler: [1.12, 0x8b8f92, 0.10, 1], lid_bearer: [1.20, 0x8b8f92, 0.10, 1], mourner: [1.14, 0x8b8f92, 0.10, 1] };
 function buildEnemyMesh(type, size, elite) { // elite: kenarı közle yanar
   var L = ENEMY_LOOK[type], m = inkMaterial({ body: true, rig: true, rim: elite ? 0.95 : L[2], glow: elite ? 0xc0601f : L[1], ph: artRnd() * 6, em: L[3], fill: 0 }), g = makeRig(type, ENEMY_DEFS[type], m, L[0] * (size || 1));
   g.userData.ownMat = m; if (elite) g.userData.light = { x: 0, y: 0.6, z: 0, r: 4.2, c: new THREE.Color(1.5, 0.52, 0.12) };
@@ -389,6 +402,11 @@ function animRig(mesh, x, z, dt, t, extra) {
     var L = p.lid, up = 0, dn = 0; if (r.atk > 0) { up = Math.max(0, -a); dn = Math.max(0, a); if (k > 0.45) dn = k > 0.86 ? 1 - ease((k - 0.86) / 0.14) : Math.max(dn, 0.98); if (k > 0.45) up = 0; }
     L.position.set(0, 1.02 + s * 0.04 * run + 1.15 * up - 0.80 * dn, 0.78 - 0.20 * up + 0.75 * dn); L.rotation.set(-0.10 - 0.75 * up + 1.55 * dn, 0, s * 0.05 * run + Math.sin(t * 1.1 + mesh.id) * 0.02);
     T.rotation.x = 0.10 + lean - 0.30 * up + 0.52 * dn; p.head.rotation.x = -T.rotation.x * 0.6 + 0.25 * dn; p.armL.rotation.set(-1.15 - 1.75 * up + 0.30 * dn, 0, 0.34); p.armR.rotation.set(-1.15 - 1.75 * up + 0.30 * dn, 0, -0.34); p.body.position.z = dn * 0.12; yaw = 0;
+  } else if (r.type === 'rag_runner') {
+    var sw = Math.sin(t * 7 + r.ph) * (0.25 + run * 0.55);
+    p.cape.rotation.x = 0.35 + sw * 0.25; p.cape.rotation.z = sw * 0.35;
+    p.armL.rotation.set(-0.4 - run * 0.8, 0, 0.2); p.armR.rotation.set(-0.2 - run * 0.6, 0, -0.15); p.weapon.rotation.set(0.4, 0, 0);
+    if (r.atk > 0) { T.rotation.x = 0.45; p.armR.rotation.x = -1.6; p.body.position.z = 0.18; }
   } else if (r.type === 'mourner') { // elleri yüzünde sallanır; ağlarken başı geri düşer, kolları açılır
     var w2 = Math.sin(t * 1.3 + mesh.id), wl = 0; if (r.atk > 0) wl = k < 0.45 ? ease(k / 0.22) : 1 - ease((k - 0.45) / 0.5); if (e.wail) wl = Math.max(wl, 0.9 + Math.sin(t * 17) * 0.1);
     p.body.position.y = 0.05 + w2 * 0.03; p.body.position.z = 0; p.body.rotation.z = w2 * 0.045; T.rotation.x = lerp(0.20 + 0.06 * run, -0.22, wl); p.head.rotation.x = lerp(0.22, -0.62, wl) + w2 * 0.04; p.head.rotation.z = Math.sin(t * 0.5 + mesh.id) * 0.10;

@@ -34,10 +34,15 @@ function startRun(mode, save, hero) {
   LOG.info('koşu', (save ? 'Kayıttan: ' : 'Başladı: ') + (mode || 'quick') + (save ? ', kat ' + save.run.floor : ''));
   faults = {};
   state.mode = mode || 'quick';
-  state.maxFloors = mode === 'quick' ? 2 : (mode === 'standard' ? 4 : 999);
+  state.maxFloors = mode === 'endless' ? 999 : 4;
   state.floor = 1;
   state.mutator = null;
   state.score = 0;
+  state.sessionTime = 0;
+  state.sessionLimit = BALANCE.bell[state.mode] ? BALANCE.bell[state.mode].limit : 0;
+  state.timeAsked = false;
+  state.slain = 0;
+  state.bossesSlain = 0;
   state.gold = 0;
   state.combo = 0;
   state.comboTimer = 0;
@@ -51,8 +56,10 @@ function startRun(mode, save, hero) {
   resetPlayCam();
   resetPlayer();
   player.rotY = 0.35; // yüzü kameraya
-  if (save) placeSave(save);
-  else { state.hero = hero || newHero(); makeFloor(); }
+  if (save) {
+    placeSave(save);
+    if (save.run.sessionLimit == null) { state.sessionLimit = 0; state.timeAsked = true; } // eski koşu sayaçsız sürer
+  } else { state.hero = hero || newHero(); makeFloor(); }
   pickHero(state.hero.id); // menü en son oynananı göstersin
   resetHeroLook();
 
@@ -62,6 +69,7 @@ function startRun(mode, save, hero) {
   document.getElementById('end-screen').classList.add('hidden');
   document.getElementById('save-screen').classList.add('hidden');
   document.getElementById('fault-screen').classList.add('hidden');
+  document.getElementById('bell-screen').classList.add('hidden');
   document.getElementById('hud').style.display = 'block';
   paintHeld();
 }
@@ -126,6 +134,38 @@ function openMutatorScreen(ids) {
   showScreen('mutator-screen');
 }
 
+function runTally() {
+  var sec = Math.floor(state.sessionTime || 0), mm = Math.floor(sec / 60), ss = sec % 60;
+  return '<div><b>' + mm + ':' + (ss < 10 ? '0' : '') + ss + '</b>Süre</div>' +
+    '<div><b>' + (state.slain || 0) + '</b>Kesilen</div>' +
+    '<div><b>' + (state.bossesSlain || 0) + '</b>Bekçi</div>' +
+    '<div><b>' + state.floor + '</b>Kat</div>' +
+    '<div><b>' + state.score + '</b>Skor</div>';
+}
+function bellOpen() { return !document.getElementById('bell-screen').classList.contains('hidden'); }
+function openBell() {
+  if (state.timeAsked || state.phase !== 'playing') return;
+  state.timeAsked = true;
+  state.phase = 'paused';
+  endJoystick();
+  camDragStop();
+  document.getElementById('bell-title').textContent = state.sessionLimit <= 180 ? 'Üç dakika doldu' : 'Yedi dakika doldu';
+  document.getElementById('bell-sub').textContent = 'Devam edersen aynı yerden sürer.';
+  document.getElementById('bell-stats').innerHTML = runTally();
+  showScreen('bell-screen');
+  AudioSys.play('select');
+}
+function closeBell() {
+  document.getElementById('bell-screen').classList.add('hidden');
+  if (state.phase === 'paused') { state.phase = 'playing'; lastTime = performance.now(); }
+}
+document.getElementById('bell-go').addEventListener('click', closeBell);
+document.getElementById('bell-menu').addEventListener('click', function () {
+  document.getElementById('bell-screen').classList.add('hidden');
+  if (typeof saveOnLeave === 'function') saveOnLeave();
+  goMenu();
+});
+
 function endGame(victory) {
   state.phase = 'gameover';
   resetPlayCam();
@@ -146,10 +186,8 @@ function endGame(victory) {
   document.getElementById('end-sub').textContent = victory
     ? 'Gardiyan yerde yatıyor. Taşıdıkları hâlâ kıpırdıyor.'
     : 'Boş mezarlardan biri artık senin.';
-  document.getElementById('end-stats').innerHTML =
-    '<div><b>' + state.floor + '</b>Ulaşılan Kat</div>' +
-    '<div class="g"><b>' + state.gold + '</b>Toplanan Altın</div>' +
-    '<div><b>' + state.score + '</b>Skor<small>Rekor: ' + state.bestScore + '</small></div>';
+  document.getElementById('end-stats').innerHTML = runTally() +
+    '<div class="g"><b>' + state.gold + '</b>Toplanan Altın</div>';
   document.getElementById('end-by').innerHTML = !victory && state.killedBy ? 'Seni öldüren: <b>' + state.killedBy + '</b>' : '';
   document.getElementById('end-hero').textContent = heroText(state.hero);
   document.getElementById('end-skill').textContent = skillText(state.hero);
@@ -198,6 +236,7 @@ function goMenu() {
   document.getElementById('hud').style.display = 'none';
   document.getElementById('end-screen').classList.add('hidden');
   document.getElementById('fault-screen').classList.add('hidden');
+  document.getElementById('bell-screen').classList.add('hidden');
   showScreen('start-screen');
 }
 document.getElementById('quit-btn').addEventListener('click', goMenu);

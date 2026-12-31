@@ -17,6 +17,11 @@ var state = {
   score: 0,
   gold: 0,
   time: 0,
+  sessionTime: 0, // seçilen sürede geçen oyun saniyesi; duraklayınca durur
+  sessionLimit: 0, // 0: sayaç yok
+  timeAsked: false, // süre sorusu bir koşuda bir kez
+  slain: 0,
+  bossesSlain: 0,
   hitStop: 0,
   shakeMag: 0,
   shakeDir: new THREE.Vector2(1, 0),

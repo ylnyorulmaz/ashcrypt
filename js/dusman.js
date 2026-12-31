@@ -186,6 +186,17 @@ function separateEnemies(dt) { // uyanık düşmanlar üst üste binmesin; sald�
 /* ---------- Düşman davranışları (dist, dx, dz: oyuncuya uzaklık ve yön) ---------- */
 // Seçkinlerde her saldırının hemen arkasından ikincisi gelir. e.second: sıradaki ikinci mi
 function twice(e) { return e.second = !!e.elite && !e.second; }
+function ragAI(e, dist, dx, dz, vis, spd, dt) {
+  var c = BALANCE.enemies.rag_runner;
+  if (dist > e.attackRange || !vis) return chase(e, spd, 0.38, dt);
+  if (e.cd > 0) return;
+  var a = { wind: c.telegraphSec * e.windMult, rest: c.recoverSec, gap: c.attackCooldown, dx: dx, dz: dz, strike: function (e, a) {
+    AudioSys.play('boneSwing', { x: e.x, z: e.z });
+    if (strikeHits(e, a)) damagePlayer(e.damage, 'Savrulanın atılışı');
+  } };
+  ringMark(e, a, 0.7 * e.size, 1.05 * e.size); beginAttack(e, a);
+  AudioSys.play('tellRag', { x: e.x, z: e.z });
+}
 function skeletonAI(e, dist, dx, dz, vis, spd, dt) {
   var c = BALANCE.enemies.skeleton_warrior;
   if (dist > e.attackRange || !vis) return chase(e, spd, 0.42, dt);

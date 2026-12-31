@@ -164,6 +164,7 @@ function updateHUD() {
   document.getElementById('ui-enemies').textContent = String(state.enemies.length);
   document.getElementById('ui-gold').textContent = String(state.gold);
   document.getElementById('ui-score').textContent = String(state.score);
+  paintBellHud();
   document.getElementById('ui-hp').textContent = String(Math.ceil(player.hp));
   document.getElementById('ui-hp-max').textContent = '/ ' + player.maxHp;
   document.getElementById('hp-orb-fill').style.height = Math.max(0, (player.hp / player.maxHp) * 100) + '%';
@@ -193,6 +194,7 @@ function showBanner(text) {
 var learn = { step: depo.getItem('ashcrypt_ogrendi') ? 2 : 0, x: 0, z: 0, walked: 0 };
 // Her türün saldırısı, ilk karşılaşmada bir cümleyle anlatılır; 6 saniye göründükten sonra bir daha çıkmaz
 var KIND_TIP = {
+  rag_runner: 'Savrulan kısa halkadan sonra atılır. Halkadan çık.',
   skeleton_warrior: 'Kefenli bıçağını kaldırınca kızaran halkadan çık.',
   bone_archer: 'Kör Okçu nişan alınca kızaran çizgiden yana çekil.',
   bloat_zombie: 'Şişkin patlar. Halkası yanınca uzaklaş, öldürsen bile.',
@@ -226,9 +228,23 @@ function updateGoal() {
   }
   if (learn.step === 2) tip = kindTip();
   if (learn.step === 1 && state.enemies.some(function (e) { return e.mesh.visible && !e.dead; })) tip = touch ? 'Düşmana yaklaş, kendiliğinden vurursun. Sıkışınca Kaçın.' : 'Düşmana tıkla. WASD ile yürüyorsan yaklaş, kendiliğinden vurursun.';
+  if (!tip && state.boss && !state.stairs && learn.step < 2) tip = 'Küçük haritanın kenarındaki işaret bekçinin yönüdür.';
+  if (!tip && !state.nearbyInteract) {
+    for (var li = 0; li < state.loots.length; li++) if (Math.hypot(state.loots[li].x - player.x, state.loots[li].z - player.z) < 4.2) { tip = touch ? 'Yerde eşya var. Yaklaş, karttaki düğmeyle al.' : 'Yerde eşya var. Yaklaş, E ile al.'; break; }
+  }
   document.getElementById('goal-main').innerHTML = state.stairs ? 'Hedef: <b>merdivenden alt kata in</b>' : state.plan && state.plan.keeper !== 'crypt_warden' ? 'Hedef: <b>merdiveni tutan bekçiyi bul ve yen</b>' : 'Hedef: <b>Mahzen Gardiyanı\'nı bul ve yen</b>';
   document.getElementById('goal-tip').textContent = tip;
   document.getElementById('goal').classList.toggle('off', document.getElementById('boss-bar-wrap').style.display === 'block');
+  paintBellHud();
+}
+function paintBellHud() {
+  var bellRow = document.getElementById('bell-row');
+  if (!bellRow) return;
+  if (state.sessionLimit) {
+    var left = Math.max(0, Math.ceil(state.sessionLimit - (state.sessionTime || 0)));
+    bellRow.style.display = '';
+    document.getElementById('ui-bell').textContent = Math.floor(left / 60) + ':' + (left % 60 < 10 ? '0' : '') + (left % 60);
+  } else bellRow.style.display = 'none';
 }
 
 /* =========================================================
@@ -282,9 +298,11 @@ function updateMinimap() {
   }
   dot(player.x, player.z, 1.15, '#060505'); dot(player.x, player.z, 0.8, '#dd9a52');
   mmCtx.restore(); mmCtx.setTransform(1, 0, 0, 1, 0, 0);
-  if (state.stairs) { // merdiven haritanın dışındaysa kenarda yönünü gösterir
-    var sa = (state.stairs.x - player.x) / TILE_SIZE, sb = (state.stairs.z - player.z) / TILE_SIZE, mx = (sa - sb) * KX, my = (sa + sb) * KY, lim = Math.min(1, W * 0.40 / (Math.hypot(mx, my) || 1));
-    [[13, '#060505'], [9, '#c9bda6'], [4, '#060505']].forEach(function (q) { mmCtx.fillStyle = q[1]; mmCtx.beginPath(); mmCtx.arc(W / 2 + mx * lim, H / 2 + my * lim, q[0], 0, 6.3); mmCtx.fill(); });
+  var mark = state.stairs || (state.boss && state.boss.hp > 0 ? state.boss : null);
+  if (mark) { // merdiven yokken bekçinin yönü; merdiven açılınca merdiven
+    var sa = (mark.x - player.x) / TILE_SIZE, sb = (mark.z - player.z) / TILE_SIZE, mx = (sa - sb) * KX, my = (sa + sb) * KY, lim = Math.min(1, W * 0.40 / (Math.hypot(mx, my) || 1));
+    var ink = state.stairs ? '#c9bda6' : '#8a8070';
+    [[13, '#060505'], [9, ink], [4, '#060505']].forEach(function (q) { mmCtx.fillStyle = q[1]; mmCtx.beginPath(); mmCtx.arc(W / 2 + mx * lim, H / 2 + my * lim, q[0], 0, 6.3); mmCtx.fill(); });
   }
   plate(5); mmCtx.lineWidth = 2; mmCtx.strokeStyle = 'rgba(133,123,107,0.55)'; mmCtx.stroke();
 }

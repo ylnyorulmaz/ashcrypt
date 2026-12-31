@@ -7,6 +7,11 @@ var TILE = { VOID: 0, FLOOR: 1, WALL: 2 };
 var TILE_SIZE = 2.0;
 
 var BALANCE = {
+  // Süre sayacı. limit saniye. tempo: süre dolmadan ölen düşman ve bekçi için ek puan. 3 dakika daha yüksek.
+  bell: {
+    quick: { limit: 180, kill: 15, keeper: 120 },
+    standard: { limit: 420, kill: 8, keeper: 60 }
+  },
   playerBase: {
     maxHp: 100,
     moveSpeed: 6.6,
@@ -34,13 +39,13 @@ var BALANCE = {
       { count: [2, 4], mix: { skeleton_warrior: 3, bone_archer: 2, bloat_zombie: 2, crawler: 2 }, intro: ['bloat_zombie', 'crawler'], keeper: 'crypt_warden', guards: 0, hp: 1.35, dmg: 1.20, elite: 0.08, ambush: 1, traps: 2 }
     ],
     standard: [
-      { count: [1, 2], mix: { skeleton_warrior: 1 }, keeper: 'skeleton_warrior', guards: 0, hp: 0.80, dmg: 0.75 },
-      { count: [2, 3], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2 }, intro: ['bone_archer', 'crawler'], keeper: 'bone_archer', guards: 1, hp: 1.10, dmg: 1.00, traps: 1 },
-      { count: [3, 4], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2, bloat_zombie: 2, lid_bearer: 1 }, intro: ['bloat_zombie', 'lid_bearer'], keeper: 'lid_bearer', guards: 1, hp: 1.40, dmg: 1.12, elite: 0.05, ambush: 1, traps: 2 },
-      { count: [3, 5], mix: { skeleton_warrior: 3, bone_archer: 3, crawler: 2, bloat_zombie: 2, lid_bearer: 2, mourner: 1 }, intro: ['mourner'], keeper: 'crypt_warden', guards: 0, hp: 1.80, dmg: 1.45, elite: 0.14, ambush: 1, traps: 2 }
+      { count: [2, 4], mix: { rag_runner: 3, skeleton_warrior: 2 }, intro: ['rag_runner'], keeper: 'skeleton_warrior', guards: 0, hp: 0.80, dmg: 0.75 },
+      { count: [3, 4], mix: { rag_runner: 2, skeleton_warrior: 3, bone_archer: 2, crawler: 2 }, intro: ['bone_archer', 'crawler'], keeper: 'bone_archer', guards: 1, hp: 1.10, dmg: 1.00, traps: 1 },
+      { count: [4, 5], mix: { rag_runner: 1, skeleton_warrior: 3, bone_archer: 2, crawler: 2, bloat_zombie: 2, lid_bearer: 1 }, intro: ['bloat_zombie', 'lid_bearer'], keeper: 'lid_bearer', guards: 1, hp: 1.40, dmg: 1.12, elite: 0.05, ambush: 1, traps: 2 },
+      { count: [4, 6], mix: { rag_runner: 1, skeleton_warrior: 3, bone_archer: 3, crawler: 2, bloat_zombie: 2, lid_bearer: 2, mourner: 1 }, intro: ['mourner'], keeper: 'crypt_warden', guards: 0, hp: 1.80, dmg: 1.45, elite: 0.14, ambush: 1, traps: 2 }
     ],
     // Sonsuz, Standart'ın dört katıyla başlar. Sonrası: her katta can, hasar ve seçkin oranı (en çok maxElite) artar, iki katta bir oda bir kişi kalabalıklaşır (en çok maxCount), dört katta bir gardiyan çıkar.
-    endless: { hp: 0.28, dmg: 0.18, maxCount: 7, elite: 0.03, maxElite: 0.35, wardenEvery: 4, keepers: ['skeleton_warrior', 'bone_archer', 'lid_bearer'] }
+    endless: { hp: 0.28, dmg: 0.18, maxCount: 9, elite: 0.03, maxElite: 0.35, wardenEvery: 4, keepers: ['skeleton_warrior', 'bone_archer', 'lid_bearer'] }
   },
   keeper: { hp: 3, dmg: 1.2, size: 1.28, windMult: 1.35 }, // merdiven bekçisi: iri, dayanıklı, ama daha yavaş kaldırır
   elite: { hp: 2.1, dmg: 1.15, size: 1.16, windMult: 1, glow: true }, // seçkin: ayrıca türünün saldırısını iki kat yapar (AI fonksiyonlarındaki e.elite)
@@ -55,6 +60,11 @@ var BALANCE = {
     goldPerFloor: 0.30
   },
   enemies: {
+    rag_runner: {
+      name: 'Savrulan', hp: 22, damage: 8, moveSpeed: 5.4,
+      aggroRange: 11, attackRange: 1.85, telegraphSec: 0.38, recoverSec: 0.28, attackCooldown: 0.55,
+      goldDrop: [3, 6], lootChance: 0.12
+    },
     skeleton_warrior: {
       name: 'Kefenli', hp: 55, damage: 15, moveSpeed: 4.1,
       aggroRange: 10.5, attackRange: 1.65, telegraphSec: 0.45, recoverSec: 0.35, attackCooldown: 0.40,
@@ -110,7 +120,7 @@ var BALANCE = {
     { id: 'ember_staff', slot: 2, name: 'Köz Asası', icon: 'flame', spLabel: 'ALEV', baseDmg: [16, 21], atkSpd: 1.30, range: 9.2, cd: 5.0 }
   ],
   // Kürek baltanın yuvasına girer. blunt: Kefenliye hasar çarpanı, knock: savurma, bury: Göm'ün toprağa soktuğu can oranı
-  shovel: { kind: 'shovel', slot: 1, name: 'Mezarcı Küreği', icon: 'shovel', spLabel: 'GÖM', baseDmg: [23, 31], atkSpd: 0.95, range: 2.6, cd: 5.0, blunt: 1.35, knock: 2.0, bury: 0.30, buryRadius: 2.5 },
+  shovel: { kind: 'shovel', slot: 1, name: 'Mezarcı Küreği', icon: 'shovel', spLabel: 'GÖM', baseDmg: [25, 33], atkSpd: 0.95, range: 2.6, cd: 5.0, blunt: 1.35, knock: 2.0, bury: 0.30, buryRadius: 2.5 },
   // Elde taşınanlar. dps: vuruş başına hasar, o anki silahın saniyelik hasarının katı
   candle: { hits: 8, atkSpd: 1.7, range: 2.35, dps: 0.90, burnSec: 3, burn: 0.35, light: 1.2 },
   barrel: { atkSpd: 2, range: 7, speed: 13, dps: 2.4, radius: 2.0, stun: 1.5, slow: 0.9 },

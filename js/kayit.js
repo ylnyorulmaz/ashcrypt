@@ -11,7 +11,7 @@ var SAVE_V = 1; // kaydın biçimi eski kaydı açamayacak kadar değişirse art
 var SAVE_EVERY = 5; // saniye. Tarayıcı habersiz ölürse en çok bu kadarı kaybolur
 var DEXIE_URL = 'https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js';
 var SLOT_RE = /^([ha]):(\w+)$|^(m):(\w+):(\w+)$/, OLD_SLOTS = ['auto', 'k1', 'k2', 'k3']; // OLD_SLOTS: tek karakterli sürümün yerleri
-var MODE_NAME = { quick: 'Hızlı Koşu', standard: 'Standart Koşu', endless: 'Sonsuz İniş' };
+var MODE_NAME = { quick: '3 dakika', standard: '7 dakika', endless: 'Sonsuz İniş' };
 // Kayda girmeyenler. Gerisi (ileride eklenecek düz alanlar da) kendiliğinden girer ve geri gelir
 var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'tools', 'shrines', 'traps', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
 var PLAYER_SKIP = ['maxHp', 'dashTimer', 'whirlwindTimer', 'whirlwindTick', 'swingAnim', 'invuln'];

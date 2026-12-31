@@ -91,7 +91,9 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 
 **Koordinatlar.** Zemin x-z düzlemidir. Bir karo 2 birimdir ve karo `(gx, gz)`'nin merkezi dünyada `(gx * 2, gz * 2)`'dir. Dünyadan karoya: `Math.floor(x / TILE_SIZE + 0.5)`. Kamera `(+16, +19, +16)` yönünden bakar: ekranda sağ `(+1, -1)`, ekranda aşağı `(+1, +1)`. Koşuda `camYaw` bu ofseti oyuncunun çevresinde çevirir, `camZoom` yakınlaştırır. Bakış bırakılınca `camYaw` 0'a döner. Yürüme yönü `camScreenAxes` ile aynı açıya uyar. Mini harita ve büyük harita varsayılan yönde kalır.
 
-**Harita.** Hızlı modda 36x36 karo ve en çok 7 oda, diğerlerinde 44x44 ve en çok 10 oda. İlk oda başlangıçtır, odalar kurulunca başlangıca yürüme uzaklığına göre dizilir (`buildFloor`): `rooms[1]` en yakını, sonuncusu merdiveni tutanın odasıdır.
+**Süre.** 3 dakika ve 7 dakika aynı 4 katı oynar. `state.sessionLimit` saniyedir, `sessionTime` yalnız `playing` iken artar. Süre dolunca `openBell` sorar, `timeAsked` bir kez olur. Tempo puanı `BALANCE.bell` içindedir ve yalnız süre dolmadan eklenir. Eski Hızlı kayıt `maxFloors === 2` ise eski 2 kat ve küçük harita kalır.
+
+**Harita.** Eski 2 katlık kayıtta 36x36 karo ve en çok 7 oda, diğerlerinde 44x44 ve en çok 10 oda. İlk oda başlangıçtır, odalar kurulunca başlangıca yürüme uzaklığına göre dizilir (`buildFloor`): `rooms[1]` en yakını, sonuncusu merdiveni tutanın odasıdır.
 
 **Derinlik.** Bir katta kimin, kaç tane ve ne güçte çıkacağı `BALANCE.depth` tablosunda, satır başına bir kattır. `floorPlan` satırı seçer, Sonsuz'da liste bitince formülle sürdürür. Sonuç `state.plan`'dadır, `spawnEnemy` can ve hasarı oradan alır. `state.boss` merdiveni tutandır: gardiyan (`isBoss`) ya da iri bir düşman (`keeper`, `spawnKeeper`). Yalnız gardiyana özgü işler `isBoss`'a, merdiveni tutana özgü işler `e === state.boss`'a bakar. Seçkinler (`elite`) `spawnMaybeElite` ile, planın `elite` olasılığıyla çıkar.
 
@@ -99,7 +101,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 
 **Tuzak odalar.** Tuzak yerde bir dairedir: `state.traps` içinde `{ kind, x, z, r, hp, hits }`. Sayılar `BALANCE.traps`'te, kattaki oda sayısı `BALANCE.depth`'te (`traps`). `placeTraps` yalnız odaların hepsine basmadan ulaşılıyorsa (`openGround`) koyar, bu denetimi atlama. Eşya, düşman, mum ve fıçı tuzağın üstüne konmaz (`trapAt`). `findPath`'in beşinci değeri: verilmezse tuzağı görmez (düşmanlar böyle yürür), `null` hepsinden dolaşır, bir tuzak verilirse yalnız ona basar. Zararı `damagePlayer(…, true)` ile verilir: bu, vuruş sonrası dokunulmazlığı ne bekler ne başlatır. Düşmanlar yalnız seni kovalarken ve görünürken can kaybeder, yoksa sen gelmeden ölürlerdi.
 
-**Büyük harita.** `openMap` evreyi `paused` yapar ama duraklat ekranı yerine `map-screen`'i açar. `drawPlan` açılışta bir kez çizer ve yalnız `state.explored`'daki yeri gösterir. Yeni bir kat nesnesi haritada görünecekse oraya `at(o)` denetimiyle ekle.
+**Büyük harita.** `openMap` evreyi `paused` yapar ama duraklat ekranı yerine `map-screen`'i açar. `drawPlan` açılışta bir kez çizer ve yalnız `state.explored`'daki yeri gösterir. Yeni bir kat nesnesi haritada görünecekse oraya `at(o)` denetimiyle ekle. Bekçi de böyledir: karosu görülmeden çizilmez. Küçük harita, merdiven yokken bekçinin yönünü kenarda gösterir.
 
 **Görünürlük oynanışın parçasıdır.** `updatePlaying`, düşmanın `mesh.visible` değerini `hasLineOfSight` ve fener menzili (`torchRadius`) ile her karede yazar. Hedef seçme, otomatik vurma, tıklama ve mini harita bu değere bakar. Görsel bir iş için elle değiştirme.
 

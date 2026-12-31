@@ -235,6 +235,7 @@ window.addEventListener('keydown', function (e) {
   if (e.target.tagName === 'INPUT') return;
   if (!document.getElementById('fault-screen').classList.contains('hidden')) return;
   if (mapOpen()) { if (e.code === 'KeyM' || e.code === 'Escape') closeMap(); return; }
+  if (bellOpen()) return;
   keys[e.code] = true;
   if (e.code === 'Escape' && (state.phase === 'playing' || state.phase === 'paused')) {
     setPause(state.phase === 'playing');

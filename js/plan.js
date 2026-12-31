@@ -96,12 +96,14 @@ function drawPlan() {
   });
   var st0 = state.stairs && at(state.stairs) ? spot(state.stairs) : null;
   if (st0) { halo(st0, R * 2.2); c.fillStyle = dark; for (i = 0; i < 4; i++) c.fillRect(st0[0] - R * (1 - i * 0.2), st0[1] - R * 0.9 + i * R * 0.5, R * 2 * (1 - i * 0.2), R * 0.27); }
+  var kp = !state.stairs && state.boss && state.boss.hp > 0 && at(state.boss) ? spot(state.boss) : null;
+  if (kp) { halo(kp, R * 2.1); c.fillStyle = dark; c.beginPath(); c.moveTo(kp[0], kp[1] - R); c.lineTo(kp[0] + R * 0.72, kp[1] + R * 0.7); c.lineTo(kp[0] - R * 0.72, kp[1] + R * 0.7); c.closePath(); c.fill(); }
   var me = spot(player); halo(me, R * 1.9); c.fillStyle = '#b9571c'; c.strokeStyle = dark; c.lineWidth = 2; c.beginPath(); c.moveTo(me[0], me[1] - R); c.lineTo(me[0] + R * 0.8, me[1]); c.lineTo(me[0], me[1] + R); c.lineTo(me[0] - R * 0.8, me[1]); c.closePath(); c.fill(); c.stroke();
   // Kâğıdın kenarı yırtık
   c.globalCompositeOperation = 'destination-in'; c.fillStyle = '#000'; c.beginPath();
   [[0, 0, W, 0], [W, 0, W, H], [W, H, 0, H], [0, H, 0, 0]].forEach(function (e, n) { var L = Math.hypot(e[2] - e[0], e[3] - e[1]); for (var t = 0; t < L; t += 5 + rnd() * 12) { var u = t / L, q = 1 + rnd() * rnd() * 9; c[n || t ? 'lineTo' : 'moveTo'](e[0] + (e[2] - e[0]) * u + [0, -q, 0, q][n], e[1] + (e[3] - e[1]) * u + [q, 0, -q, 0][n]); } });
   c.closePath(); c.fill(); c.globalCompositeOperation = 'source-over';
-  document.getElementById('map-key').innerHTML = '<span><i class="k-me"></i>Sen</span>' + (shr ? '<span>' + icon('bowl') + 'Sunak</span>' : '') + (st0 ? '<span>' + icon('steps') + 'Merdiven</span>' : '') + (trapSeen ? '<span>' + icon('thorn') + 'Tuzak</span>' : '');
+  document.getElementById('map-key').innerHTML = '<span><i class="k-me"></i>Sen</span>' + (shr ? '<span>' + icon('bowl') + 'Sunak</span>' : '') + (kp ? '<span>' + icon('skull') + 'Bekçi</span>' : '') + (st0 ? '<span>' + icon('steps') + 'Merdiven</span>' : '') + (trapSeen ? '<span>' + icon('thorn') + 'Tuzak</span>' : '');
 }
 
 press(mmCanvas, openMap);

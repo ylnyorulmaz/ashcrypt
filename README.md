@@ -36,23 +36,24 @@ Her katta merdiveni tutanı bul ve yen: üst katlarda iri bir **bekçi**, en alt
 
 ### Modlar
 
-| Mod | Kat | Menüde yazan süre |
+| Seçim | Kat | Süre |
 |---|---|---|
-| Hızlı Koşu | 2 | ~3 dk |
-| Standart Koşu | 4 | ~7 dk |
+| 3 dakika | 4 | Sayaç. Dolunca devam sorulur |
+| 7 dakika | 4 | Sayaç. Dolunca devam sorulur |
 | Sonsuz İniş | sınırsız | yok, ölene kadar |
+
+3 dakika ve 7 dakika aynı katları, aynı zorlukla oynar. Süre yalnız sayaçtır: dolunca oyun durur, devam edersen aynı yerden sürer. Duraklatınca sayaç da durur. Eski Hızlı kayıtlar kendi 2 katını korur.
 
 Derine indikçe düşman sayısı, çeşidi ve gücü birlikte artar. İlk kat öğreticidir. Her katın ilk odaları sakindir ve yeni bir tür ilk kez orada, tek başına çıkar.
 
 | Standart | Oda başına | Yeni gelen | Merdiveni tutan | Can | Hasar |
 |---|---|---|---|---|---|
-| 1. kat | 1-2 | Kefenli | Kefenli Bekçi | %80 | %75 |
-| 2. kat | 2-3 | Kör Okçu, Sürünen, tuzak odalar | Kör Okçu Bekçi | %110 | %100 |
-| 3. kat | 3-4 | Şişkin, Kapak Taşıyan, seçkinler, pusu | Kapak Taşıyan Bekçi | %140 | %112 |
-| 4. kat | 3-5 | Ağıtçı | Mahzen Gardiyanı | %180 | %145 |
+| 1. kat | 2-4 | Savrulan, Kefenli | Kefenli Bekçi | %80 | %75 |
+| 2. kat | 3-4 | Kör Okçu, Sürünen, tuzak odalar | Kör Okçu Bekçi | %110 | %100 |
+| 3. kat | 4-5 | Şişkin, Kapak Taşıyan, seçkinler, pusu | Kapak Taşıyan Bekçi | %140 | %112 |
+| 4. kat | 4-6 | Ağıtçı | Mahzen Gardiyanı | %180 | %145 |
 
-- **Hızlı:** 1. katta Kefenli ve az sayıda Kör Okçu, 2. katta Şişkin, Sürünen, seçkinler, bir pusu, tuzak odalar ve Mahzen Gardiyanı.
-- **Sonsuz:** Standart'ın dört katıyla başlar, sonra her katta can 28, hasar 18 puan artar ve odalar yavaşça kalabalıklaşır (en çok 7), seçkinler sıklaşır. Gardiyan dört katta bir çıkar.
+- **Sonsuz:** dört katla başlar, sonra her katta can 28, hasar 18 puan artar ve odalar yavaşça kalabalıklaşır (en çok 9), seçkinler sıklaşır. Gardiyan dört katta bir çıkar.
 
 Ganimet de her katta %18 güçlenir.
 
@@ -80,7 +81,7 @@ Kaçın gittiğin yöne atılır. Durduğunda yakındaki düşmanlardan uzağa a
 
 ### Harita
 
-Sağ üstteki küçük harita yakın çevreni, gördüğün düşmanları ve açılınca merdivenin yönünü gösterir. Büyük harita bütün katın kömürle çizilmiş planıdır: yalnız gezdiğin yer, bulduğun sunaklar, tuzaklar ve merdiven görünür. Açıkken oyun durur.
+Sağ üstteki küçük harita yakın çevreni, gördüğün düşmanları ve kenarda bekçinin yönünü gösterir. Bekçi yenilince aynı işaret merdivenin yönüne döner. Büyük harita bütün katın kömürle çizilmiş planıdır: yalnız gezdiğin yer, bulduğun sunaklar, tuzaklar, gördüğün bekçi ve merdiven görünür. Göz Sunağı katı açınca bekçi de görünür. Açıkken oyun durur.
 
 ### Silahlar
 
@@ -91,7 +92,7 @@ Sağ üstteki küçük harita yakın çevreni, gördüğün düşmanları ve aç
 | Kılıç & Kalkan | 14-18 | 1,65 | 2,35 | **Kalkan:** yakındakileri iter ve sersemletir (4,5 sn) |
 | Cellat Baltası | 24-32 | 0,95 | 2,75 | **Kasırga:** 1,5 saniye dönerek vurur (5,5 sn) |
 | Köz Asası | 16-21 | 1,30 | 9,2 | **Alev:** çevredekilere vurur ve yakar (5 sn) |
-| Mezarcı Küreği | 23-31 | 0,95 | 2,6 | **Göm:** önündekileri ezer ve sersemletir, canı %30'un altına ineni toprağa gömer (5 sn) |
+| Mezarcı Küreği | 25-33 | 0,95 | 2,6 | **Göm:** önündekileri ezer ve sersemletir, canı %30'un altına ineni toprağa gömer (5 sn) |
 
 Parantezdeki süre, yeteneğin yeniden dolma süresidir. Gardiyan sersemlemez. Kürek Kefenliye %35 fazla vurur ve her vuruşta savurur. Bekçi ve gardiyan gömülmez, gömülen Şişkin patlamaz.
 
@@ -126,6 +127,7 @@ Her saldırı vurmadan önce haber verir: beden gerilir, gözler kızarır, yerd
 
 | Düşman | Ne yapar | Ne yapmalı |
 |---|---|---|
+| **Savrulan** | Kefenliden küçük ve hızlıdır. Kısa bir halka gösterir, sonra atılır | Halkadan çık |
 | **Kefenli** | Yaklaşır, önündeki halkaya vurur | Halkadan çık, sonra vur |
 | **Kör Okçu** | Uzaktan ok atar, yaklaşınca geri çekilir | Çizgi belirince yana çekil, son anda nişanı değiştiremez |
 | **Şişkin** | Dibine gelince fitili yanar ve patlar. Öldürürsen de kısa süre sonra patlar | Uzaklaş. Patlama diğer düşmanlara da zarar verir |
@@ -157,7 +159,7 @@ Bir yere tıklayınca kahraman tuzağın çevresinden dolaşır. Çamurun içine
 - **Benzersiz güçler:** vuruşta can çalma, atılınca alev izi bırakma, kritik vuruşta sıçrayan kıvılcım, ölen düşmandan saçılan kemik.
 - **Yer:** üç silah yeri (kürek ile balta aynı yeri paylaşır), bir de yüzük. Yenisini kuşanınca eskisi kaybolur.
 - **İksir:** üç tane ile başlarsın, her biri en yüksek canının %45'ini doldurur. Küp ve fıçılardan da çıkar.
-- **Altın:** şimdilik yalnız sayılır, harcanacak yeri yok ve skora girmez.
+- **Altın:** şimdilik yalnız birikir, harcanacak yeri yok ve skora girmez.
 
 ### Sunaklar
 
@@ -180,7 +182,7 @@ Katın ortalarındaki bir odada, diz çökmüş bir kefenli olarak durur. Hangis
 
 ### Skor
 
-Düşman öldürmek 25 puan ve seri başına 5 puan, seçkin 75, bekçi 200, gardiyan 500 puan verir. Ağıtçının kaldırdığı ölüler puan ve ganimet vermez. Seri 4 saniye içinde yeni bir öldürme ister ve altını en çok %150 artırır. En yüksek skor üç modda ortaktır ve tarayıcında saklanır.
+Düşman öldürmek 25 puan ve seri başına 5 puan, seçkin 75, bekçi 200, gardiyan 500 puan verir. Seçilen süre dolmadan ölen düşman ayrıca tempo puanı verir: 3 dakikada 15, bekçi ve gardiyan 120; 7 dakikada 8 ve 60. Süre dolduktan sonra tempo puanı gelmez. Ağıtçının kaldırdığı ölüler puan ve ganimet vermez. Seri 4 saniye içinde yeni bir öldürme ister ve altını en çok %150 artırır. En yüksek skor üç seçimde ortaktır ve tarayıcında saklanır.
 
 ## Ayarlar
 

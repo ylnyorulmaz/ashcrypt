@@ -86,6 +86,7 @@ var AudioSys = (function () {
     boneSwing: [3, 0.36, 0.12, 0.08, function () { var b = whoosh(0.28, 380, 1500, 480, 1.4, 0.6); mix(b, boneClick(0.8), 0.02, 0.4); mix(b, boneClick(1.1), 0.09, 0.25); return b; }],
     // saldırı öncesi: kalkan kemik kol, gerilen yay
     tellBone: [3, 0.34, 0.14, 0.08, function () { var b = whoosh(0.36, 260, 700, 1300, 1.6, 1.5); shape(b, function () { return 0.45; }); [0, 0.08, 0.15, 0.21].forEach(function (t, i) { mix(b, boneClick(0.7 + i * 0.16), t, 0.55 + i * 0.15); }); return b; }],
+    tellRag: [3, 0.30, 0.16, 0.08, function (v) { var b = whoosh(0.28, 420, 980, 1600, 1.4, 1.2); shape(b, function () { return 0.4; }); mix(b, boneClick(1.1 + v * 0.2), 0.04, 0.45); return b; }],
     tellBow: [3, 0.30, 0.14, 0.08, function () { var b = shape(filt(noise(0.55), function (t) { return 500 + 1500 * t; }, 7, 1), function (t) { return t / 0.55 * Math.min(1, (0.55 - t) * 20); }); for (var i = 0; i < 9; i++) mix(b, modal(0.05, [[420 + i * 65, 1, 0.008], [1150 + i * 120, 0.5, 0.005]]), 0.02 + i * 0.052 + rr(0, 0.012), 0.35 + i * 0.05); return b; }],
     bow: [3, 0.42, 0.16, 0.06, function () { var b = pluck(0.36, rr(96, 112), 0.62, 0.7); shape(b, perc(0.001, 0.07)); return mix(b, whoosh(0.3, 2400, 3400, 1200, 1.8, 0.4), 0.02, 0.8); }],
     arrowHit: [3, 0.34, 0.14, 0.05, function () { var b = modal(0.16, [[540, 1, 0.022], [1130, 0.6, 0.015], [2300, 0.3, 0.008]], 0.08); return mix(b, filt(shape(noise(0.08), perc(0.001, 0.01)), 2400, 1, 1), 0, 0.7); }],

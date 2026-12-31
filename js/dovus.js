@@ -172,6 +172,10 @@ function finishDeath(e) {
   var gGain = Math.round(gBase * (1 + (state.floor - 1) * 0.3) * comboMult * mutGold);
   state.gold += gGain;
   state.score += e.isBoss ? 500 : e.keeper ? 200 : e.elite ? 75 : (25 + state.combo * 5);
+  state.slain = (state.slain || 0) + 1;
+  if (e.keeper || e.isBoss) state.bossesSlain = (state.bossesSlain || 0) + 1;
+  var pace = BALANCE.bell[state.mode];
+  if (pace && state.sessionLimit && !state.timeAsked && (state.sessionTime || 0) < state.sessionLimit) state.score += (e.keeper || e.isBoss) ? pace.keeper : pace.kill;
   spawnFloatingText(e.x, 1.4, e.z, '+' + gGain + ' Altın', 'gold');
   AudioSys.play('gold', { x: e.x, z: e.z, rate: 1 + Math.min(12, state.combo) * 0.045 }); // seri uzadıkça tizleşir
 
