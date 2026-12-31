@@ -51,6 +51,7 @@ Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin iç
 - **Kapak Taşıyan:** kendi mezarının kapağını önünde tutar; kapakta tırnak izleri.
 - **Ağıtçı:** baştan ayağa örtülü, elleri yüzünde. Ağlarken başı geri düşer, kolları açılır.
 - **Seçkin:** aynı beden, biraz iri; içinden köz dökülür ve çevresini turuncu aydınlatır. Köz burada tehlike demektir.
+- **Mezarcı küreği, şamdan, fıçı:** kahramanın çaresizliği. Şaka eşyanın ne olduğundadır, görüntüsünde değil: ağzı toprakla körelmiş kürek, eğri demir şamdan, omuzdan yüksekte tahta fıçı. Çizim hep ciddi kalır.
 - **Bekçi:** gardiyanın olmadığı katlarda merdiveni tutan iri Kefenli, Okçu ya da Kapak Taşıyan. Aynı beden, daha büyük; onu odası ve anahtar sesi ele verir.
 - **Mahzen Gardiyanı:** demir kafes maske, uzun kollar, sırtında topladığı ölüler.
 
@@ -73,6 +74,7 @@ Bütün sesler `AudioSys` içinde kodla sentezlenir, kayıt dosyası yoktur.
 
 - **`sanat.js`:** palet, geometri birleştirici (`Sculpt`), ortak gölgelendirici, görüş gölgesi, ışık haritası, son işlem
 - **`mahzen.js`:** mahzen (döşeme, duvar gözleri, yerdeki izler, alevler, sütun, küp, sunak, merdiven)
+- **`alet.js`:** şamdan ve fıçının oyundaki işi; ağları `karakter.js` ve `mahzen.js`'te
 - **`karakter.js`:** karakterler ve animasyon (`HERO_DEFS`, `ENEMY_DEFS`, `animRig`)
 - **`efekt.js`:** efektler (`FX`), tehlike işaretleri, karanlıktaki gözler, mermiler, ganimet
 - **`kopru.js`:** oyunla görselin bağlandığı yer, kapak sahnesi

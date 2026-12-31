@@ -29,6 +29,7 @@ var state = {
   rooms: [],
   pillars: [],
   barrels: [],
+  tools: [], // yerde duran şamdanlar
   shrines: [],
   stairs: null,
   enemies: [],
@@ -55,6 +56,7 @@ var player = {
   activeSlot: 0,
   weapons: [],
   ring: null,
+  held: null, // elde taşınan (alet.js)
   shrineDmgBuff: 0,
   shrineVisBuff: 0,
   atkCd: 0, comboStep: 0,
@@ -86,6 +88,7 @@ function createInitialWeapon(slotIdx) {
 function resetPlayer() {
   player.weapons = [createInitialWeapon(0), createInitialWeapon(1), createInitialWeapon(2)];
   player.ring = null;
+  player.held = null;
   player.activeSlot = 0;
   player.potions = 3;
   player.shrineDmgBuff = 0;
@@ -135,9 +138,11 @@ function getPlayerStats() {
   var shrineDmg = player.shrineDmgBuff > 0 ? 1.30 : 1.0;
   var shrineVis = player.shrineVisBuff > 0 ? 1.25 : 1.0;
 
-  return {
-    minDmg: Math.round((w.minDmg + dmgFlat) * mutDmg * shrineDmg),
-    maxDmg: Math.round((w.maxDmg + dmgFlat) * mutDmg * shrineDmg),
+  var skill = 1 + skillLevel(state.hero, gearKind()) * BALANCE.mastery.dmg;
+
+  var out = {
+    minDmg: Math.round((w.minDmg + dmgFlat) * mutDmg * shrineDmg * skill),
+    maxDmg: Math.round((w.maxDmg + dmgFlat) * mutDmg * shrineDmg * skill),
     atkSpd: w.atkSpd * (1 + atkSpdPct) * mutSpd,
     range: w.range,
     crit: Math.min(0.75, crit),
@@ -146,6 +151,7 @@ function getPlayerStats() {
     torchRadius: 14.5 * (1 + torchPct) * mutTorch * shrineVis,
     uniques: uniques
   };
+  return player.held ? heldStats(out) : out;
 }
 
 function recalcPlayerStats(fullHeal) {

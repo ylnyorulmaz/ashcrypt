@@ -13,6 +13,7 @@ function setPause(paused) {
   if (paused && state.phase === 'playing') {
     state.phase = 'paused';
     endJoystick();
+    document.getElementById('pause-skill').textContent = skillText(state.hero) || 'Neyi çok kullanırsan onda ustalaşırsın.';
     showScreen('pause-screen');
     AudioSys.play('select');
   } else if (!paused && state.phase === 'paused') {
@@ -23,7 +24,8 @@ function setPause(paused) {
 }
 
 // save: kayıttan devam ediliyorsa kaydın kendisi (kayit.js)
-function startRun(mode, save) {
+// hero: aynı karakterle yeni koşu
+function startRun(mode, save, hero) {
   AudioSys.start();
   state.mode = mode || 'quick';
   state.maxFloors = mode === 'quick' ? 2 : (mode === 'standard' ? 4 : 999);
@@ -43,7 +45,7 @@ function startRun(mode, save) {
   resetPlayer();
   player.rotY = 0.35; // yüzü kameraya
   if (save) placeSave(save);
-  else { state.hero = newHero(); buildFloor(); }
+  else { state.hero = hero || newHero(); buildFloor(); }
   resetHeroLook();
 
   document.getElementById('start-screen').classList.add('hidden');
@@ -52,7 +54,7 @@ function startRun(mode, save) {
   document.getElementById('end-screen').classList.add('hidden');
   document.getElementById('save-screen').classList.add('hidden');
   document.getElementById('hud').style.display = 'block';
-  switchWeapon(player.activeSlot);
+  paintHeld();
 }
 
 function openMutatorScreen(ids) {
@@ -109,6 +111,7 @@ function endGame(victory) {
     '<div class="g"><b>' + state.gold + '</b>Toplanan Altın</div>' +
     '<div><b>' + state.score + '</b>Skor<small>Rekor: ' + state.bestScore + '</small></div>';
   document.getElementById('end-by').innerHTML = !victory && state.killedBy ? 'Seni öldüren: <b>' + state.killedBy + '</b>' : '';
+  document.getElementById('end-skill').textContent = skillText(state.hero);
   showScreen('end-screen');
 }
 
@@ -126,12 +129,13 @@ for (gb = 0; gb < gfxBtns.length; gb++) { var lb = document.createElement('butto
 paintLum();
 var modeCards = document.querySelectorAll('#mode-menu .choice-card');
 for (var mc = 0; mc < modeCards.length; mc++) {
-  modeCards[mc].addEventListener('click', function () { startRun(this.dataset.mode); });
+  modeCards[mc].addEventListener('click', function () { startRun(this.dataset.mode, null, lastHero()); });
 }
 var wTabs = document.querySelectorAll('.w-tab');
 // Oyun içi butonlar parmak değer değmez çalışır. 'click' burada işe yaramaz: başka parmak ekrandayken (çubuk) tarayıcı onu hiç üretmez.
 function press(el, fn) {
   el.addEventListener('pointerdown', function (e) { if (e.button > 0) return; fn.call(el); });
+  el.addEventListener('touchend', function (e) { if (e.cancelable) e.preventDefault(); }); // kart kapanınca dokunuşun taklit tıklaması alttaki zemine düşüp oraya yürütmesin
   el.addEventListener('mousedown', function (e) { e.preventDefault(); }); // odak butonda kalırsa Boşluk ona da basar
   el.addEventListener('click', function (e) { if (e.detail === 0) fn.call(el); }); // klavye ve ekran okuyucu
 }
@@ -155,7 +159,7 @@ function goMenu() {
 }
 document.getElementById('quit-btn').addEventListener('click', goMenu);
 document.getElementById('end-menu-btn').addEventListener('click', goMenu);
-document.getElementById('restart-btn').addEventListener('click', function () { startRun(state.mode); });
+document.getElementById('restart-btn').addEventListener('click', function () { startRun(state.mode, null, state.hero); });
 document.getElementById('audio-btn').addEventListener('click', function () {
   var muted = AudioSys.toggleMute();
   this.innerHTML = icon(muted ? 'mute' : 'sound');

@@ -112,10 +112,7 @@ function buildFloor(saved) {
       var bx = (rm.x + 1 + Math.random() * (rm.w - 2)) * TILE_SIZE;
       var bz = (rm.z + 1 + Math.random() * (rm.h - 2)) * TILE_SIZE;
       if (!isBlocked(bx, bz, 0.5)) {
-        var bm = buildBarrelMesh(bx, bz);
-        bm.position.set(bx, 0, bz);
-        worldGroup.add(bm);
-        state.barrels.push({ x: bx, z: bz, hp: 1, mesh: bm });
+        placeBarrel(bx, bz);
       }
     }
 
@@ -147,6 +144,19 @@ function buildFloor(saved) {
       var eCount = ri === 1 ? plan.count[0] : plan.count[0] + Math.floor(Math.random() * (plan.count[1] - plan.count[0] + 1));
       for (n = 0; n < eCount; n++) spawnInRoom(rm, pickType(plan.mix));
     }
+  }
+
+  // Kat başına bir iki şamdan, duvara yakın. Pusu odası boş görünmeli, oraya konmaz
+  var lit = 1 + Math.floor(Math.random() * 2), start = d.rooms[0], cn, cx, cz;
+  for (var ti = 0; ti < 12 && lit > 0; ti++) {
+    cn = 1 + Math.floor(Math.random() * (d.rooms.length - 2)); if (cn === ambushAt) continue;
+    rm = d.rooms[cn]; cx = (rm.x + (Math.random() < 0.5 ? 0.9 : rm.w - 1.9)) * TILE_SIZE; cz = (rm.z + 1 + Math.random() * (rm.h - 3)) * TILE_SIZE;
+    if (!isBlocked(cx, cz, 0.6) && !state.tools.some(function (t) { return Math.hypot(t.x - cx, t.z - cz) < 8; })) { placeCandle(cx, cz, BALANCE.candle.hits); lit--; }
+  }
+  // Koşunun başında, ilk odada birinin bıraktığı kürek
+  if (state.floor === 1) for (ti = 0; ti < 16; ti++) {
+    cx = player.x + Math.cos(ti * 0.9 + 0.6) * (3.4 - ti * 0.05); cz = player.z + Math.sin(ti * 0.9 + 0.6) * (3.4 - ti * 0.05);
+    if (!isBlocked(cx, cz, 0.6) && walkClear(player.x, player.z, cx, cz, 0.3)) { placeLoot(cx, cz, weaponItem(BALANCE.shovel, 'common', 1)); break; }
   }
 
   document.getElementById('boss-bar-wrap').style.display = 'none';

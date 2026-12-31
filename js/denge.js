@@ -98,6 +98,13 @@ var BALANCE = {
     { id: 'executioner_axe', slot: 1, name: 'Cellat Baltası', icon: 'whirl', spLabel: 'KASIRGA', baseDmg: [24, 32], atkSpd: 0.95, range: 2.75, cd: 5.5 },
     { id: 'ember_staff', slot: 2, name: 'Köz Asası', icon: 'flame', spLabel: 'ALEV', baseDmg: [16, 21], atkSpd: 1.30, range: 9.2, cd: 5.0 }
   ],
+  // Kürek baltanın yuvasına girer. blunt: Kefenliye hasar çarpanı, knock: savurma, bury: Göm'ün toprağa soktuğu can oranı
+  shovel: { kind: 'shovel', slot: 1, name: 'Mezarcı Küreği', icon: 'shovel', spLabel: 'GÖM', baseDmg: [23, 31], atkSpd: 0.95, range: 2.6, cd: 5.0, blunt: 1.35, knock: 2.0, bury: 0.30, buryRadius: 2.5 },
+  // Elde taşınanlar. dps: vuruş başına hasar, o anki silahın saniyelik hasarının katı
+  candle: { hits: 8, atkSpd: 1.7, range: 2.35, dps: 0.90, burnSec: 3, burn: 0.35, light: 1.2 },
+  barrel: { atkSpd: 2, range: 7, speed: 13, dps: 2.4, radius: 2.0, stun: 1.5, slow: 0.9 },
+  // Ustalık: her kademe için gereken puan (vurulan düşman başına 1, şamdan 2, fıçı 6) ve kademe başına hasar
+  mastery: { need: [30, 90, 200, 380, 640], dmg: 0.03 },
   rings: [
     { id: 'iron_band', name: 'Demir Yüzük', stat: 'maxHp', range: [12, 22] },
     { id: 'bone_signet', name: 'Kemik Mühür', stat: 'critChance', range: [0.04, 0.08] },

@@ -68,7 +68,7 @@ function updatePlaying(dt) {
     } else {
       var tdx = tx - player.x, tdz = tz - player.z;
       var tdist = Math.hypot(tdx, tdz);
-      var engageRange = (mt.enemy || mt.barrel) ? (st.range + (mt.enemy && mt.enemy.isBoss ? 0.75 : 0.25)) : 0.35;
+      var engageRange = mt.barrel && isWood(mt.barrel) && !player.held ? 1.6 : (mt.enemy || mt.barrel) ? (st.range + (mt.enemy && mt.enemy.isBoss ? 0.75 : 0.25)) : 0.35;
       if (tdist > engageRange) {
         var wp = pathStep(mt, tx, tz, dt);
         var wdx = wp.x - player.x, wdz = wp.z - player.z, wd = Math.hypot(wdx, wdz) || 1;
@@ -103,10 +103,10 @@ function updatePlaying(dt) {
     }
   }
   var targetBarrel = null;
-  if (!bestTarget && player.activeSlot !== 2) {
+  if (!bestTarget && gearKind() !== 'staff' && gearKind() !== 'barrel') {
     for (var bi = 0; bi < state.barrels.length; bi++) {
       var br = state.barrels[bi];
-      if (Math.hypot(br.x - player.x, br.z - player.z) < st.range) {
+      if (!isWood(br) && Math.hypot(br.x - player.x, br.z - player.z) < st.range) { // fıçı kendiliğinden kırılmaz, kaldırılsın diye durur
         targetBarrel = br; break;
       }
     }
@@ -130,7 +130,8 @@ function updatePlaying(dt) {
 
   if (lockedTarget && player.dashTimer <= 0) {
     player.rotY = Math.atan2(lockedTarget.x - player.x, lockedTarget.z - player.z);
-    performBasicAttack();
+    if (!player.held && isWood(lockedTarget)) { state.moveTarget = null; takeTool(lockedTarget); } // tıklanan fıçı kırılmaz, kaldırılır
+    else performBasicAttack();
   }
 
   if (player.dashTimer > 0) {
@@ -155,7 +156,7 @@ function updatePlaying(dt) {
       for (var wi = state.enemies.length - 1; wi >= 0; wi--) {
         var we = state.enemies[wi];
         if (Math.hypot(we.x - player.x, we.z - player.z) < 2.9) {
-          damageEnemy(we, wDmg, false, 0, 0, 0);
+          damageEnemy(we, wDmg, false, 0, 0, 0); train('axe', 0.5);
         }
       }
     }
@@ -247,12 +248,12 @@ function updatePlaying(dt) {
     var hit = pr.life <= 0 || isBlocked(pr.x, pr.z, 0.2);
 
     if (!hit && pr.fromPlayer) {
-      smashBarrelsNear(pr.x, pr.z, 0.9);
+      if (!pr.barrel) smashBarrelsNear(pr.x, pr.z, 0.9);
       for (var pe = state.enemies.length - 1; pe >= 0; pe--) {
         var te = state.enemies[pe];
         if (te.dead) continue;
         if (Math.hypot(te.x - pr.x, te.z - pr.z) < (te.isBoss ? 1.1 : 0.65)) {
-          damageEnemy(te, pr.dmg, pr.isCrit, pr.vx * 0.05, pr.vz * 0.05, 0);
+          if (!pr.barrel) { damageEnemy(te, pr.dmg, pr.isCrit, pr.vx * 0.05, pr.vz * 0.05, 0); train('staff', 1); }
           hit = true; break;
         }
       }
@@ -263,7 +264,7 @@ function updatePlaying(dt) {
       }
     }
     if (hit) {
-      projectileHitFx(pr); AudioSys.play(pr.mesh.userData.kind === 'arrow' ? 'arrowHit' : 'boltHit', { x: pr.x, z: pr.z });
+      if (pr.barrel) barrelHit(pr); else { projectileHitFx(pr); AudioSys.play(pr.mesh.userData.kind === 'arrow' ? 'arrowHit' : 'boltHit', { x: pr.x, z: pr.z }); }
       worldGroup.remove(pr.mesh);
       state.projectiles.splice(pi, 1);
     }

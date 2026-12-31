@@ -363,14 +363,8 @@ function spawnLoot(x, z, guaranteedRare) {
   var item;
 
   if (isWeapon) {
-    var tpl = BALANCE.weapons[Math.floor(Math.random() * BALANCE.weapons.length)];
-    item = {
-      slot: 'weapon', weaponSlot: tpl.slot, name: tpl.name, rarity: rarity,
-      minDmg: Math.round(tpl.baseDmg[0] * rCfg.mult * floorMult),
-      maxDmg: Math.round(tpl.baseDmg[1] * rCfg.mult * floorMult),
-      atkSpd: tpl.atkSpd, range: tpl.range, cd: tpl.cd,
-      affixes: [], unique: null
-    };
+    var tpls = BALANCE.weapons.concat(BALANCE.shovel);
+    item = weaponItem(tpls[Math.floor(Math.random() * tpls.length)], rarity, floorMult);
   } else {
     var rTpl = BALANCE.rings[Math.floor(Math.random() * BALANCE.rings.length)];
     var impVal = rTpl.range[0] + Math.random() * (rTpl.range[1] - rTpl.range[0]);
@@ -397,12 +391,25 @@ function spawnLoot(x, z, guaranteedRare) {
     if (uPool.length) item.unique = uPool[Math.floor(Math.random() * uPool.length)];
   }
 
-  var g = buildLootMesh(item, rCfg.hex);
+  placeLoot(x, z, item);
+  AudioSys.play(item.rarity === 'rare' ? 'lootRare' : item.rarity === 'magic' ? 'lootMagic' : 'loot', { x: x, z: z });
+}
+function weaponItem(tpl, rarity, floorMult) {
+  var k = BALANCE.rarities[rarity].mult * floorMult, item = {
+    slot: 'weapon', weaponSlot: tpl.slot, name: tpl.name, rarity: rarity,
+    minDmg: Math.round(tpl.baseDmg[0] * k), maxDmg: Math.round(tpl.baseDmg[1] * k),
+    atkSpd: tpl.atkSpd, range: tpl.range, cd: tpl.cd,
+    affixes: [], unique: null
+  };
+  if (tpl.kind) item.kind = tpl.kind;
+  return item;
+}
+function placeLoot(x, z, item) {
+  var g = buildLootMesh(item, BALANCE.rarities[item.rarity].hex);
   g.position.set(x, 0, z);
   worldGroup.add(g);
 
   state.loots.push({ x: x, z: z, item: item, mesh: g });
-  AudioSys.play(item.rarity === 'rare' ? 'lootRare' : item.rarity === 'magic' ? 'lootMagic' : 'loot', { x: x, z: z });
 }
 
 function spawnStairs(x, z) {

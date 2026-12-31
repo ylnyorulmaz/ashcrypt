@@ -73,13 +73,18 @@ function buildHeroMesh() {
   var g = makeRig('hero', HERO_DEFS, m, 1.10); player.weaponGroup = g.userData.rig.p.weapon; player.torchFlame = null; return g;
 }
 // Silahlar: +y yönünde uzanır
-function weaponGeo(slot, rarity) {
+function weaponGeo(slot, rarity, kind) {
   var tint = rarity === 'magic' ? 0x8e9cae : rarity === 'rare' ? 0xb59a66 : 0xa09d96, edge = rarity === 'magic' ? 0x6f9ac4 : rarity === 'rare' ? 0xe0a850 : 0xc4c0b6, em = rarity === 'common' ? 0 : 0.5;
-  return geo('w' + slot + rarity, function (S, r) {
+  return geo('w' + (kind || slot) + rarity, function (S, r) {
     if (slot === 0) { // uzun, kertikli kılıç
       S.add(extr(polyShape([[-0.055, 0.08], [0.055, 0.08], [0.052, 0.5], [0.038, 0.53], [0.05, 0.56], [0.044, 1.02], [0.030, 1.05], [0.04, 1.09], [0.030, 1.28], [0, 1.44], [-0.034, 1.26], [-0.05, 0.6]]), 0.018, 0.008), tint, mat4(0, 0, -0.009), MET);
       S.add(chip(0.014, 1.02, 0.034, 0.002, r, 0), edge, mat4(0, 0.12, 0), { k: 1, e: em });
       S.add(tube([[-0.19, 0.075, 0], [0, 0.05, 0], [0.19, 0.075, 0]], [0.018, 0.026, 0.018], 5), PAL.ironDk, null, MS); S.add(cyl(0.024, 0.027, 0.24, 6), PAL.woodDk, mat4(0, -0.07, 0), K2); S.add(lump(0.042, 1, 1, 0.7, 0), PAL.ironDk, mat4(0, -0.21, 0), MS);
+    } else if (kind === 'shovel') { // mezarcı küreği: ağzı toprakla körelmiş
+      S.add(tube([[0, -0.40, 0], [0.012, 0.4, 0], [0, 1.06, 0]], [0.030, 0.028, 0.032], 6), PAL.woodDk, null, SM); S.add(tube([[-0.11, -0.44, 0], [0, -0.40, 0], [0.11, -0.44, 0]], [0.022, 0.026, 0.022], 5), PAL.woodDk, null, SM);
+      S.add(tube([[0, 0.92, 0], [0, 1.12, 0.01]], [0.042, 0.050], 6), PAL.ironDk, null, MS);
+      S.add(extr(polyShape([[-0.20, 1.10], [0.20, 1.10], [0.225, 1.34], [0.17, 1.58], [0.05, 1.74], [-0.03, 1.72], [-0.16, 1.60], [-0.225, 1.36]]), 0.022, 0.010), tint, mat4(0, 0, -0.011), MET);
+      S.add(chip(0.035, 0.44, 0.05, 0.01, r, 0), PAL.ironDk, mat4(0, 1.10, 0.006), MET); S.add(extr(polyShape([[-0.17, 1.52], [0.18, 1.50], [0.05, 1.745], [-0.03, 1.725]]), 0.034, 0.006), em ? edge : 0x2e241c, mat4(0, 0, -0.017), em ? { k: 1, e: em } : K2);
     } else if (slot === 1) { // cellat baltası
       S.add(tube([[0, -0.46, 0], [0.01, 0.5, 0], [0, 1.52, 0]], [0.034, 0.030, 0.034], 6), PAL.woodDk, null, SM);
       var sh = new THREE.Shape(); sh.moveTo(0.0, 1.10); sh.lineTo(0.22, 1.06); sh.quadraticCurveTo(0.30, 0.86, 0.26, 0.62); sh.quadraticCurveTo(0.56, 0.82, 0.58, 1.14); sh.quadraticCurveTo(0.58, 1.40, 0.44, 1.62); sh.quadraticCurveTo(0.36, 1.46, 0.22, 1.40); sh.lineTo(0.0, 1.38); sh.closePath();
@@ -98,12 +103,32 @@ function shieldGeo() {
     for (i = 0; i < 7; i++) { var a = o[i], b = o[(i + 1) % 7]; S.add(tube([[a[0], a[1], 0.03], [b[0], b[1], 0.03]], [0.02, 0.02], 5), PAL.iron, null, MS); } S.add(chip(0.50, 0.05, 0.03, 0.005, r, 0), PAL.iron, mat4(0, 0.10, 0.05), MET); S.add(lump(0.075, 1, 1, 0.7, 0), PAL.iron, mat4(0, 0.12, 0.07), MS);
   });
 }
+// Üç kollu demir şamdan: hem yerde durur hem elde taşınır
+var CANDLE_TIPS = [[-0.30, 1.50], [0, 1.46], [0.30, 1.50]];
+function candleGeo() {
+  return geo('candle', function (S, r) {
+    for (var i = 0; i < 3; i++) { var a = i * 2.094 + 0.5; S.add(tube([[0, 0.16, 0], [Math.sin(a) * 0.12, 0.10, Math.cos(a) * 0.12], [Math.sin(a) * 0.24, 0.02, Math.cos(a) * 0.24]], [0.026, 0.022, 0.028], 5), PAL.ironDk, null, MS); }
+    S.add(tube([[0, 0.12, 0], [0.012, 0.6, 0], [0, 1.24, 0]], [0.030, 0.022, 0.028], 6), PAL.iron, null, MS); S.add(lump(0.055, 1, 0.8, 1, 0), PAL.ironDk, mat4(0, 0.66, 0), MS);
+    S.add(tube([[-0.30, 1.32, 0], [-0.24, 1.16, 0], [0, 1.10, 0], [0.24, 1.16, 0], [0.30, 1.32, 0]], [0.020, 0.024, 0.030, 0.024, 0.020], 6), PAL.iron, null, MS);
+    CANDLE_TIPS.forEach(function (c, i) { S.add(cyl(0.070, 0.035, 0.045, 8), PAL.ironDk, mat4(c[0], c[1] - 0.17, 0), MET); S.add(cyl(0.030, 0.038, 0.13, 7), 0x9c8f74, mat4(c[0], c[1] - 0.085, 0), K2); S.add(tube([[c[0] + 0.035, c[1] - 0.05, 0.01], [c[0] + 0.045, c[1] - 0.17, 0.015], [c[0] + 0.042, c[1] - 0.24 - i * 0.02, 0.01]], [0.010, 0.013, 0.005], 5), 0x9c8f74, null, SM); });
+  });
+}
+function buildCandleMesh() {
+  var m = new THREE.Mesh(candleGeo(), ART.solidMat); m.userData.light = { x: 0, y: 1.5, z: 0, r: 5.0, c: new THREE.Color(1.0, 0.55, 0.22) }; return m;
+}
+var carried = null; // baş üstünde taşınan fıçının ağı
 var gearMat = null; // silah ve kalkan ayrı ağ: gövdeyle aynı değerleri paylaşır
 function updateHeroWeaponMesh() {
   if (!player.mesh) return; var p = player.mesh.userData.rig.p, m, s = player.activeSlot;
   if (!gearMat) { gearMat = inkMaterial({ body: true }); } gearMat.uniforms = player.mesh.userData.rig.mat.uniforms; m = gearMat;
   while (p.weapon.children.length) p.weapon.remove(p.weapon.children[0]); while (p.off.children.length) p.off.remove(p.off.children[0]);
-  var w = new THREE.Mesh(weaponGeo(s, player.weapons[s].rarity), m); w.rotation.y = s === 0 ? -Math.PI / 2 : s === 1 ? -0.75 : -0.2; maskable(w, m, true); p.weapon.add(w);
+  if (carried) { carried.parent.remove(carried); carried = null; }
+  if (player.held) {
+    if (player.held.id === 'barrel') { carried = new THREE.Mesh(buildBarrelMesh(0, 0, 'barrel').geometry, m); carried.scale.setScalar(0.85); carried.position.set(0, 1.18, 0.10); carried.rotation.z = 0.10; p.torso.add(carried); }
+    else { var cn = new THREE.Mesh(candleGeo(), m); cn.position.y = -0.50; cn.rotation.y = -Math.PI / 2; maskable(cn, m, true); p.weapon.add(cn); }
+    return;
+  }
+  var w = new THREE.Mesh(weaponGeo(s, player.weapons[s].rarity, player.weapons[s].kind), m); w.rotation.y = s === 0 ? -Math.PI / 2 : s === 1 ? -0.75 : -0.2; maskable(w, m, true); p.weapon.add(w);
   if (s === 0) { var sh = new THREE.Mesh(shieldGeo(), m); sh.rotation.y = -0.35; maskable(sh, m, true); p.off.add(sh); }
 }
 
@@ -267,12 +292,13 @@ function animRig(mesh, x, z, dt, t, extra) {
   var T = p.torso, lean = hero ? 0.16 * run : boss ? 0.05 : 0.12 * run + 0.06, k = 0, yaw = s * 0.1 * run, a;
   T.rotation.x = lean; p.head.rotation.x = -lean * 0.7 + idle * 0.03; p.head.rotation.y = 0;
   var aL = -s * 0.5 * run, aR = s * 0.35 * run;
-  if (r.atk > 0) { r.atk -= dt; k = 1 - Math.max(0, r.atk) / r.atkDur; a = k < 0.28 ? -ease(k / 0.28) : lerp(-1, 1, ease((k - 0.28) / 0.34)); if (k > 0.78) a *= 1 - (k - 0.78) / 0.22; lunge = a * (boss ? 0.55 : bloat ? 0 : r.type === 'bone_archer' || hero && player.activeSlot === 2 ? -0.16 : 0.34); crouch = Math.max(0, a) * 0.10 + (a < 0 ? -a * 0.05 : 0); if (run < 0.4 && !bloat) { p.legL.rotation.x = -a * 0.55 * r.side; p.legR.rotation.x = a * 0.55 * r.side; } }
+  if (r.atk > 0) { r.atk -= dt; k = 1 - Math.max(0, r.atk) / r.atkDur; a = k < 0.28 ? -ease(k / 0.28) : lerp(-1, 1, ease((k - 0.28) / 0.34)); if (k > 0.78) a *= 1 - (k - 0.78) / 0.22; lunge = a * (boss ? 0.55 : bloat ? 0 : r.type === 'bone_archer' || hero && player.activeSlot === 2 && !player.held ? -0.16 : 0.34); crouch = Math.max(0, a) * 0.10 + (a < 0 ? -a * 0.05 : 0); if (run < 0.4 && !bloat) { p.legL.rotation.x = -a * 0.55 * r.side; p.legR.rotation.x = a * 0.55 * r.side; } }
   p.body.position.y = step * (boss ? 0.09 : 0.115) * run + idle * 0.018 - crouch; p.body.position.z = lunge;
   if (hero) {
-    var slot = player.activeSlot, W = p.weapon; p.armR.rotation.set(-0.55 + aR, 0, -0.14); W.rotation.set(slot === 0 ? 0.95 : slot === 1 ? 0.62 : 0.5, 0, slot === 0 ? -0.5 : -0.16); p.armL.rotation.set(-0.7 + aL * 0.4, 0, 0.18);
+    var slot = player.held ? 0 : player.activeSlot, W = p.weapon; p.armR.rotation.set(-0.55 + aR, 0, -0.14); W.rotation.set(slot === 0 ? 0.95 : slot === 1 ? 0.62 : 0.5, 0, slot === 0 ? -0.5 : -0.16); p.armL.rotation.set(-0.7 + aL * 0.4, 0, 0.18);
     if (slot === 1) { p.armR.rotation.set(-0.85 + aR * 0.5, 0, -0.1); p.armL.rotation.set(-0.9 + aL * 0.4, -0.5, 0.1); }
-    if (e.spin) { p.armR.rotation.set(-1.45, 0, -0.5); W.rotation.set(1.45, 0, 0); p.armL.rotation.set(-1.2, 0, 0.8); T.rotation.x = 0.1; }
+    if (player.held && player.held.id === 'barrel') { p.armR.rotation.set(-2.85 + aR * 0.15, 0, 0.30); p.armL.rotation.set(-2.85 + aL * 0.15, 0, -0.30); T.rotation.x = lean * 0.5; }
+    else if (e.spin) { p.armR.rotation.set(-1.45, 0, -0.5); W.rotation.set(1.45, 0, 0); p.armL.rotation.set(-1.2, 0, 0.8); T.rotation.x = 0.1; }
     else if (r.atk > 0) {
       if (slot === 2) { var th2 = k < 0.22 ? ease(k / 0.22) : 1 - ease((k - 0.22) / 0.78); p.armR.rotation.set(lerp(-0.6, -2.05, th2), 0, -0.1); W.rotation.x = lerp(0.5, 1.75, th2); T.rotation.x = lerp(0.05, 0.34, th2); p.armL.rotation.set(lerp(-0.7, -1.5, th2), -0.35 * th2, 0.3); yaw = -0.5 * th2; }
       else if (slot === 1) { p.armR.rotation.set(lerp(-2.7, -0.7, (a + 1) / 2), 0, 0.1); p.armL.rotation.set(lerp(-2.5, -0.8, (a + 1) / 2), -0.4, 0); W.rotation.x = lerp(0.2, 1.7, (a + 1) / 2); T.rotation.x = lerp(-0.25, 0.42, (a + 1) / 2); yaw = -a * 0.4 * r.side; }

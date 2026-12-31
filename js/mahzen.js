@@ -348,14 +348,15 @@ function pillarGeo(broken) {
   });
 }
 function buildPillar(broken) { return new THREE.Mesh(pillarGeo(broken), ART.solidMat); }
-function buildBarrelMesh(x, z) {
-  var h = hash2(Math.round((x || 0) * 10), Math.round((z || 0) * 10)), key = h < 0.45 ? 'jar' : h < 0.75 ? 'barrel' : 'jars';
-  return new THREE.Mesh(geo(key, function (S, r) {
+function buildBarrelMesh(x, z, kind) { // kind verilmezse yerine göre seçilir
+  var h = hash2(Math.round((x || 0) * 10), Math.round((z || 0) * 10)), key = kind || (h < 0.45 ? 'jar' : h < 0.75 ? 'barrel' : 'jars');
+  var mesh = new THREE.Mesh(geo(key, function (S, r) {
     function jar(px, pz, s, c) { S.base = mat4(px, 0, pz, 0, r() * 3, 0, s); S.add(lathe([[0.15, 0], [0.30, 0.22], [0.37, 0.52], [0.31, 0.80], [0.17, 0.93], [0.17, 0.99], [0.22, 1.03], [0.18, 1.03], [0.13, 0.96]], 13), c, null, { g: PAL.clayDk, k: 2, vary: 0.02 }); S.add(new THREE.CircleGeometry(0.16, 8), 0x050404, mat4(0, 0.985, 0, -Math.PI / 2), K2); S.add(new THREE.TorusGeometry(0.19, 0.018, 4, 10), PAL.linenDk, mat4(0, 0.90, 0, Math.PI / 2), K2); S.base = null; }
     if (key === 'jar') jar(0, 0, 1.02, PAL.clay);
     else if (key === 'jars') { jar(-0.2, -0.1, 0.8, PAL.clay); jar(0.28, 0.12, 0.6, 0x574638); S.add(lathe([[0.14, 0], [0.24, 0.12], [0.22, 0.2]], 8), PAL.clay, mat4(-0.05, 0.02, 0.42, 0.5), { k: 2, g: PAL.clayDk }); }
     else { S.add(lathe([[0.3, 0], [0.38, 0.22], [0.41, 0.45], [0.38, 0.68], [0.31, 0.9], [0.27, 0.9], [0.27, 0.84], [0, 0.84]], 10), PAL.wood, null, { k: 2, g: PAL.woodDk, vary: 0.16 }); [0.16, 0.74].forEach(function (y) { S.add(cyl(0.395, 0.395, 0.08, 10, true), PAL.iron, mat4(0, y, 0), { k: 1 }); }); S.add(cyl(0.425, 0.425, 0.06, 10, true), PAL.iron, mat4(0, 0.45, 0), { k: 1 }); }
   }), ART.solidMat);
+  mesh.userData.kind = key; return mesh;
 }
 var SHRINE_COL = { blood: [0xc4281a, 2], ember: [0xe07a2a, 0], eye: [0xc3cda6, 1] };
 var BOWL = [0, 2.12, 0.36]; // kâsenin yeri: içindeki, neyin sunağı olduğunu söyler

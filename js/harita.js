@@ -173,6 +173,7 @@ function clearWorld() {
   FX.clear();
   state.pillars = [];
   state.barrels = [];
+  state.tools = [];
   state.shrines = [];
   state.stairs = null;
   state.enemies = [];

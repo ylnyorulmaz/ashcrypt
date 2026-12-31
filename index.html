@@ -18,8 +18,8 @@
   import * as THREE from 'three';
   window.THREE = THREE;
 </script>
-<link rel="stylesheet" href="css/yerlesim.css?v=2">
-<link rel="stylesheet" href="css/zifir.css?v=2">
+<link rel="stylesheet" href="css/yerlesim.css?v=3">
+<link rel="stylesheet" href="css/zifir.css?v=3">
 </head>
 <body>
 <!-- Simge takımı: tek renk + kesikler -->
@@ -30,6 +30,8 @@
   </defs>
   <symbol id="i-sword" viewBox="0 0 48 48"><path d="M9 43 5 39l7-7-4-4 3-3 5 4C22 20 28 10 43 4c0 10-3 18-19 28l4 5-3 3-4-4z"/><path class="cut" d="M39 9C31 15 26 22 20 29M12 32l5 5"/></symbol>
   <symbol id="i-axe" viewBox="0 0 48 48"><path d="M10 45 6 42 25 12l5 3z"/><path d="M23 14c-1-5 1-9 4-11 10 2 17 9 18 20-3 4-8 6-13 5 2-3 1-6-1-8z"/><path class="cut" d="M30 9c5 2 9 7 10 13M12 38l4 2M16 31l4 2"/></symbol>
+  <symbol id="i-shovel" viewBox="0 0 48 48"><path d="M15 3h12v4h-4v17h-4V7h-4z"/><path d="M11 23h20v11c0 5-5 9-10 12-5-3-10-7-10-12z"/><path class="cut" d="M21 24v11M15 28v6"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 48 48"><path d="M19 3h10v18h9L24 36 10 21h9z"/><path d="M6 39h36v5H6z"/></symbol>
   <symbol id="i-staff" viewBox="0 0 48 48"><path d="M8 45 5 42 24 21l4 4z"/><path d="M27 26c-6-5-6-14 0-19-1 9 5 15 14 14-5 6-10 8-14 5z"/><path d="m35 4 5 6-3 8-6-3-1-6z"/><path class="cut" d="M35 8v7M12 37l3 3"/></symbol>
   <symbol id="i-bash" viewBox="0 0 48 48"><path d="M24 4 41 9c1 15-3 28-17 35C10 37 6 24 7 9z"/><path class="cut" d="M26 9l-4 9 6 5-7 8 4 8M22 18l-8-2M28 23l7 3"/></symbol>
   <symbol id="i-whirl" viewBox="0 0 48 48"><path d="M24 3c13 0 21 9 21 20-3-8-10-13-18-12 9 2 14 9 12 18-2 10-12 15-21 13 9-1 14-7 13-14-2 5-7 8-12 6C11 32 9 22 15 16 6 19 3 28 6 36-1 24 5 3 24 3z"/><path class="cut" d="M24 19a5 5 0 1 0 5 5"/></symbol>
@@ -166,7 +168,7 @@
       </button>
     </div>
     <div class="mode-grid" id="mode-menu">
-      <div id="new-note"><span></span><button class="text-btn" id="menu-back" type="button">Geri</button></div>
+      <div id="new-note"><span></span><button class="text-btn" id="menu-fresh" type="button">Yeni karakter</button><button class="text-btn" id="menu-back" type="button">Geri</button></div>
       <div class="choice-card" data-mode="quick" role="button" tabindex="0">
         <div class="c-icon"><svg class="ico"><use href="#i-hour"/></svg></div>
         <div class="c-text"><div class="c-name">Hızlı Koşu</div><div class="c-desc">~3 dk · 2 Kat · Kısa ve sert</div></div>
@@ -203,6 +205,7 @@
   <div class="sheet">
     <div class="game-title">Duraklatıldı</div>
     <div class="game-sub">Fenerin yanıyor. Karanlık bekliyor.</div>
+    <div class="skill-line" id="pause-skill"></div>
     <div class="btn-stack">
       <button class="primary-btn" id="resume-btn">Devam Et</button>
       <button class="primary-btn secondary" id="saves-btn">Kaydet / Yükle</button>
@@ -230,6 +233,7 @@
     <div class="game-title" id="end-title">Düştün</div>
     <div class="game-sub" id="end-sub">Boş mezarlardan biri artık senin.</div>
     <div id="end-by"></div>
+    <div class="skill-line" id="end-skill"></div>
     <div id="end-stats"></div>
     <div class="btn-stack">
       <button class="primary-btn" id="restart-btn">Tekrar Oyna</button>
@@ -257,25 +261,26 @@
 </div>
 
 <!-- Sıra önemlidir: dosyalar aynı genel alanı paylaşır, sonraki öncekini kullanır. Yayına giren her değişiklikte v sayısını artır. -->
-<script defer src="js/hata.js?v=2"></script>
-<script defer src="js/depo.js?v=2"></script>
-<script defer src="js/denge.js?v=2"></script>
-<script defer src="js/ses.js?v=2"></script>
-<script defer src="js/sahne.js?v=2"></script>
-<script defer src="js/durum.js?v=2"></script>
-<script defer src="js/sanat.js?v=2"></script>
-<script defer src="js/mahzen.js?v=2"></script>
-<script defer src="js/karakter.js?v=2"></script>
-<script defer src="js/efekt.js?v=2"></script>
-<script defer src="js/kopru.js?v=2"></script>
-<script defer src="js/harita.js?v=2"></script>
-<script defer src="js/kat.js?v=2"></script>
-<script defer src="js/dusman.js?v=2"></script>
-<script defer src="js/dovus.js?v=2"></script>
-<script defer src="js/arayuz.js?v=2"></script>
-<script defer src="js/girdi.js?v=2"></script>
-<script defer src="js/akis.js?v=2"></script>
-<script defer src="js/dongu.js?v=2"></script>
-<script defer src="js/kayit.js?v=2"></script>
+<script defer src="js/hata.js?v=3"></script>
+<script defer src="js/depo.js?v=3"></script>
+<script defer src="js/denge.js?v=3"></script>
+<script defer src="js/ses.js?v=3"></script>
+<script defer src="js/sahne.js?v=3"></script>
+<script defer src="js/durum.js?v=3"></script>
+<script defer src="js/sanat.js?v=3"></script>
+<script defer src="js/mahzen.js?v=3"></script>
+<script defer src="js/karakter.js?v=3"></script>
+<script defer src="js/efekt.js?v=3"></script>
+<script defer src="js/kopru.js?v=3"></script>
+<script defer src="js/harita.js?v=3"></script>
+<script defer src="js/kat.js?v=3"></script>
+<script defer src="js/dusman.js?v=3"></script>
+<script defer src="js/dovus.js?v=3"></script>
+<script defer src="js/alet.js?v=3"></script>
+<script defer src="js/arayuz.js?v=3"></script>
+<script defer src="js/girdi.js?v=3"></script>
+<script defer src="js/akis.js?v=3"></script>
+<script defer src="js/dongu.js?v=3"></script>
+<script defer src="js/kayit.js?v=3"></script>
 </body>
 </html>

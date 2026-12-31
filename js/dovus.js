@@ -149,7 +149,8 @@ function finishDeath(e) {
   AudioSys.play('gold', { x: e.x, z: e.z, rate: 1 + Math.min(12, state.combo) * 0.045 }); // seri uzadıkça tizleşir
 
   // Bloat zombie or Mutator explosion
-  if (e.type === 'bloat_zombie') triggerExplosion(e.x, e.z, e.blast || BALANCE.enemies.bloat_zombie.explosionRadius, floorBlast(24), true, 0, 'Şişkinin patlaması');
+  if (e.buried) buryFx(e);
+  else if (e.type === 'bloat_zombie') triggerExplosion(e.x, e.z, e.blast || BALANCE.enemies.bloat_zombie.explosionRadius, floorBlast(24), true, 0, 'Şişkinin patlaması');
   else if (state.mutator === 'explosive_bones') lightCurse(e.x, e.z);
   // Corpse shatter unique
   if (getPlayerStats().uniques.corpse_shatter) {
@@ -225,36 +226,40 @@ function smashBarrelsNear(x, z, radius) {
       worldGroup.remove(b.mesh);
       state.barrels.splice(i, 1);
       b.hp = 0; // tıklanmış hedefse bırakılsın
-      FX.burst(b.x, 0.5, b.z, b.mesh.geometry === GEO.barrel ? PAL.wood : PAL.clay, 11, { sp: 3, s: 0.24, life: 0.8 });
-      FX.burst(b.x, 0.5, b.z, PAL.ash, 4, { kind: 2, sp: 1, up: 1, g: 0, s: 0.5, gr: 0.9, life: 0.6, drag: 2, vr: 1, al: 0.7 });
-      FX.mark(b.x, b.z, 1.2, 2);
-      AudioSys.play('smash', { x: b.x, z: b.z });
-      var g = 4 + Math.floor(Math.random() * 6);
-      state.gold += g;
-      spawnFloatingText(b.x, 1.1, b.z, '+' + g + ' Altın', 'gold');
-      if (Math.random() < 0.2) {
-        player.potions++;
-        spawnFloatingText(b.x, 1.6, b.z, '+1 İksir', 'heal');
-      }
-      updateHUD();
+      breakBarrelFx(b.x, b.z, isWood(b));
     }
   }
+}
+// Kırılan küp ya da fıçı: kıymık, altın, bazen iksir
+function breakBarrelFx(x, z, wood) {
+  FX.burst(x, 0.5, z, wood ? PAL.wood : PAL.clay, 11, { sp: 3, s: 0.24, life: 0.8 });
+  FX.burst(x, 0.5, z, PAL.ash, 4, { kind: 2, sp: 1, up: 1, g: 0, s: 0.5, gr: 0.9, life: 0.6, drag: 2, vr: 1, al: 0.7 });
+  FX.mark(x, z, 1.2, 2);
+  AudioSys.play('smash', { x: x, z: z });
+  var g = 4 + Math.floor(Math.random() * 6);
+  state.gold += g;
+  spawnFloatingText(x, 1.1, z, '+' + g + ' Altın', 'gold');
+  if (Math.random() < 0.2) {
+    player.potions++;
+    spawnFloatingText(x, 1.6, z, '+1 İksir', 'heal');
+  }
+  updateHUD();
 }
 
 function performBasicAttack() {
   if (player.atkCd > 0 || state.phase !== 'playing') return;
-  var st = getPlayerStats();
+  var st = getPlayerStats(), kind = gearKind(), heavy = kind === 'axe' || kind === 'shovel';
+  if (kind === 'barrel') { throwBarrel(); return; }
   player.atkCd = 1 / st.atkSpd;
   player.swingAnim = 0.2;
-  startAttack(player.mesh, player.activeSlot === 1 ? 0.42 : 0.3);
-  var slot = player.activeSlot;
+  startAttack(player.mesh, heavy ? 0.42 : 0.3);
   var baseDmg = st.minDmg + Math.random() * (st.maxDmg - st.minDmg);
   var isCrit = Math.random() < st.crit;
   if (isCrit) baseDmg *= BALANCE.playerBase.critMultiplier;
 
   var fx = Math.sin(player.rotY), fz = Math.cos(player.rotY);
 
-  if (slot === 2) {
+  if (kind === 'staff') {
     // Ember Staff Bolt
     AudioSys.play('fire');
     var bolt = buildProjectile('bolt', fx, fz);
@@ -268,9 +273,9 @@ function performBasicAttack() {
       dmg: baseDmg, isCrit: isCrit, life: 1.0
     });
   } else {
-    AudioSys.play(slot ? 'swingAxe' : 'swing');
-    slashFx(st.range, slot);
-    var range = st.range;
+    AudioSys.play(heavy ? 'swingAxe' : 'swing');
+    slashFx(st.range, heavy || kind === 'candle' ? 1 : 0);
+    var range = st.range, hits = 0, knock = kind === 'shovel' ? BALANCE.shovel.knock : 1;
     smashBarrelsNear(player.x + fx * 1.1, player.z + fz * 1.1, 1.5);
     for (var i = state.enemies.length - 1; i >= 0; i--) {
       var e = state.enemies[i];
@@ -278,15 +283,20 @@ function performBasicAttack() {
       var dist = Math.hypot(dx, dz);
       if (dist <= range + (e.isBoss ? 0.9 : 0.4)) {
         var dot = (dx * fx + dz * fz) / (dist || 1);
-        if (dot > (slot === 1 ? -0.15 : 0.15) || dist < 1.2) {
-          damageEnemy(e, baseDmg, isCrit, dx / (dist || 1), dz / (dist || 1), 0);
+        if (e.hp > 0 && (dot > (kind === 'shovel' ? -0.3 : heavy ? -0.15 : 0.15) || dist < 1.2)) {
+          if (kind === 'candle') { e.burnTimer = BALANCE.candle.burnSec; e.burnDps = baseDmg / BALANCE.candle.dps * BALANCE.candle.burn; } // tutuşur
+          damageEnemy(e, baseDmg * (kind === 'shovel' ? bluntOf(e) : 1), isCrit, dx / (dist || 1) * knock, dz / (dist || 1) * knock, 0); hits++;
         }
       }
     }
+    if (hits && kind === 'shovel') AudioSys.play('clang', { x: player.x + fx, z: player.z + fz });
+    train(kind, kind === 'candle' ? hits * 2 : hits);
+    if (hits && kind === 'candle') wearCandle();
   }
 }
 
 function performSpecial() {
+  if (player.held) { if (state.phase === 'playing') dropHeld(); return; }
   if (player.specialCd > 0 || state.phase !== 'playing') return;
   var st = getPlayerStats();
   var w = player.weapons[player.activeSlot];
@@ -308,8 +318,10 @@ function performSpecial() {
       var e = state.enemies[i];
       var dx = e.x - player.x, dz = e.z - player.z;
       var d = Math.hypot(dx, dz);
-      if (d < 3.4) damageEnemy(e, dmg * 1.4, false, (dx / (d || 1)) * 2.5, (dz / (d || 1)) * 2.5, 1.3);
+      if (d < 3.4) { damageEnemy(e, dmg * 1.4, false, (dx / (d || 1)) * 2.5, (dz / (d || 1)) * 2.5, 1.3); train('sword', 1); }
     }
+  } else if (weaponKind(player.activeSlot) === 'shovel') {
+    shovelBury(dmg, fx, fz);
   } else if (player.activeSlot === 1) {
     // Kasırga
     player.whirlwindTimer = 1.5;
@@ -328,7 +340,7 @@ function performSpecial() {
       var d2 = Math.hypot(dx2, dz2);
       if (d2 < 3.9) {
         e2.burnTimer = 3.0; e2.burnDps = 9;
-        damageEnemy(e2, dmg * 1.5, false, (dx2 / (d2 || 1)) * 2.2, (dz2 / (d2 || 1)) * 2.2, 0);
+        damageEnemy(e2, dmg * 1.5, false, (dx2 / (d2 || 1)) * 2.2, (dz2 / (d2 || 1)) * 2.2, 0); train('staff', 1);
       }
     }
   }
@@ -381,15 +393,20 @@ function usePotion() {
 
 function switchWeapon(slot) {
   if (slot < 0 || slot > 2) return;
+  if (player.held) dropHeld(); // eldeki yere konur
   if (slot !== player.activeSlot && state.phase === 'playing') AudioSys.play('select');
   player.activeSlot = slot;
-  updateHeroWeaponMesh();
-  document.getElementById('special-icon').innerHTML = icon(BALANCE.weapons[slot].icon);
-  document.getElementById('special-label').textContent = BALANCE.weapons[slot].spLabel;
+  paintHeld();
+}
+// Silah sekmeleri ve özel yetenek butonu eldekini söyler
+function paintGear() {
+  var slot = player.activeSlot, shovel = weaponKind(1) === 'shovel', c = shovel && slot === 1 ? BALANCE.shovel : BALANCE.weapons[slot];
+  document.getElementById('special-icon').innerHTML = icon(player.held ? 'drop' : c.icon);
+  document.getElementById('special-label').textContent = player.held ? 'BIRAK' : c.spLabel;
   var tabs = document.querySelectorAll('.w-tab');
   for (var i = 0; i < tabs.length; i++) {
-    tabs[i].classList.toggle('active', parseInt(tabs[i].dataset.slot, 10) === slot);
+    tabs[i].classList.toggle('active', !player.held && parseInt(tabs[i].dataset.slot, 10) === slot);
   }
-  recalcPlayerStats(false);
-  updateRangeRing();
+  tabs[1].querySelector('use').setAttribute('href', shovel ? '#i-shovel' : '#i-axe');
+  tabs[1].querySelector('span').textContent = shovel ? 'Kürek' : 'Balta'; tabs[1].setAttribute('aria-label', shovel ? 'Kürek' : 'Balta');
 }
