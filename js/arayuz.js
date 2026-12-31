@@ -44,6 +44,14 @@ function interactPrimary() {
     showBanner('Kuşanıldı: ' + l.item.name);
   } else if (target.kind === 'tool') {
     takeTool(target.ref);
+  } else if (target.kind === 'cache') {
+    var box = target.ref;
+    if (box.taken) return;
+    box.taken = true;
+    if (box.mesh) box.mesh.visible = false;
+    if (box.kind === 'potion') { player.potions++; spawnFloatingText(box.x, 1.4, box.z, '+1 İksir', 'heal'); AudioSys.play('loot'); }
+    else { state.gold += box.gold; spawnFloatingText(box.x, 1.4, box.z, '+' + box.gold + ' Altın', 'gold'); AudioSys.play('gold'); }
+    updateHUD();
   }
 }
 
@@ -72,6 +80,10 @@ function updateInteractCard() {
       var dsh = Math.hypot(sh.x - player.x, sh.z - player.z);
       if (dsh < bestD) { bestD = dsh; best = { kind: 'shrine', ref: sh }; }
     }
+  }
+  for (var ci = 0; ci < state.caches.length; ci++) {
+    var ca = state.caches[ci];
+    if (!ca.taken) { var dc = Math.hypot(ca.x - player.x, ca.z - player.z); if (dc < bestD) { bestD = dc; best = { kind: 'cache', ref: ca }; } }
   }
   for (var j = 0; j < state.loots.length; j++) {
     var l = state.loots[j];
@@ -106,6 +118,12 @@ function updateInteractCard() {
     document.getElementById('ic-rarity').textContent = 'Sunak';
     document.getElementById('ic-stats').textContent = best.ref.desc;
     btnE.textContent = 'SUNAĞI KULLAN';
+    btnF.style.display = 'none';
+  } else if (best.kind === 'cache') {
+    document.getElementById('ic-name').textContent = best.ref.kind === 'potion' ? 'İksir' : 'Altın';
+    document.getElementById('ic-rarity').textContent = '';
+    document.getElementById('ic-stats').textContent = best.ref.kind === 'potion' ? 'Nişte duruyor.' : best.ref.gold + ' altın.';
+    btnE.textContent = 'AL';
     btnF.style.display = 'none';
   } else if (best.kind === 'tool') {
     var candle = best.ref.id === 'candle';

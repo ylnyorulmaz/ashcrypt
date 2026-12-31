@@ -45,7 +45,8 @@ function addShake(mag, dx, dz) {
 // seep: tuzağın yavaş zararı. Dokunulmazlık vermez, yoksa çamurda durmak düşmandan korurdu
 function damagePlayer(amount, by, seep) {
   if (player.invuln > 0 || state.phase !== 'playing') return;
-  var mutTaken = state.mutator === 'treasure_curse' ? 1.25 : 1.0;
+  var mutTaken = state.mutator === 'treasure_curse' ? curseMods(state.floor).taken : 1.0;
+  if (player.recover > 0) mutTaken *= 1.25;
   var finalAmt = Math.max(1, Math.round(amount * mutTaken));
   player.hp = Math.max(0, player.hp - finalAmt);
   if (!seep) player.invuln = 0.28;
@@ -68,7 +69,7 @@ function damageEnemy(e, rawDmg, isCrit, knockX, knockZ, stunSec) {
   if (knockX || knockZ) moveWithSlide(e, (knockX || 0) * (e.isBoss ? 0.15 : 0.45), (knockZ || 0) * (e.isBoss ? 0.15 : 0.45), 0.45);
 
   spawnFloatingText(e.x, e.isBoss ? 3.2 : 1.9, e.z, pass < 1 ? 'Kapak ' + dmg : String(dmg), isCrit ? 'crit' : '');
-  AudioSys.play(pass < 1 ? 'lidBlock' : e.type === 'bloat_zombie' ? 'hitFlesh' : e.isBoss ? 'hitStone' : 'hit', { x: e.x, z: e.z }); if (isCrit) AudioSys.play('crit', { x: e.x, z: e.z });
+  AudioSys.play(pass < 1 ? 'lidBlock' : e.type === 'bloat_zombie' ? 'hitFlesh' : e.isBoss ? 'hitStone' : 'hit', { x: e.x, z: e.z }); if (isCrit) { AudioSys.play('crit', { x: e.x, z: e.z }); AudioSys.play('critHit', { x: e.x, z: e.z }); }
   if (isCrit) {
     state.hitStop = 0.035;
     addShake(0.24, knockX || 1, knockZ || 0);
@@ -167,7 +168,8 @@ function finishDeath(e) {
   state.combo++;
   state.comboTimer = 4.0;
   var comboMult = 1 + Math.min(1.5, state.combo * 0.1);
-  var mutGold = state.mutator === 'explosive_bones' ? 1.35 : (state.mutator === 'treasure_curse' ? 1.6 : 1.0);
+  var cm = curseMods(state.floor);
+  var mutGold = state.mutator === 'explosive_bones' ? cm.boneDmg : (state.mutator === 'treasure_curse' ? cm.loot : 1.0);
   var gBase = e.isBoss ? 80 : e.keeper ? 40 : e.elite ? 20 : (6 + Math.floor(Math.random() * 7));
   var gGain = Math.round(gBase * (1 + (state.floor - 1) * 0.3) * comboMult * mutGold);
   state.gold += gGain;
@@ -200,7 +202,7 @@ function finishDeath(e) {
     spawnLoot(e.x, e.z, true);
     LOG.info('kat', 'Merdiveni tutan düştü: ' + e.type);
     leaveFloor(e.x, e.z);
-  } else if (e.elite || Math.random() < (state.mutator === 'treasure_curse' ? 0.38 : 0.24)) {
+  } else if (e.elite || Math.random() < (state.mutator === 'treasure_curse' ? Math.min(0.55, 0.24 * curseMods(state.floor).loot) : 0.24)) {
     spawnLoot(e.x, e.z, e.elite && Math.random() < 0.35);
   }
   updateHUD();
@@ -274,15 +276,23 @@ function breakBarrelFx(x, z, wood) {
 }
 
 function performBasicAttack() {
-  if (player.atkCd > 0 || state.phase !== 'playing') return;
-  var st = getPlayerStats(), kind = gearKind(), heavy = kind === 'axe' || kind === 'shovel';
+  if (player.atkCd > 0 || player.recover > 0 || state.phase !== 'playing') return;
+  var st = getPlayerStats(), kind = gearKind(), heavy = kind === 'axe' || kind === 'shovel' || kind === 'mace' || kind === 'halberd';
   if (kind === 'barrel') { throwBarrel(); return; }
   player.atkCd = 1 / st.atkSpd;
   player.swingAnim = 0.2;
   startAttack(player.mesh, heavy ? 0.42 : 0.3);
   var baseDmg = st.minDmg + Math.random() * (st.maxDmg - st.minDmg);
-  var isCrit = Math.random() < st.crit;
-  if (isCrit) baseDmg *= BALANCE.playerBase.critMultiplier;
+  var roll = Math.random(), isCrit = false;
+  if (roll < BALANCE.playerBase.missChance) {
+    player.recover = BALANCE.playerBase.missRecover;
+    player.atkCd = Math.max(player.atkCd, player.recover);
+    AudioSys.play('miss', { x: player.x, z: player.z });
+    spawnFloatingText(player.x, 2.0, player.z, 'Iska', '');
+    return;
+  }
+  isCrit = roll < BALANCE.playerBase.missChance + st.crit;
+  if (isCrit) { baseDmg *= BALANCE.playerBase.critMultiplier; addShake(0.22, Math.sin(player.rotY), Math.cos(player.rotY)); }
 
   var fx = Math.sin(player.rotY), fz = Math.cos(player.rotY);
 
@@ -332,7 +342,15 @@ function performSpecial() {
   var dmg = (st.minDmg + st.maxDmg) * 0.5;
   var fx = Math.sin(player.rotY), fz = Math.cos(player.rotY);
 
-  if (player.activeSlot === 0) {
+  if (weaponKind(player.activeSlot) === 'mace') {
+    AudioSys.play('bash');
+    heroFx.bash = 0.32;
+    FX.area('wave', player.x, 0.09, player.z, 3.2, 0.5, PAL.emberLt); addShake(0.28, fx, fz);
+    for (var mi = state.enemies.length - 1; mi >= 0; mi--) {
+      var me = state.enemies[mi], mdx = me.x - player.x, mdz = me.z - player.z, md = Math.hypot(mdx, mdz);
+      if (md < 3.1) { damageEnemy(me, dmg * 1.2, false, (mdx / (md || 1)) * 1.4, (mdz / (md || 1)) * 1.4, 1.5); train('mace', 1); }
+    }
+  } else if (player.activeSlot === 0) {
     // Kalkan Darbesi
     AudioSys.play('bash');
     heroFx.bash = 0.32;
@@ -349,6 +367,17 @@ function performSpecial() {
     }
   } else if (weaponKind(player.activeSlot) === 'shovel') {
     shovelBury(dmg, fx, fz);
+  } else if (weaponKind(player.activeSlot) === 'halberd') {
+    AudioSys.play('swingAxe');
+    slashFx(st.range, 1);
+    for (var hi = state.enemies.length - 1; hi >= 0; hi--) {
+      var he = state.enemies[hi], hdx = he.x - player.x, hdz = he.z - player.z, hd = Math.hypot(hdx, hdz) || 1;
+      var hdot = (hdx * fx + hdz * fz) / hd;
+      if (he.hp > 0 && hd < st.range + 0.6 && hdot > 0.1) {
+        moveWithSlide(he, -hdx / hd * 1.6, -hdz / hd * 1.6, 0.4);
+        damageEnemy(he, dmg * 1.35, false, 0, 0, 0.4); train('halberd', 1);
+      }
+    }
   } else if (player.activeSlot === 1) {
     // Kasırga
     player.whirlwindTimer = 1.5;
@@ -429,13 +458,15 @@ function switchWeapon(slot) {
 }
 // Silah sekmeleri ve özel yetenek butonu eldekini söyler
 function paintGear() {
-  var slot = player.activeSlot, shovel = weaponKind(1) === 'shovel', c = shovel && slot === 1 ? BALANCE.shovel : BALANCE.weapons[slot];
+  var slot = player.activeSlot, kind = weaponKind(slot), c = kind === 'shovel' ? BALANCE.shovel : kind === 'mace' ? BALANCE.mace : kind === 'halberd' ? BALANCE.halberd : BALANCE.weapons[slot];
   document.getElementById('special-icon').innerHTML = icon(player.held ? 'drop' : c.icon);
   document.getElementById('special-label').textContent = player.held ? 'BIRAK' : c.spLabel;
   var tabs = document.querySelectorAll('.w-tab');
   for (var i = 0; i < tabs.length; i++) {
     tabs[i].classList.toggle('active', !player.held && parseInt(tabs[i].dataset.slot, 10) === slot);
   }
-  tabs[1].querySelector('use').setAttribute('href', shovel ? '#i-shovel' : '#i-axe');
-  tabs[1].querySelector('span').textContent = shovel ? 'Kürek' : 'Balta'; tabs[1].setAttribute('aria-label', shovel ? 'Kürek' : 'Balta');
+  var k0 = weaponKind(0), k1 = weaponKind(1);
+  tabs[0].querySelector('span').textContent = k0 === 'mace' ? 'Gürz' : 'Kılıç'; tabs[0].setAttribute('aria-label', k0 === 'mace' ? 'Gürz' : 'Kılıç');
+  tabs[1].querySelector('use').setAttribute('href', k1 === 'shovel' ? '#i-shovel' : '#i-axe');
+  tabs[1].querySelector('span').textContent = k1 === 'shovel' ? 'Kürek' : k1 === 'halberd' ? 'Teber' : 'Balta'; tabs[1].setAttribute('aria-label', tabs[1].querySelector('span').textContent);
 }

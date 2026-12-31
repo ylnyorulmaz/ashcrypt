@@ -115,7 +115,7 @@ function openMutatorScreen(ids) {
     (function (m) {
       var card = document.createElement('div');
       card.className = 'choice-card';
-      card.innerHTML = '<div class="c-icon">' + icon(m.icon) + '</div><div class="c-name">' + m.name + '</div><div class="c-desc">' + m.desc + '</div>';
+      card.innerHTML = '<div class="c-icon">' + icon(m.icon) + '</div><div class="c-name">' + m.name + '</div><div class="c-desc">' + curseDesc(m.id, state.floor + 1) + '</div>';
       card.onclick = function () {
         state.mutator = m.id;
         state.floor++;

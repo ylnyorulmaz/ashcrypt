@@ -37,6 +37,7 @@ var state = {
   tools: [], // yerde duran şamdanlar
   traps: [], // tuzak odalar (tuzak.js)
   shrines: [],
+  caches: [], // nişlerdeki iksir ve altın
   stairs: null,
   enemies: [],
   boss: null,
@@ -138,9 +139,11 @@ function getPlayerStats() {
   addAffixes(w);
   addAffixes(r);
 
-  var mutDmg = state.mutator === 'explosive_bones' ? 1.35 : 1.0;
-  var mutSpd = state.mutator === 'blood_haste' ? 1.25 : 1.0;
-  var mutTorch = state.mutator === 'blind_dark' ? 0.70 : 1.0;
+  var cm = curseMods(state.floor);
+  var mutDmg = state.mutator === 'explosive_bones' ? cm.boneDmg : 1.0;
+  var mutSpd = state.mutator === 'blood_haste' ? cm.haste : 1.0;
+  var mutTorch = state.mutator === 'blind_dark' ? cm.blindTorch : state.mutator === 'long_flame' ? cm.flameTorch : 1.0;
+  if (state.mutator === 'explosive_bones') maxHp = Math.round(maxHp * cm.boneHp);
   var shrineDmg = player.shrineDmgBuff > 0 ? 1.30 : 1.0;
   var shrineVis = player.shrineVisBuff > 0 ? 1.25 : 1.0;
 

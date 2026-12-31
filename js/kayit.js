@@ -13,7 +13,7 @@ var DEXIE_URL = 'https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js';
 var SLOT_RE = /^([ha]):(\w+)$|^(m):(\w+):(\w+)$/, OLD_SLOTS = ['auto', 'k1', 'k2', 'k3']; // OLD_SLOTS: tek karakterli sürümün yerleri
 var MODE_NAME = { quick: '3 dakika', standard: '7 dakika', endless: 'Sonsuz İniş' };
 // Kayda girmeyenler. Gerisi (ileride eklenecek düz alanlar da) kendiliğinden girer ve geri gelir
-var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'tools', 'shrines', 'traps', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
+var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'tools', 'shrines', 'traps', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'caches', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
 var PLAYER_SKIP = ['maxHp', 'dashTimer', 'whirlwindTimer', 'whirlwindTick', 'swingAnim', 'invuln'];
 var ENEMY_SKIP = ['mesh', 'act', 'dead', 'bad', 'mired', 'hop', 'way', 'pathT', 'fuseMark', 'raised'];
 
@@ -49,7 +49,7 @@ function snapshot(slot) {
     floor: {
       size: state.gridSize, grid: pack(state.grid), explored: pack(state.explored), rooms: plain(state.rooms, none, 3),
       pillars: plain(state.pillars, none, 3), barrels: plain(state.barrels, none, 3), tools: plain(state.tools, none, 2), shrines: plain(state.shrines, none, 3), traps: plain(state.traps, none, 2),
-      stairs: plain(state.stairs, none, 2), loots: plain(state.loots, none, 6), boss: state.enemies.indexOf(state.boss), blasts: plain(state.curseBlasts, none, 3),
+      stairs: plain(state.stairs, none, 2), loots: plain(state.loots, none, 6), caches: plain(state.caches, ['mesh'], 3), boss: state.enemies.indexOf(state.boss), blasts: plain(state.curseBlasts, none, 3),
       ambush: A && { room: state.rooms.indexOf(A.room), list: A.list && at(A.list) }, risers: plain(state.risers, ['list'], 2),
       enemies: state.enemies.map(function (e) {
         var q = plain(e, ENEMY_SKIP, 4);
@@ -81,6 +81,8 @@ function placeSave(s) {
   (f.pillars || []).forEach(function (q, i) { state.pillars.push(put(buildPillar(i % 4 === 3), q)); });
   (f.barrels || []).forEach(function (q) { var m = buildBarrelMesh(q.x, q.z, q.kind); q.kind = m.userData.kind; state.barrels.push(put(m, q)); });
   (f.tools || []).forEach(function (q) { if (q.id === 'candle') state.tools.push(put(buildCandleMesh(), q)); });
+  state.caches.forEach(function (q) { if (q.mesh) worldGroup.remove(q.mesh); }); state.caches = [];
+  (f.caches || []).forEach(function (q) { if (!q.taken) state.caches.push(put(buildCacheMesh(q.kind), q)); });
   (f.shrines || []).forEach(function (q) {
     if (!SHRINE_COL[q.type]) return;
     state.shrines.push(put(buildShrineMesh(q.type), q));

@@ -21,13 +21,35 @@ function pickType(mix) {
   var r = Math.random() * total; for (i = 0; i < k.length - 1; i++) if ((r -= mix[k[i]]) < 0) break;
   return k[i];
 }
-function spawnInRoom(rm, type) {
+function spawnInRoom(rm, type, heat) {
   for (var i = 0; i < 12; i++) {
     var x = (rm.x + 1 + Math.random() * (rm.w - 2)) * TILE_SIZE, z = (rm.z + 1 + Math.random() * (rm.h - 2)) * TILE_SIZE;
-    if (!isBlocked(x, z, 0.5) && (i > 8 || !trapAt(x, z, 0.4))) return spawnMaybeElite(type, x, z);
+    if (!isBlocked(x, z, 0.5) && (i > 8 || !trapAt(x, z, 0.4))) {
+      var e = spawnMaybeElite(type, x, z);
+      if (e && heat) { e.maxHp = e.hp = Math.max(1, Math.round(e.maxHp * (0.92 + heat * 0.22))); }
+      return e;
+    }
   }
 }
 
+function buildCacheMesh(kind) {
+  var m = new THREE.Mesh(geo('cache.' + kind, function (S) {
+    if (kind === 'potion') { S.add(cyl(0.07, 0.09, 0.22, 7), 0x6a3030, mat4(0, 0.16, 0), K2); S.add(cyl(0.03, 0.03, 0.08, 6), PAL.woodDk, mat4(0, 0.30, 0), K2); }
+    else { S.add(cyl(0.11, 0.11, 0.04, 8), PAL.gold, mat4(0, 0.08, 0), MET); S.add(cyl(0.08, 0.08, 0.03, 8), 0x7d6439, mat4(0.04, 0.12, 0.02), MET); }
+  }), ART.solidMat);
+  return m;
+}
+function placeCaches(rooms) {
+  var n = 0, want = 2 + (state.floor > 2 ? 1 : 0);
+  for (var i = 1; i < rooms.length - 1 && n < want; i++) {
+    var rm = rooms[i], x = (rm.x + 1.1) * TILE_SIZE, z = (rm.z + 1.1) * TILE_SIZE;
+    if (isBlocked(x, z, 0.4) || trapAt(x, z, 0.3)) continue;
+    var kind = n % 2 ? 'gold' : 'potion', mesh = buildCacheMesh(kind);
+    mesh.position.set(x, 0, z); worldGroup.add(mesh);
+    state.caches.push({ x: x, z: z, kind: kind, gold: 8 + state.floor * 3, taken: false, mesh: mesh });
+    n++;
+  }
+}
 function spawnAlone(rm, type) { // tanıtım: seçkin olmaz, odanın ortasına yakın durur
   var x = rm.cx * TILE_SIZE, z = rm.cz * TILE_SIZE;
   if (state.shrines.some(function (s) { return s.x === x && s.z === z; })) z += TILE_SIZE;
@@ -141,14 +163,16 @@ function buildFloor(saved) {
     if (isBossRoom) {
       if (plan.keeper === 'crypt_warden') spawnBoss(rm.cx * TILE_SIZE, rm.cz * TILE_SIZE);
       else spawnKeeper(plan.keeper, rm.cx * TILE_SIZE, rm.cz * TILE_SIZE);
-      for (n = 0; n < plan.guards; n++) spawnInRoom(rm, pickType(plan.mix));
+      for (n = 0; n < plan.guards; n++) spawnInRoom(rm, pickType(plan.mix), 1);
     } else if (plan.intro && plan.intro[ri - 1]) {
       spawnAlone(rm, plan.intro[ri - 1]);
     } else if (ri === ambushAt) {
       state.ambush = { room: rm, list: null };
     } else {
-      var eCount = ri === 1 ? plan.count[0] : plan.count[0] + Math.floor(Math.random() * (plan.count[1] - plan.count[0] + 1));
-      for (n = 0; n < eCount; n++) spawnInRoom(rm, pickType(plan.mix));
+      var heat = d.rooms.length <= 3 ? 0 : (ri - 1) / (d.rooms.length - 2); // 0 yakın oda, 1 bekçiye en yakın savaş odası
+      var lo = Math.max(1, plan.count[0] - (heat < 0.34 ? 1 : 0)), hi = plan.count[1] + (heat > 0.66 ? 1 : 0);
+      var eCount = ri === 1 ? lo : lo + Math.floor(Math.random() * (hi - lo + 1));
+      for (n = 0; n < eCount; n++) spawnInRoom(rm, pickType(plan.mix), heat);
     }
   }
 
@@ -159,6 +183,7 @@ function buildFloor(saved) {
     rm = d.rooms[cn]; cx = (rm.x + (Math.random() < 0.5 ? 0.9 : rm.w - 1.9)) * TILE_SIZE; cz = (rm.z + 1 + Math.random() * (rm.h - 3)) * TILE_SIZE;
     if (!isBlocked(cx, cz, 0.6) && !trapAt(cx, cz, 0.3) && !state.tools.some(function (t) { return Math.hypot(t.x - cx, t.z - cz) < 8; })) { placeCandle(cx, cz, BALANCE.candle.hits); lit--; }
   }
+  placeCaches(d.rooms);
   // Koşunun başında, ilk odada birinin bıraktığı kürek
   if (state.floor === 1) for (ti = 0; ti < 16; ti++) {
     cx = player.x + Math.cos(ti * 0.9 + 0.6) * (3.4 - ti * 0.05); cz = player.z + Math.sin(ti * 0.9 + 0.6) * (3.4 - ti * 0.05);

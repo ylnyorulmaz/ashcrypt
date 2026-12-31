@@ -85,7 +85,9 @@ Sağ üstteki küçük harita yakın çevreni, gördüğün düşmanları ve ken
 
 ### Silahlar
 
-İlk üçü baştan sende, istediğin an geçersin. Küreği ilk odada yerde bulursun, baltanın yerini alır.
+İlk üçü baştan sende, istediğin an geçersin. Küreği ilk odada yerde bulursun, baltanın yerini alır. Gürz kılıcın yerini, Teber baltanın yerini paylaşır; yerde bulununca o yerdeki silahın yerine geçer.
+
+Vuruşların yirmide biri kritiktir: hasar artar, ekran kısa titrer. Yirmide biri ıskadır: vuruş boşa gider, kısa süre yeniden vuramazsın ve o sırada daha çok hasar alırsın.
 
 | Silah | Hasar | Saniyede vuruş | Menzil | Özel yetenek |
 |---|---|---|---|---|
@@ -93,6 +95,8 @@ Sağ üstteki küçük harita yakın çevreni, gördüğün düşmanları ve ken
 | Cellat Baltası | 24-32 | 0,95 | 2,75 | **Kasırga:** 1,5 saniye dönerek vurur (5,5 sn) |
 | Köz Asası | 16-21 | 1,30 | 9,2 | **Alev:** çevredekilere vurur ve yakar (5 sn) |
 | Mezarcı Küreği | 25-33 | 0,95 | 2,6 | **Göm:** önündekileri ezer ve sersemletir, canı %30'un altına ineni toprağa gömer (5 sn) |
+| Gürz | 18-24 | 1,15 | 2,2 | **İn:** yere iner, yakındakileri sersemletir (5 sn) |
+| Teber | 20-28 | 1,05 | 3,15 | **Çek:** öndekini kendine çeker ve keser (5,2 sn) |
 
 Parantezdeki süre, yeteneğin yeniden dolma süresidir. Gardiyan sersemlemez. Kürek Kefenliye %35 fazla vurur ve her vuruşta savurur. Bekçi ve gardiyan gömülmez, gömülen Şişkin patlamaz.
 
@@ -159,7 +163,8 @@ Bir yere tıklayınca kahraman tuzağın çevresinden dolaşır. Çamurun içine
 - **Benzersiz güçler:** vuruşta can çalma, atılınca alev izi bırakma, kritik vuruşta sıçrayan kıvılcım, ölen düşmandan saçılan kemik.
 - **Yer:** üç silah yeri (kürek ile balta aynı yeri paylaşır), bir de yüzük. Yenisini kuşanınca eskisi kaybolur.
 - **İksir:** üç tane ile başlarsın, her biri en yüksek canının %45'ini doldurur. Küp ve fıçılardan da çıkar.
-- **Altın:** şimdilik yalnız birikir, harcanacak yeri yok ve skora girmez.
+- **Altın:** şimdilik yalnız birikir, harcanacak yeri yok ve skora girmez. Bazı oda köşelerinde de altın ya da iksir durur; yaklaşınca alınır.
+- **Kat içi:** başlangıca yakın odalar daha seyrek, bekçiye yakın odalar daha kalabalık ve biraz daha dayanıklıdır. Temizlenen oda yeniden dolmaz.
 
 ### Sunaklar
 
@@ -175,10 +180,13 @@ Katın ortalarındaki bir odada, diz çökmüş bir kefenli olarak durur. Hangis
 
 | Lanet | Etkisi |
 |---|---|
-| Kör Karanlık | Fener menzili %30 azalır, sarı eşya şansı neredeyse iki katına çıkar |
-| Patlayan Ölüler | Ölen her düşman 0,7 saniye sonra olduğu yerde patlar, önce yerde kızaran halka görünür. Halkadan çıkarsan vurulmazsın, içindeki ve yakınındaki düşmanlar hasar alır. Altın ve hasarın %35 artar |
-| Kanlı Acele | Sen ve düşmanlar %25 hızlanırsınız |
-| Hazine Laneti | %25 fazla hasar alırsın, altın ve eşya şansı yaklaşık %60 artar |
+| Kör Karanlık | Fener kısalır, sarı eşya şansı artar |
+| Patlayan Ölüler | Ölen düşman patlar. Canın, altının ve hasarın artar |
+| Kanlı Acele | Sen ve düşmanlar hızlanırsınız |
+| Hazine Laneti | Daha sert vurulursun, altın ve eşya şansı artar |
+| Uzun Alev | Fener uzar, düşmanların canı artar |
+
+1. kat lanetsizdir. 2. kattan itibaren inişte beş lanetten ikisi gelir. Sayılar kata göre büyür; kart o katın değerini yazar.
 
 ### Skor
 

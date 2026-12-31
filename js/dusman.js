@@ -6,7 +6,7 @@
 // big: iri düşman ayarı ({ hp, dmg, size, windMult, glow }); merdiven bekçisi ve seçkin bununla kurulur
 function spawnEnemy(type, x, z, big) {
   var cfg = BALANCE.enemies[type], B = big || { hp: 1, dmg: 1, size: 1, windMult: 1 };
-  var hp = Math.round(cfg.hp * state.plan.hp * B.hp);
+  var hp = Math.round(cfg.hp * state.plan.hp * B.hp * (state.mutator === 'long_flame' ? curseMods(state.floor).flameHp : 1));
   var mesh = buildEnemyMesh(type, B.size, B.glow);
   mesh.position.set(x, 0, z);
   worldGroup.add(mesh);
@@ -92,7 +92,7 @@ function spawnBoss(x, z) {
   var boss = {
     type: 'crypt_warden', isBoss: true, name: cfg.name,
     x: x, z: z, rotY: 0,
-    hp: Math.round(cfg.hp * state.plan.hp), maxHp: Math.round(cfg.hp * state.plan.hp),
+    hp: Math.round(cfg.hp * state.plan.hp * (state.mutator === 'long_flame' ? curseMods(state.floor).flameHp : 1)), maxHp: Math.round(cfg.hp * state.plan.hp * (state.mutator === 'long_flame' ? curseMods(state.floor).flameHp : 1)),
     damage: Math.round(24 * state.plan.dmg),
     moveSpeed: cfg.moveSpeed,
     aggroRange: cfg.aggroRange,
@@ -358,7 +358,7 @@ function landingSpot(tx, tz, dx, dz) {
 
 function rollRarity(guaranteedRare) {
   if (guaranteedRare) return 'rare';
-  var rareW = BALANCE.rarities.rare.weight * (state.mutator === 'blind_dark' ? 2.0 : 1.0);
+  var rareW = BALANCE.rarities.rare.weight * (state.mutator === 'blind_dark' ? curseMods(state.floor).blindRare : 1.0);
   var total = BALANCE.rarities.common.weight + BALANCE.rarities.magic.weight + rareW;
   var r = Math.random() * total;
   if (r < rareW) return 'rare';
@@ -374,7 +374,7 @@ function spawnLoot(x, z, guaranteedRare) {
   var item;
 
   if (isWeapon) {
-    var tpls = BALANCE.weapons.concat(BALANCE.shovel);
+    var tpls = BALANCE.weapons.concat(BALANCE.shovel, BALANCE.mace, BALANCE.halberd);
     item = weaponItem(tpls[Math.floor(Math.random() * tpls.length)], rarity, floorMult);
   } else {
     var rTpl = BALANCE.rings[Math.floor(Math.random() * BALANCE.rings.length)];

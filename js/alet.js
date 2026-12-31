@@ -16,6 +16,8 @@ var SKILL = {
   axe: ['Balta', 'Balta eline alıştı.'],
   shovel: ['Kürek', 'Mezarcı olsan aç kalmazdın.'],
   staff: ['Asa', 'Köz artık parmağını yakmıyor.'],
+  mace: ['Gürz', 'Gürz indiği yeri unutmuyor.'],
+  halberd: ['Teber', 'Teber hem kesiyor hem çekiyor.'],
   candle: ['Şamdan', 'Şamdanla dövüşüyorsun. Kimseye anlatma.'],
   barrel: ['Fıçı', 'Fıçı uçmaz derler. Uçuyor.']
 };

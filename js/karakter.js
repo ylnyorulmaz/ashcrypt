@@ -142,7 +142,16 @@ function ensureHeroMesh() {
 function weaponGeo(slot, rarity, kind) {
   var tint = rarity === 'magic' ? 0x8e9cae : rarity === 'rare' ? 0xb59a66 : 0xa09d96, edge = rarity === 'magic' ? 0x6f9ac4 : rarity === 'rare' ? 0xe0a850 : 0xc4c0b6, em = rarity === 'common' ? 0 : 0.5;
   return geo('w' + (kind || slot) + rarity, function (S, r) {
-    if (slot === 0) { // uzun, kertikli kılıç
+    if (kind === 'mace') { // kısa sap, ağır ve dilimli baş
+      S.add(cyl(0.028, 0.034, 0.95, 6), PAL.woodDk, mat4(0, 0.28, 0), K2); S.add(lump(0.20, 1.05, 0.95, 1.05, 0.03), tint, mat4(0, 0.92, 0), MS);
+      for (var mi = 0; mi < 6; mi++) { var ma = mi / 6 * 6.283; S.add(chip(0.05, 0.22, 0.08, 0.01, r, 0), PAL.ironDk, mat4(Math.cos(ma) * 0.16, 0.82, Math.sin(ma) * 0.16, 0, ma, 0), MET); }
+      S.add(lump(0.055, 1, 0.7, 1, 0), PAL.ironDk, mat4(0, -0.22, 0), MS);
+    } else if (kind === 'halberd') { // uzun sap, balta ağzı, saplama ucu, kanca
+      S.add(tube([[0, -0.55, 0], [0.01, 0.6, 0], [0, 1.85, 0]], [0.028, 0.026, 0.024], 6), PAL.woodDk, null, SM);
+      var hb = new THREE.Shape(); hb.moveTo(0.0, 1.42); hb.lineTo(0.28, 1.36); hb.quadraticCurveTo(0.40, 1.18, 0.30, 1.02); hb.lineTo(0.0, 1.12); hb.closePath();
+      S.add(extr(hb, 0.03, 0.01), tint, mat4(0, 0, -0.015), MET); S.add(extr(polyShape([[-0.03, 1.78], [0.03, 1.78], [0.02, 2.05], [0, 2.22], [-0.02, 2.05]]), 0.02, 0.006), edge, mat4(0, 0, -0.01), MET);
+      S.add(tube([[0, 1.55, 0], [-0.16, 1.62, 0], [-0.22, 1.48, 0]], [0.016, 0.014, 0.006], 5), PAL.iron, null, MS);
+    } else if (slot === 0) { // uzun, kertikli kılıç
       S.add(extr(polyShape([[-0.055, 0.08], [0.055, 0.08], [0.052, 0.5], [0.038, 0.53], [0.05, 0.56], [0.044, 1.02], [0.030, 1.05], [0.04, 1.09], [0.030, 1.28], [0, 1.44], [-0.034, 1.26], [-0.05, 0.6]]), 0.018, 0.008), tint, mat4(0, 0, -0.009), MET);
       S.add(chip(0.014, 1.02, 0.034, 0.002, r, 0), edge, mat4(0, 0.12, 0), { k: 1, e: em });
       S.add(tube([[-0.19, 0.075, 0], [0, 0.05, 0], [0.19, 0.075, 0]], [0.018, 0.026, 0.018], 5), PAL.ironDk, null, MS); S.add(cyl(0.024, 0.027, 0.24, 6), PAL.woodDk, mat4(0, -0.07, 0), K2); S.add(lump(0.042, 1, 1, 0.7, 0), PAL.ironDk, mat4(0, -0.21, 0), MS);
@@ -195,7 +204,7 @@ function updateHeroWeaponMesh() {
     return;
   }
   var w = new THREE.Mesh(weaponGeo(s, player.weapons[s].rarity, player.weapons[s].kind), m); w.rotation.y = s === 0 ? -Math.PI / 2 : s === 1 ? -0.75 : -0.2; maskable(w, m, true); p.weapon.add(w);
-  if (s === 0) { var sh = new THREE.Mesh(shieldGeo(), m); sh.rotation.y = -0.35; maskable(sh, m, true); p.off.add(sh); }
+  if (s === 0 && weaponKind(0) !== 'mace') { var sh = new THREE.Mesh(shieldGeo(), m); sh.rotation.y = -0.35; maskable(sh, m, true); p.off.add(sh); }
 }
 
 /* ---------- Düşmanlar: mezarından kalkan kefenliler ---------- */
