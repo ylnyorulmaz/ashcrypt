@@ -71,9 +71,14 @@ Ganimet de her katta %18 güçlenir.
 | Elindeki şamdanı ya da fıçıyı bırak | Sağ tık ya da `Shift` | **BIRAK** (büyük buton) |
 | Yerdeki eşyayı altına çevir | `F` | **ALTIN YAP** |
 | Duraklat | `Esc` | Üstteki duraklat butonu |
-| Sesi kapat ya da aç | `M` | Üstteki ses butonu |
+| Bütün katın haritası | `M` | Küçük haritaya dokun |
+| Sesi kapat ya da aç | `N` | Üstteki ses butonu |
 
 Kaçın gittiğin yöne atılır. Durduğunda yakındaki düşmanlardan uzağa atılır. Atılırken kısa bir an hasar almazsın.
+
+### Harita
+
+Sağ üstteki küçük harita yakın çevreni, gördüğün düşmanları ve açılınca merdivenin yönünü gösterir. Büyük harita bütün katın kömürle çizilmiş planıdır: yalnız gezdiğin yer, bulduğun sunaklar ve merdiven görünür. Açıkken oyun durur.
 
 ### Silahlar
 
