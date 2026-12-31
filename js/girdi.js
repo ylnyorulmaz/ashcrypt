@@ -29,8 +29,8 @@ function keysHeld() { return !!(keys.KeyW || keys.ArrowUp || keys.KeyS || keys.A
 function paintControls(touch) {
   document.body.classList.toggle('touch', touch);
   var html = touch
-    ? '<b>Sol tarafa dokun ve sürükle, yürürsün</b><br/><span class="more">Yakındaki düşmana kendiliğinden vurursun.<br/></span>Sağdaki butonlar: silah, İksir, Kaçın, özel yetenek'
-    : '<b>WASD</b> ile ya da <b>yere tıklayarak</b> yürü<br/><b>Düşmana tıkla</b>, vur. WASD ile yaklaşınca kendiliğinden vurursun<br/><b>Boşluk</b> kaçın · <b>Sağ tık</b> özel yetenek · <b>Q</b> iksir · <b>1 2 3</b> silah · <b>E</b> al';
+    ? '<b>Sol tarafa dokun ve sürükle, yürürsün</b><br/><span class="more">Yakındaki düşmana kendiliğinden vurursun.<br/>Küçük haritaya dokun, bütün kat açılır.<br/></span>Sağdaki butonlar: silah, İksir, Kaçın, özel yetenek'
+    : '<b>WASD</b> ile ya da <b>yere tıklayarak</b> yürü<br/><b>Düşmana tıkla</b>, vur. WASD ile yaklaşınca kendiliğinden vurursun<br/><b>Boşluk</b> kaçın · <b>Sağ tık</b> özel yetenek · <b>Q</b> iksir · <b>1 2 3</b> silah · <b>E</b> al · <b>M</b> harita';
   document.querySelectorAll('.controls-hint').forEach(function (h) { h.innerHTML = html; });
 }
 paintControls(control === 'touch');
@@ -185,12 +185,14 @@ canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 window.addEventListener('keydown', function (e) {
   if (fbOpen()) { if (e.code === 'Escape') closeFeedback(); return; } // yazarken oyun tuşları çalışmasın
   if (!document.getElementById('fault-screen').classList.contains('hidden')) return;
+  if (mapOpen()) { if (e.code === 'KeyM' || e.code === 'Escape') closeMap(); return; }
   keys[e.code] = true;
   if (e.code === 'Escape' && (state.phase === 'playing' || state.phase === 'paused')) {
     setPause(state.phase === 'playing');
     return;
   }
-  if (e.code === 'KeyM') {
+  if (e.code === 'KeyM') { openMap(); return; }
+  if (e.code === 'KeyN') {
     var muted = AudioSys.toggleMute();
     document.getElementById('audio-btn').innerHTML = icon(muted ? 'mute' : 'sound');
     return;

@@ -40,6 +40,8 @@ Mezarların yarısı boş. Biri ölüleri topluyor ve sen bir fenerle aşağı i
 | Pusu odası | boş görünür; içine girince toprak kıpırdar |
 | Merdiveni tutanın odası | mum halkası; o uyanınca mumlar söner |
 
+Büyük harita, eski bir mezarlık planıdır: yırtık, lekeli kâğıda titrek elle çizilmiş kömür. Tek renk, senin yerini gösteren köz izidir.
+
 Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin içi ne sunağı olduğunu söyler (kan, köz, göz).
 
 ## Düşmanlar

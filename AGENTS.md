@@ -76,6 +76,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 | `arayuz.js` | Mini harita | `updateMinimap` |
 | `girdi.js` | Girdi | `keys`, `joy`, `control`, `readMoveDir`, `paintControls`, `issueDesktopClick` |
 | `akis.js` | Oyun akışı ve ekranlar | `showScreen`, `setPause`, `startRun`, `openMutatorScreen`, `endGame`, `press`, `goMenu`, `openFeedback`, `feedbackInfo` |
+| `plan.js` | Büyük harita | `openMap`, `closeMap`, `mapOpen`, `drawPlan` |
 | `dongu.js` | Kare döngüsü | `updatePlaying`, `audioFrame`, `animate` |
 | `kayit.js` | Kayıt, devam etme, kayıt ekranı ve menü | `snapshot`, `placeSave`, `saveTick`, `writeSave`, `openSaves`, `resumeRun`, `paintMenu`, `paintSaves` |
 
@@ -94,6 +95,8 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 **Derinlik.** Bir katta kimin, kaç tane ve ne güçte çıkacağı `BALANCE.depth` tablosunda, satır başına bir kattır. `floorPlan` satırı seçer, Sonsuz'da liste bitince formülle sürdürür. Sonuç `state.plan`'dadır, `spawnEnemy` can ve hasarı oradan alır. `state.boss` merdiveni tutandır: gardiyan (`isBoss`) ya da iri bir düşman (`keeper`, `spawnKeeper`). Yalnız gardiyana özgü işler `isBoss`'a, merdiveni tutana özgü işler `e === state.boss`'a bakar. Seçkinler (`elite`) `spawnMaybeElite` ile, planın `elite` olasılığıyla çıkar.
 
 **Pusu ve topraktan çıkış.** `buildFloor` bir odayı boş bırakıp `state.ambush`'a yazar. `stepRisers` oyuncu odaya girince yere halka koyar (`riseLater`), süre dolunca düşmanı çıkarır (`riseNow`), hepsi ölünce eşya bırakır. Ağıtçı da ölü kaldırırken `riseNow` kullanır, o düşman `summoned` olur ve puan, altın, eşya vermez.
+
+**Büyük harita.** `openMap` evreyi `paused` yapar ama duraklat ekranı yerine `map-screen`'i açar. `drawPlan` açılışta bir kez çizer ve yalnız `state.explored`'daki yeri gösterir. Yeni bir kat nesnesi haritada görünecekse oraya `at(o)` denetimiyle ekle.
 
 **Görünürlük oynanışın parçasıdır.** `updatePlaying`, düşmanın `mesh.visible` değerini `hasLineOfSight` ve fener menzili (`torchRadius`) ile her karede yazar. Hedef seçme, otomatik vurma, tıklama ve mini harita bu değere bakar. Görsel bir iş için elle değiştirme.
 

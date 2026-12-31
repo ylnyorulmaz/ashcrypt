@@ -42,6 +42,11 @@
 @media (max-height: 480px) and (min-width: 560px) { #start-screen .fb-btn { position: fixed; right: calc(20px + var(--sr)); bottom: calc(12px + var(--sb)); } #fb-text { height: 66px; } #feedback-screen .game-title { font-size: 32px; } #feedback-screen .game-sub { margin: 0 0 6px; } #fb-info { margin: 8px 0 10px; font-size: 14px; line-height: 1.2; } #fb-note { margin-top: 8px; font-size: 14px; } }
 @media (max-width: 680px) { #start-screen .fb-btn { margin: 0 auto; } .title-foot { gap: 4px 12px; } .title-foot .best-score-pill, .title-foot .gfx-btn { font-size: 15px; white-space: nowrap; } }
 @media (max-width: 680px) { #start-screen { background: linear-gradient(180deg, rgba(3, 2, 2, .5) 0%, rgba(3, 2, 2, 0) 26%, rgba(3, 2, 2, 0) 48%, rgba(3, 2, 2, .86) 64%); } .star-seal b { font-size: 25px; } #boss-name { font-size: 19px; } .big-btn .b-lbl { font-size: 12.5px; } .big-btn.special-main .b-lbl { font-size: 13.5px; } #hp-orb-text { font-size: 27px; } .mode-grid .c-name { font-size: 24px; } .mode-grid .c-icon { width: 30px; } #banner-toast { top: 24%; font-size: 21px; padding: 0 30px; } }
+/* Büyük harita */
+#map-screen { flex-direction: column; gap: 8px; background: var(--ink); overflow: hidden; }
+.map-head, #map-key { flex: none; width: min(1100px, 100%); display: flex; align-items: center; justify-content: space-between; gap: 22px; } .map-head b { font: 400 30px/1 var(--display); color: var(--bone); } #map-close { padding: 12px 2px 8px 24px; }
+#map-canvas { flex: 0 1 100%; min-height: 0; max-height: min(100%, 125vw); width: min(1100px, 100%); }
+#map-key { justify-content: center; font-size: 17px; color: var(--bone-dim); } #map-key span { display: inline-flex; align-items: center; gap: 8px; } #map-key .k-me { width: 11px; height: 11px; background: var(--ember); transform: rotate(45deg); }
 /* Kayıtlar ve menü */
 button.choice-card { width: 100%; text-align: left; } .choice-card .c-text > span { display: block; }
 .text-btn { flex: none; font-size: 17px; padding: 10px 2px 8px; color: var(--bone); border-bottom: 1px solid rgba(201, 189, 166, .3); } .text-btn:hover { border-color: var(--ember); } .text-btn.hot { color: var(--ember-lt); border-color: var(--ember); }
