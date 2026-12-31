@@ -18,8 +18,8 @@
   import * as THREE from 'three';
   window.THREE = THREE;
 </script>
-<link rel="stylesheet" href="css/yerlesim.css?v=5">
-<link rel="stylesheet" href="css/zifir.css?v=5">
+<link rel="stylesheet" href="css/yerlesim.css?v=6">
+<link rel="stylesheet" href="css/zifir.css?v=6">
 </head>
 <body>
 <!-- Simge takımı: tek renk + kesikler -->
@@ -156,22 +156,43 @@
   <div class="title-block">
     <svg class="logo" viewBox="0 0 640 168" role="img" aria-label="ASHCRYPT"><text x="318" y="128" text-anchor="middle" textLength="620" lengthAdjust="spacing" filter="url(#carve)">ASHCRYPT</text></svg>
     <div class="game-sub">Mezarların yarısı boş.</div>
-    <div class="mode-grid" id="run-menu" style="display:none">
+    <div class="mode-grid v-first">
+      <button class="choice-card" id="menu-first" type="button">
+        <span class="c-icon"><svg class="ico"><use href="#i-gate"/></svg></span>
+        <span class="c-text"><span class="c-name">Başla</span><span class="c-desc">Aşağı kim inecek?</span></span>
+      </button>
+    </div>
+    <div class="mode-grid v-main" id="run-menu">
+      <div class="menu-note"><b id="who"></b></div>
       <button class="choice-card" id="menu-continue" type="button">
         <span class="c-icon"><svg class="ico"><use href="#i-flame"/></svg></span>
         <span class="c-text"><span class="c-name">Devam Et</span><span class="c-desc"></span></span>
       </button>
       <button class="choice-card" id="menu-new" type="button">
         <span class="c-icon"><svg class="ico"><use href="#i-gate"/></svg></span>
-        <span class="c-text"><span class="c-name">Yeni Oyun</span><span class="c-desc">Yeni karakter, en baştan</span></span>
+        <span class="c-text"><span class="c-name">Yeni Koşu</span><span class="c-desc"></span></span>
       </button>
       <button class="choice-card" id="menu-saves" type="button">
         <span class="c-icon"><svg class="ico"><use href="#i-hour"/></svg></span>
         <span class="c-text"><span class="c-name">Kayıtlar</span><span class="c-desc"></span></span>
       </button>
+      <button class="choice-card" id="menu-heroes" type="button">
+        <span class="c-icon"><svg class="ico"><use href="#i-skull"/></svg></span>
+        <span class="c-text"><span class="c-name">Karakterler</span><span class="c-desc"></span></span>
+      </button>
     </div>
-    <div class="mode-grid" id="mode-menu">
-      <div id="new-note"><span></span><button class="text-btn" id="menu-fresh" type="button">Yeni karakter</button><button class="text-btn" id="menu-back" type="button">Geri</button></div>
+    <div class="mode-grid v-heroes">
+      <div class="menu-note"><b>Karakterler</b><button class="text-btn menu-back" type="button">Geri</button></div>
+      <div id="hero-list"></div>
+      <button class="text-btn" id="heroes-new" type="button">Yeni karakter</button>
+    </div>
+    <div class="mode-grid v-new">
+      <div class="menu-note"><b>Yeni karakter</b><button class="text-btn menu-back" type="button">Geri</button></div>
+      <div id="class-list"></div>
+      <div class="name-row"><input class="name-input" id="new-name" maxlength="16" placeholder="Adı ne?" aria-label="Karakterin adı" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="primary-btn" id="new-go" type="button">Tamam</button></div>
+    </div>
+    <div class="mode-grid v-modes" id="mode-menu">
+      <div class="menu-note"><span id="mode-who"></span><button class="text-btn menu-back" type="button">Geri</button></div>
       <div class="choice-card" data-mode="quick" role="button" tabindex="0">
         <div class="c-icon"><svg class="ico"><use href="#i-hour"/></svg></div>
         <div class="c-text"><div class="c-name">Hızlı Koşu</div><div class="c-desc">~3 dk · 2 Kat · Kısa ve sert</div></div>
@@ -208,6 +229,7 @@
   <div class="sheet">
     <div class="game-title">Duraklatıldı</div>
     <div class="game-sub">Fenerin yanıyor. Karanlık bekliyor.</div>
+    <div class="hero-line" id="pause-hero"></div>
     <div class="skill-line" id="pause-skill"></div>
     <div class="btn-stack">
       <button class="primary-btn" id="resume-btn">Devam Et</button>
@@ -230,7 +252,7 @@
 <!-- Save Slots -->
 <div class="overlay-screen hidden" id="save-screen">
   <div class="sheet">
-    <div class="game-title">Kayıtlar</div>
+    <div class="game-title" id="save-title">Kayıtlar</div>
     <div class="game-sub" id="save-note"></div>
     <div id="save-list"></div>
     <div class="btn-stack"><button class="primary-btn secondary" id="save-back">Geri</button></div>
@@ -243,6 +265,7 @@
     <div class="game-title" id="end-title">Düştün</div>
     <div class="game-sub" id="end-sub">Boş mezarlardan biri artık senin.</div>
     <div id="end-by"></div>
+    <div class="hero-line" id="end-hero"></div>
     <div class="skill-line" id="end-skill"></div>
     <div id="end-stats"></div>
     <div class="btn-stack">
@@ -285,27 +308,27 @@
 </div>
 
 <!-- Sıra önemlidir: dosyalar aynı genel alanı paylaşır, sonraki öncekini kullanır. Yayına giren her değişiklikte v sayısını artır. -->
-<script defer src="js/hata.js?v=5"></script>
-<script defer src="js/depo.js?v=5"></script>
-<script defer src="js/denge.js?v=5"></script>
-<script defer src="js/ses.js?v=5"></script>
-<script defer src="js/sahne.js?v=5"></script>
-<script defer src="js/durum.js?v=5"></script>
-<script defer src="js/sanat.js?v=5"></script>
-<script defer src="js/mahzen.js?v=5"></script>
-<script defer src="js/karakter.js?v=5"></script>
-<script defer src="js/efekt.js?v=5"></script>
-<script defer src="js/kopru.js?v=5"></script>
-<script defer src="js/harita.js?v=5"></script>
-<script defer src="js/kat.js?v=5"></script>
-<script defer src="js/dusman.js?v=5"></script>
-<script defer src="js/dovus.js?v=5"></script>
-<script defer src="js/alet.js?v=5"></script>
-<script defer src="js/arayuz.js?v=5"></script>
-<script defer src="js/girdi.js?v=5"></script>
-<script defer src="js/akis.js?v=5"></script>
-<script defer src="js/plan.js?v=5"></script>
-<script defer src="js/dongu.js?v=5"></script>
-<script defer src="js/kayit.js?v=5"></script>
+<script defer src="js/hata.js?v=6"></script>
+<script defer src="js/depo.js?v=6"></script>
+<script defer src="js/denge.js?v=6"></script>
+<script defer src="js/ses.js?v=6"></script>
+<script defer src="js/sahne.js?v=6"></script>
+<script defer src="js/durum.js?v=6"></script>
+<script defer src="js/sanat.js?v=6"></script>
+<script defer src="js/mahzen.js?v=6"></script>
+<script defer src="js/karakter.js?v=6"></script>
+<script defer src="js/efekt.js?v=6"></script>
+<script defer src="js/kopru.js?v=6"></script>
+<script defer src="js/harita.js?v=6"></script>
+<script defer src="js/kat.js?v=6"></script>
+<script defer src="js/dusman.js?v=6"></script>
+<script defer src="js/dovus.js?v=6"></script>
+<script defer src="js/alet.js?v=6"></script>
+<script defer src="js/arayuz.js?v=6"></script>
+<script defer src="js/girdi.js?v=6"></script>
+<script defer src="js/akis.js?v=6"></script>
+<script defer src="js/plan.js?v=6"></script>
+<script defer src="js/dongu.js?v=6"></script>
+<script defer src="js/kayit.js?v=6"></script>
 </body>
 </html>

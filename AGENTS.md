@@ -78,7 +78,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 | `akis.js` | Oyun akışı ve ekranlar | `showScreen`, `setPause`, `startRun`, `openMutatorScreen`, `endGame`, `press`, `goMenu`, `openFeedback`, `feedbackInfo` |
 | `plan.js` | Büyük harita | `openMap`, `closeMap`, `mapOpen`, `drawPlan` |
 | `dongu.js` | Kare döngüsü | `updatePlaying`, `audioFrame`, `animate` |
-| `kayit.js` | Kayıt, devam etme, kayıt ekranı ve menü | `snapshot`, `placeSave`, `saveTick`, `writeSave`, `openSaves`, `resumeRun`, `paintMenu`, `paintSaves` |
+| `kayit.js` | Kayıt, devam etme, kayıt ekranı ve menü | `snapshot`, `placeSave`, `saveTick`, `writeSave`, `openSaves`, `resumeRun`, `heroList`, `currentHero`, `findHero`, `paintMenu`, `setMenu`, `paintSaves` |
 
 ## Nasıl işler
 
@@ -116,7 +116,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Eldeki şey.** `gearKind()` o an neyle vurulduğunu söyler: `sword`, `axe`, `shovel`, `staff`, `candle`, `barrel`. Kürek, baltanın yuvasına giren bir silahtır (`item.kind`). Şamdan ve fıçı `player.held`'dedir ve silahın önüne geçer. Güçlerini `heldStats` o anki silahtan hesaplar. Silaha göre ayrım yazarken `activeSlot` yerine `gearKind()` kullan.
 
-**Ustalık.** Vuran her yer `train(tür, puan)` çağırır. Puan `state.hero.skill`'de durur, `getPlayerStats` kademeyi hasara çevirir. Biten koşunun boş kaydı (`empty: true`) karakteri de taşır, `lastHero` onu menüde geri verir.
+**Ustalık.** Vuran her yer `train(tür, puan)` çağırır. Puan `state.hero.skill`'de durur, `getPlayerStats` kademeyi hasara çevirir. Biten koşunun boş kaydı (`empty: true`) karakteri de taşır.
 
 **Ölüm.** `killEnemy` düşmanı kuyruğa koyar, `processDeaths` döngüler bitince `finishDeath` ile işler. Şişkin ilk ölümde patlamaz: önce şişer, süre dolunca ölür ve patlar.
 
@@ -128,7 +128,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Ses.** Sesler `DEF` içinde tanımlıdır: `ad: [çeşit sayısı, tepe seviyesi, yankı payı, en kısa aralık, kurucu]`. `AudioSys.play('ad', { x, z })` konum verilince uzaklık ve yönle çalar. Tarayıcı kuralı gereği ses ilk dokunuşta açılır.
 
-**Ayarlar.** `localStorage`: `ashcrypt_best` (rekor), `ashcrypt_gfx` (görüntü), `ashcrypt_isik` (parlaklık), `ashcrypt_ogrendi` (ilk ipuçları gösterildi), `ashcrypt_turler` (hangi düşmanın ipucu gösterildi). Adlarını değiştirirsen oyuncunun rekoru ve ayarı kaybolur. Kodda `localStorage` yerine hep `depo` kullan (`depo.js`): depo kapalı ya da doluyken hata atmaz.
+**Ayarlar.** `localStorage`: `ashcrypt_best` (rekor), `ashcrypt_gfx` (görüntü), `ashcrypt_isik` (parlaklık), `ashcrypt_ogrendi` (ilk ipuçları gösterildi), `ashcrypt_turler` (hangi düşmanın ipucu gösterildi), `ashcrypt_karakter` (menüde seçili karakter). Adlarını değiştirirsen oyuncunun rekoru ve ayarı kaybolur. Kodda `localStorage` yerine hep `depo` kullan (`depo.js`): depo kapalı ya da doluyken hata atmaz.
 
 **Günlük.** `LOG.debug`, `info`, `warn`, `error` (`alan, mesaj, ek`). Bellekte 200, `localStorage`'da (`ashcrypt_gunluk`) 40 satır kalır, hiçbir yere gönderilmez. Uyarı ve hatalar konsola da düşer, adrese `?log` eklenince hepsi. `LOG.text()` hepsini verir. Geri bildirim ekranı son hataları oyuncuya gösterip metne ekler (`LOG.tail`). Yinelenen satır yeni satır açmaz, sayısı artar.
 
@@ -140,7 +140,13 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 - Oyuncunun ya da çizimin kendisi 30 kare üst üste bozulursa `broke` koşuyu durdurur ve "Fener söndü" ekranını açar. Bu sırada kayıt yazılmaz, `writeSave` da bozuk koşuyu reddeder, böylece son sağlam kayda dönülür.
 - Ekran kartı bağlantısı koparsa oyun duraklar, geri gelince sürer (`sahne.js`).
 
-**Koşu kaydı.** Dört yer var: `auto`, `k1`, `k2`, `k3`. Bir kayıt düz veridir: `{ slot, v, savedAt, hero, run, player, floor }`.
+**Karakterler.** Sınıflar `BALANCE.heroes`'da, karakter `state.hero`'dadır: `{ id, born, sec, cls, name, skill }`. `cls` ya da `name` eski kayıtta yoktur, bu yüzden hep `heroClass(h)` ve `heroName(h)` ile oku. Başlangıç ekranının hangi yüzü göstereceğini `menuView` söyler (`setMenu`), CSS onu `data-view`'dan okur. İsim oyuncunun yazdığı metindir: ekrana `textContent` ile yaz, günlüğe koyma.
+
+**Koşu kaydı.** Yerler karaktere bağlıdır: `h:<id>` karakterin kendisi, `a:<id>` süren koşusu, `m:<id>:<sıra>` elle kayıtları (sınırsız). Bir kayıt düz veridir: `{ slot, v, savedAt, hero, run, player, floor }`.
+
+- Karakterin son hali, satırlarının en yenisindekidir (`findHero`). Yeni satırın saatini hep `stampFor(id)` ile ver.
+- Silinen karakterin `h:` satırı `gone: true` olur ve geri gelmez.
+- Tek karakterli sürümün yerleri (`auto`, `k1`, `k2`, `k3`) her açılışta `takeOld` ile yeni yerlere çevrilir, eski satırlara dokunulmaz.
 
 - `hero` karakterin koşudan ayrı bilgisidir (`state.hero`, `newHero`). Karaktere kalıcı bir şey eklenecekse yeri orasıdır.
 - `run`, `player` ve düşmanlar `plain` ile alınır: `RUN_SKIP`, `PLAYER_SKIP`, `ENEMY_SKIP` dışındaki bütün düz alanlar kendiliğinden kaydolur ve geri gelir. Üç boyutlu nesneler düşer, `placeSave` onları yeniden kurar.
@@ -225,7 +231,7 @@ Otomatik test yok. "Çalışıyor" demek için oyunu açıp denemek gerekir.
 | Kontroller, HUD, ekranlar | 1366x768, 390x844 ve 844x390 boyutları. Dokunma benzetiminde çubuk basılıyken bütün butonlar |
 | Dövüş, düşman, denge | Üç mod, bir pusu, bir seçkin, dört silah, şamdan, fıçı, bir gardiyan dövüşü, dövüş ortasında duraklatma |
 | Harita, kat geçişi | Birkaç kat üst üste inme, merdiven ve lanet ekranı, Ana Menü'ye dönüp yeniden başlama |
-| Kayıt, `state`, `player`, düşman alanları | Dövüşte, yarı canlı gardiyanda, merdiven açıkken ve lanet ekranında sekmeyi gerçekten kapatıp açma. Dexie engelliyken ve depo kapalıyken açılış. Ölümden sonra Devam Et'in kalkması |
+| Kayıt, `state`, `player`, düşman alanları | İki karakter arasında gidip gelme, eski sürümde yazılmış kayıt. Dövüşte, yarı canlı gardiyanda, merdiven açıkken ve lanet ekranında sekmeyi gerçekten kapatıp açma. Dexie engelliyken ve depo kapalıyken açılış. Ölümden sonra Devam Et'in kalkması |
 | Görsel | Üç parlaklık, "Düşük" görüntü, karanlıktaki düşmanın gözü ve yerdeki işaretler |
 | Ses | İlk dokunuşta açılma, `M`, sekme arka plandayken susma |
 
