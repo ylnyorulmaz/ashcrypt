@@ -13,9 +13,9 @@ var DEXIE_URL = 'https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js';
 var SLOT_RE = /^([ha]):(\w+)$|^(m):(\w+):(\w+)$/, OLD_SLOTS = ['auto', 'k1', 'k2', 'k3']; // OLD_SLOTS: tek karakterli sürümün yerleri
 var MODE_NAME = { quick: 'Hızlı Koşu', standard: 'Standart Koşu', endless: 'Sonsuz İniş' };
 // Kayda girmeyenler. Gerisi (ileride eklenecek düz alanlar da) kendiliğinden girer ve geri gelir
-var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'tools', 'shrines', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
+var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'tools', 'shrines', 'traps', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
 var PLAYER_SKIP = ['maxHp', 'dashTimer', 'whirlwindTimer', 'whirlwindTick', 'swingAnim', 'invuln'];
-var ENEMY_SKIP = ['mesh', 'act', 'dead', 'bad', 'hop', 'way', 'pathT', 'fuseMark', 'raised'];
+var ENEMY_SKIP = ['mesh', 'act', 'dead', 'bad', 'mired', 'hop', 'way', 'pathT', 'fuseMark', 'raised'];
 
 // Karakterle birlikte yaşayan, koşudan ayrı bilgi. Seviye ya da ustalık gelirse yeri burası
 function newHero(cls, name) { return { id: Date.now().toString(36), born: Date.now(), sec: 0, cls: BALANCE.heroes[cls] ? cls : 'knight', name: cleanName(name) }; }
@@ -48,7 +48,7 @@ function snapshot(slot) {
     hero: plain(state.hero, none, 6), run: run, player: plain(player, PLAYER_SKIP, 6),
     floor: {
       size: state.gridSize, grid: pack(state.grid), explored: pack(state.explored), rooms: plain(state.rooms, none, 3),
-      pillars: plain(state.pillars, none, 3), barrels: plain(state.barrels, none, 3), tools: plain(state.tools, none, 2), shrines: plain(state.shrines, none, 3),
+      pillars: plain(state.pillars, none, 3), barrels: plain(state.barrels, none, 3), tools: plain(state.tools, none, 2), shrines: plain(state.shrines, none, 3), traps: plain(state.traps, none, 2),
       stairs: plain(state.stairs, none, 2), loots: plain(state.loots, none, 6), boss: state.enemies.indexOf(state.boss), blasts: plain(state.curseBlasts, none, 3),
       ambush: A && { room: state.rooms.indexOf(A.room), list: A.list && at(A.list) }, risers: plain(state.risers, ['list'], 2),
       enemies: state.enemies.map(function (e) {
@@ -86,6 +86,7 @@ function placeSave(s) {
     state.shrines.push(put(buildShrineMesh(q.type), q));
     if (q.used) q.mesh.getObjectByName('shrineGem').visible = false;
   });
+  (f.traps || []).forEach(function (q) { if (BALANCE.traps[q.kind] && q.r > 0) putTrap(q); });
   (f.loots || []).forEach(function (q) { if (goodItem(q.item)) state.loots.push(put(buildLootMesh(q.item, BALANCE.rarities[q.item.rarity].hex), q)); });
   if (!isBlocked(s.player.x, s.player.z, 0.4)) { player.x = s.player.x; player.z = s.player.z; } // yoksa ilk odada kalır
 

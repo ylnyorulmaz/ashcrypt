@@ -136,6 +136,8 @@ function pickWorldTarget(clientX, clientY) {
 
   // 3. Fallback to ground plane
   if (raycaster.ray.intersectPlane(groundPlane, rayHit)) {
+    var vine = trapAt(rayHit.x, rayHit.z); // sarmaşığa tıklamak onu keser; çamura tıklamak bilerek basmaktır
+    if (vine && vine.kind === 'vine') return { enemy: null, barrel: vine, x: vine.x, z: vine.z };
     return { enemy: null, barrel: null, x: rayHit.x, z: rayHit.z };
   }
   return null;

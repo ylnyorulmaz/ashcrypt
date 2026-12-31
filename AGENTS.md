@@ -72,6 +72,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 | `dusman.js` | Düşmanlar, saldırılar, gardiyan, ganimet | `spawnEnemy`, `spawnKeeper`, `beginAttack`, `stepAttack`, `chase`, `spawnMaybeElite`, `stepRisers`, `skeletonAI`, `archerAI`, `zombieAI`, `crawlerAI`, `lidAI`, `mournerAI`, `bossAI`, `spawnLoot` |
 | `dovus.js` | Dövüş ve hasar | `damagePlayer`, `damageEnemy`, `rawDamage`, `killEnemy`, `processDeaths`, `lightCurse`, `stepCurse`, `performBasicAttack`, `performSpecial`, `performDash`, `paintGear` |
 | `alet.js` | Elde taşınanlar (şamdan, fıçı), küreğin Göm'ü, ustalık | `gearKind`, `takeTool`, `dropHeld`, `throwBarrel`, `shovelBury`, `train`, `skillLevel`, `skillText` |
+| `tuzak.js` | Tuzak odalar: ölü sarmaşık, kara çamur | `placeTraps`, `putTrap`, `trapAt`, `trapTile`, `openGround`, `stepTraps`, `mireOf`, `cutVines` |
 | `arayuz.js` | Etkileşim kartı ve HUD | `interactPrimary`, `updateInteractCard`, `updateHUD`, `showBanner`, `updateGoal` |
 | `arayuz.js` | Mini harita | `updateMinimap` |
 | `girdi.js` | Girdi | `keys`, `joy`, `control`, `readMoveDir`, `paintControls`, `issueDesktopClick` |
@@ -95,6 +96,8 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 **Derinlik.** Bir katta kimin, kaç tane ve ne güçte çıkacağı `BALANCE.depth` tablosunda, satır başına bir kattır. `floorPlan` satırı seçer, Sonsuz'da liste bitince formülle sürdürür. Sonuç `state.plan`'dadır, `spawnEnemy` can ve hasarı oradan alır. `state.boss` merdiveni tutandır: gardiyan (`isBoss`) ya da iri bir düşman (`keeper`, `spawnKeeper`). Yalnız gardiyana özgü işler `isBoss`'a, merdiveni tutana özgü işler `e === state.boss`'a bakar. Seçkinler (`elite`) `spawnMaybeElite` ile, planın `elite` olasılığıyla çıkar.
 
 **Pusu ve topraktan çıkış.** `buildFloor` bir odayı boş bırakıp `state.ambush`'a yazar. `stepRisers` oyuncu odaya girince yere halka koyar (`riseLater`), süre dolunca düşmanı çıkarır (`riseNow`), hepsi ölünce eşya bırakır. Ağıtçı da ölü kaldırırken `riseNow` kullanır, o düşman `summoned` olur ve puan, altın, eşya vermez.
+
+**Tuzak odalar.** Tuzak yerde bir dairedir: `state.traps` içinde `{ kind, x, z, r, hp, hits }`. Sayılar `BALANCE.traps`'te, kattaki oda sayısı `BALANCE.depth`'te (`traps`). `placeTraps` yalnız odaların hepsine basmadan ulaşılıyorsa (`openGround`) koyar, bu denetimi atlama. Eşya, düşman, mum ve fıçı tuzağın üstüne konmaz (`trapAt`). `findPath`'in beşinci değeri: verilmezse tuzağı görmez (düşmanlar böyle yürür), `null` hepsinden dolaşır, bir tuzak verilirse yalnız ona basar. Zararı `damagePlayer(…, true)` ile verilir: bu, vuruş sonrası dokunulmazlığı ne bekler ne başlatır. Düşmanlar yalnız seni kovalarken ve görünürken can kaybeder, yoksa sen gelmeden ölürlerdi.
 
 **Büyük harita.** `openMap` evreyi `paused` yapar ama duraklat ekranı yerine `map-screen`'i açar. `drawPlan` açılışta bir kez çizer ve yalnız `state.explored`'daki yeri gösterir. Yeni bir kat nesnesi haritada görünecekse oraya `at(o)` denetimiyle ekle.
 
@@ -202,7 +205,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **`state`, `player` ya da düşmana yeni alan.** Düz veriyse kayda kendiliğinden girer, bir şey yapma. Kaydolmaması gerekiyorsa (süren efekt, başka nesneye bağ) ilgili `SKIP` listesine ekle. Eski kayıtta bu alan yoktur, o yüzden kod yokluğunda da çalışmalı.
 
-**Kata yeni bir nesne türü** (tuzak, sandık gibi). `state`'teki dizisini `RUN_SKIP`'e, içeriğini `snapshot`'taki `floor`'a, ağını kuran satırı `placeSave`'e ekle. Yeni düşman türü için ek iş yok, `placeSave` onu `spawnEnemy` ile kurar. Düşman başka bir düşmanı tutuyorsa (`raised` gibi) alanı `ENEMY_SKIP`'e ekle ve sırasını yaz.
+**Kata yeni bir nesne türü** (sandık gibi, örnek: `state.traps`). `state`'teki dizisini `RUN_SKIP`'e, içeriğini `snapshot`'taki `floor`'a, ağını kuran satırı `placeSave`'e ekle. Yeni düşman türü için ek iş yok, `placeSave` onu `spawnEnemy` ile kurar. Düşman başka bir düşmanı tutuyorsa (`raised` gibi) alanı `ENEMY_SKIP`'e ekle ve sırasını yaz.
 
 **Kaydın biçimini değiştirme.** Eski kayıt açılamayacaksa `SAVE_V`'yi artır ve `goodSave`'e gelmeden eskisini yeni biçime çevir.
 
@@ -231,9 +234,10 @@ Otomatik test yok. "Çalışıyor" demek için oyunu açıp denemek gerekir.
 | Kontroller, HUD, ekranlar | 1366x768, 390x844 ve 844x390 boyutları. Dokunma benzetiminde çubuk basılıyken bütün butonlar |
 | Dövüş, düşman, denge | Üç mod, bir pusu, bir seçkin, dört silah, şamdan, fıçı, bir gardiyan dövüşü, dövüş ortasında duraklatma |
 | Harita, kat geçişi | Birkaç kat üst üste inme, merdiven ve lanet ekranı, Ana Menü'ye dönüp yeniden başlama |
+| Tuzak odalar | Üç modda birkaç tohum: 1. katta yok, `openGround()` doğru. Çamurdan yürüyerek ve Kaçın ile çıkma, sarmaşığı her silahla kesme, çevresinden ve içine tıklama, takılan düşman, yarım kesilmiş sarmaşıkla kayıt |
 | Kayıt, `state`, `player`, düşman alanları | İki karakter arasında gidip gelme, eski sürümde yazılmış kayıt. Dövüşte, yarı canlı gardiyanda, merdiven açıkken ve lanet ekranında sekmeyi gerçekten kapatıp açma. Dexie engelliyken ve depo kapalıyken açılış. Ölümden sonra Devam Et'in kalkması |
 | Görsel | Üç parlaklık, "Düşük" görüntü, karanlıktaki düşmanın gözü ve yerdeki işaretler |
-| Ses | İlk dokunuşta açılma, `M`, sekme arka plandayken susma |
+| Ses | İlk dokunuşta açılma, `N`, sekme arka plandayken susma |
 
 **İç değerlere ulaşma.** Üst düzey adlar tarayıcı konsolundan doğrudan görünür: `startRun('quick')`, `spawnStairs(player.x + 1, player.z)`, `state.floor = 3; buildFloor()`. Aynı haritayı tekrar kurmak için `startRun`'dan önce `Math.random`'ı tohumlu bir üreteçle değiştir.
 

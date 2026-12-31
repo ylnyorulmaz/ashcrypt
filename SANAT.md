@@ -33,8 +33,8 @@ Mezarların yarısı boş. Biri ölüleri topluyor ve sen bir fenerle aşağı i
 | Oda | Ne anlatır |
 |---|---|
 | Giriş | yere sürüklenmiş bir şeyin izi |
-| Mezar odası | kapağı kaydırılmış, içi boş mezarlar |
-| Yıkama odası | ortada gider, taşa oyulmuş oluklar, asılı bezler |
+| Mezar odası | kapağı kaydırılmış, içi boş mezarlar; bazılarında yere yayılmış ölü sarmaşık |
+| Yıkama odası | ortada gider, taşa oyulmuş oluklar, asılı bezler; bazılarında gideri tıkayan kara çamur |
 | Kemik odası | duvarda kafatasları, yerde kemik |
 | Yakma odası | is, ılık kül, bir yere varmayan ayak izleri |
 | Pusu odası | boş görünür; içine girince toprak kıpırdar |
@@ -57,6 +57,12 @@ Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin iç
 - **Bekçi:** gardiyanın olmadığı katlarda merdiveni tutan iri Kefenli, Okçu ya da Kapak Taşıyan. Aynı beden, daha büyük; onu odası ve anahtar sesi ele verir.
 - **Mahzen Gardiyanı:** demir kafes maske, uzun kollar, sırtında topladığı ölüler.
 
+## Tuzaklar
+
+- **Ölü sarmaşık:** kuru, dikenli, kemik rengi kollar. Uçları hep hafif kıpırdar, tuttuğunda bacağa dolanır. Canlı yeşil yoktur.
+- **Kara çamur:** feneri yakalayan ıslak bir kıyı, içeri doğru süzülen halkalar, ara sıra bir kabarcık. Ortadaki gidere döner.
+- İkisi de can almaya başlarken damar damar kızarır. Bu, bütün tehlike işaretleriyle aynı dildir.
+
 ## Ses
 
 Bütün sesler `AudioSys` içinde kodla sentezlenir, kayıt dosyası yoktur.
@@ -77,6 +83,7 @@ Bütün sesler `AudioSys` içinde kodla sentezlenir, kayıt dosyası yoktur.
 - **`sanat.js`:** palet, geometri birleştirici (`Sculpt`), ortak gölgelendirici, görüş gölgesi, ışık haritası, son işlem
 - **`mahzen.js`:** mahzen (döşeme, duvar gözleri, yerdeki izler, alevler, sütun, küp, sunak, merdiven)
 - **`alet.js`:** şamdan ve fıçının oyundaki işi; ağları `karakter.js` ve `mahzen.js`'te
+- **`tuzak.js`:** ölü sarmaşık ve kara çamur: yerleşimi, işi ve görüntüsü
 - **`karakter.js`:** karakterler ve animasyon (`HERO_DEFS`, `ENEMY_DEFS`, `animRig`)
 - **`efekt.js`:** efektler (`FX`), tehlike işaretleri, karanlıktaki gözler, mermiler, ganimet
 - **`kopru.js`:** oyunla görselin bağlandığı yer, kapak sahnesi

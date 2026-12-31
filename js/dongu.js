@@ -51,7 +51,7 @@ function stepEnemy(e, dt, st, mutSpd) {
   else if (e.hunt > 0) {
     e.rotY = Math.atan2(edx, edz);
     if (e.cd > 0) e.cd -= dt * (e.isBoss && e.phase === 2 ? 1.5 : 1.0);
-    var spd = e.moveSpeed * mutSpd;
+    var spd = e.moveSpeed * mutSpd * (e.mired || 1);
     if (e.type === 'bloat_zombie') zombieAI(e, dist, spd, dt);
     else if (e.type === 'bone_archer') archerAI(e, dist, edx, edz, vis, spd, dt);
     else if (e.type === 'crawler') crawlerAI(e, dist, edx, edz, vis, spd, dt);
@@ -75,7 +75,7 @@ function stepProjectile(pr, dt) {
   var hit = pr.life <= 0 || isBlocked(pr.x, pr.z, 0.2);
 
   if (!hit && pr.fromPlayer) {
-    if (!pr.barrel) smashBarrelsNear(pr.x, pr.z, 0.9);
+    if (!pr.barrel) { smashBarrelsNear(pr.x, pr.z, 0.9); if (!pr.cut) { var vn = trapAt(pr.x, pr.z); if (vn && vn.kind === 'vine') { pr.cut = 1; cutVine(vn, 1); } } } // köz sarmaşığı yakar, sönmez
     for (var pe = state.enemies.length - 1; pe >= 0; pe--) {
       var te = state.enemies[pe];
       if (te.dead) continue;
@@ -236,6 +236,9 @@ function updatePlaying(dt) {
     }
   }
 
+  // Ayağına dolanan sarmaşık: vuracak başka bir şey yoksa ona vurur
+  if (!bestTarget && !targetBarrel && grip.on && grip.on.kind === 'vine' && gearKind() !== 'barrel') targetBarrel = grip.on;
+
   var lockedTarget = (control !== 'mouse')
     ? (bestTarget || targetBarrel)
     : (clickAttackTarget && clickAttackTarget.hp > 0 ? clickAttackTarget : null);
@@ -263,7 +266,8 @@ function updatePlaying(dt) {
     moveWithSlide(player, player.dashDirX * 18 * dt, player.dashDirZ * 18 * dt, 0.4);
     smashBarrelsNear(player.x, player.z, 1.2);
   } else if (mx !== 0 || mz !== 0) {
-    moveWithSlide(player, mx * st.moveSpeed * clickSprintMult * dt, mz * st.moveSpeed * clickSprintMult * dt, 0.42);
+    var walk = st.moveSpeed * clickSprintMult * mireOf(player.x, player.z) * dt;
+    moveWithSlide(player, mx * walk, mz * walk, 0.42);
   }
 
   // Whirlwind active
@@ -275,7 +279,7 @@ function updatePlaying(dt) {
     if (player.whirlwindTick <= 0) {
       player.whirlwindTick = 0.25;
       AudioSys.play('spin');
-      smashBarrelsNear(player.x, player.z, 2.8);
+      smashBarrelsNear(player.x, player.z, 2.8); cutVines(player.x, player.z, 2.6);
       var wDmg = (st.minDmg + st.maxDmg) * 0.35;
       for (var wi = state.enemies.length - 1; wi >= 0; wi--) {
         var we = state.enemies[wi];
@@ -312,6 +316,7 @@ function updatePlaying(dt) {
 
   guard('mermi', stepProjectiles, dt);
   guard('iz', stepHazards, dt);
+  guard('tuzak', stepTraps, dt);
   guard('lanet', stepCurse, dt);
   processDeaths();
   guard('eşya', stepThings, dt, st);

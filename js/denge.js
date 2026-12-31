@@ -25,17 +25,17 @@ var BALANCE = {
      intro: bu katta ilk kez çıkan türler; sırayla ilk odalarda tek başına tanıtılır.
      keeper: merdiveni tutan. 'crypt_warden' gardiyandır, başka bir tür yazılırsa o türün iri bekçisi olur.
      guards: bekçinin yanındaki düşman sayısı. hp, dmg: can ve hasar çarpanı.
-     elite: bir düşmanın seçkin çıkma olasılığı. ambush: boş görünen pusu odası sayısı. */
+     elite: bir düşmanın seçkin çıkma olasılığı. ambush: boş görünen pusu odası sayısı. traps: tuzak oda sayısı. */
   depth: {
     quick: [
       { count: [1, 3], mix: { skeleton_warrior: 3, bone_archer: 1 }, keeper: 'skeleton_warrior', guards: 1, hp: 0.90, dmg: 0.85 },
-      { count: [2, 4], mix: { skeleton_warrior: 3, bone_archer: 2, bloat_zombie: 2, crawler: 2 }, intro: ['bloat_zombie', 'crawler'], keeper: 'crypt_warden', guards: 0, hp: 1.35, dmg: 1.20, elite: 0.08, ambush: 1 }
+      { count: [2, 4], mix: { skeleton_warrior: 3, bone_archer: 2, bloat_zombie: 2, crawler: 2 }, intro: ['bloat_zombie', 'crawler'], keeper: 'crypt_warden', guards: 0, hp: 1.35, dmg: 1.20, elite: 0.08, ambush: 1, traps: 2 }
     ],
     standard: [
       { count: [1, 2], mix: { skeleton_warrior: 1 }, keeper: 'skeleton_warrior', guards: 0, hp: 0.80, dmg: 0.75 },
-      { count: [2, 3], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2 }, intro: ['bone_archer', 'crawler'], keeper: 'bone_archer', guards: 1, hp: 1.10, dmg: 1.00 },
-      { count: [3, 4], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2, bloat_zombie: 2, lid_bearer: 1 }, intro: ['bloat_zombie', 'lid_bearer'], keeper: 'lid_bearer', guards: 1, hp: 1.40, dmg: 1.12, elite: 0.05, ambush: 1 },
-      { count: [3, 5], mix: { skeleton_warrior: 3, bone_archer: 3, crawler: 2, bloat_zombie: 2, lid_bearer: 2, mourner: 1 }, intro: ['mourner'], keeper: 'crypt_warden', guards: 0, hp: 1.80, dmg: 1.45, elite: 0.14, ambush: 1 }
+      { count: [2, 3], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2 }, intro: ['bone_archer', 'crawler'], keeper: 'bone_archer', guards: 1, hp: 1.10, dmg: 1.00, traps: 1 },
+      { count: [3, 4], mix: { skeleton_warrior: 3, bone_archer: 2, crawler: 2, bloat_zombie: 2, lid_bearer: 1 }, intro: ['bloat_zombie', 'lid_bearer'], keeper: 'lid_bearer', guards: 1, hp: 1.40, dmg: 1.12, elite: 0.05, ambush: 1, traps: 2 },
+      { count: [3, 5], mix: { skeleton_warrior: 3, bone_archer: 3, crawler: 2, bloat_zombie: 2, lid_bearer: 2, mourner: 1 }, intro: ['mourner'], keeper: 'crypt_warden', guards: 0, hp: 1.80, dmg: 1.45, elite: 0.14, ambush: 1, traps: 2 }
     ],
     // Sonsuz, Standart'ın dört katıyla başlar. Sonrası: her katta can, hasar ve seçkin oranı (en çok maxElite) artar, iki katta bir oda bir kişi kalabalıklaşır (en çok maxCount), dört katta bir gardiyan çıkar.
     endless: { hp: 0.28, dmg: 0.18, maxCount: 7, elite: 0.03, maxElite: 0.35, wardenEvery: 4, keepers: ['skeleton_warrior', 'bone_archer', 'lid_bearer'] }
@@ -43,6 +43,11 @@ var BALANCE = {
   keeper: { hp: 3, dmg: 1.2, size: 1.28, windMult: 1.35 }, // merdiven bekçisi: iri, dayanıklı, ama daha yavaş kaldırır
   elite: { hp: 2.1, dmg: 1.15, size: 1.16, windMult: 1, glow: true }, // seçkin: ayrıca türünün saldırısını iki kat yapar (AI fonksiyonlarındaki e.elite)
   ambush: { extra: 0, warnSec: 1.15, stepSec: 0.22, damage: 8 }, // pusu: odadaki en çok düşman + extra kişi, işaretten warnSec sonra topraktan çıkar
+  // Tuzak odalar. slow: içindeyken hız çarpanı. delay: zarar başlamadan geçen saniye. dps: oyuncuya, katın hasarıyla çarpılır. enemyDps: düşmana, katın canıyla çarpılır
+  traps: {
+    vine: { by: 'Ölü sarmaşık', slow: 0.5, delay: 1.0, dps: 6, enemyDps: 7, hits: 2 }, // hits: kaç vuruşta kopar
+    mud: { by: 'Kara çamur', slow: 0.45, delay: 1.5, dps: 7, enemyDps: 7, pull: 1.3 }   // pull: ortadaki gidere çekiş
+  },
   floorScaling: {
     lootStatPerFloor: 0.18,
     goldPerFloor: 0.30
