@@ -49,6 +49,7 @@ function startRun(mode, save, hero) {
   player.rotY = 0.35; // yüzü kameraya
   if (save) placeSave(save);
   else { state.hero = hero || newHero(); makeFloor(); }
+  pickHero(state.hero.id); // menü en son oynananı göstersin
   resetHeroLook();
 
   document.getElementById('start-screen').classList.add('hidden');
