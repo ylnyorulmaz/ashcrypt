@@ -329,8 +329,8 @@ function updatePlaying(dt) {
     sz = (Math.random() - 0.5) * state.shakeMag;
     state.shakeMag *= Math.pow(0.05, dt);
   }
-  camera.position.set(player.x + CAM_OFFSET.x + sx, CAM_OFFSET.y, player.z + CAM_OFFSET.z + sz);
-  camera.lookAt(player.x + sx, 0.5, player.z + sz);
+  stepCamLook(dt);
+  placePlayCamera(sx, sz);
   guard('görsel', ART.frame, dt, st.torchRadius);
 
   minimapAccum += dt;

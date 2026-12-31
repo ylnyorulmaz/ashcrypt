@@ -60,7 +60,7 @@ function buildFloor(saved) {
   var spawnRoom = d.rooms[0];
   player.x = spawnRoom.cx * TILE_SIZE;
   player.z = spawnRoom.cz * TILE_SIZE;
-  if (!player.mesh) player.mesh = buildHeroMesh();
+  ensureHeroMesh();
   player.mesh.position.set(player.x, 0, player.z);
   worldGroup.add(player.mesh);
   updateHeroWeaponMesh();
@@ -167,7 +167,8 @@ function buildFloor(saved) {
 
   document.getElementById('boss-bar-wrap').style.display = 'none';
   document.getElementById('boss-title').textContent = state.boss.name;
-  showBanner(['Mezarların yarısı boş.', 'Fenerini görüyorlar.', 'Biri onları topluyor.', 'Bir mezar da senin için açılmış.', 'Bu ayak sesleri senin değil.', 'Adını biliyorlar.'][(state.floor - 1) % 6]);
+  var tale = heroClass(state.hero).enter;
+  showBanner(state.floor === 1 && tale ? tale : ['Mezarların yarısı boş.', 'Fenerini görüyorlar.', 'Biri onları topluyor.', 'Bir mezar da senin için açılmış.', 'Bu ayak sesleri senin değil.', 'Adını biliyorlar.'][(state.floor - 1) % 6]);
   updateGoal();
   updateHUD();
 }

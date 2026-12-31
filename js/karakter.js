@@ -28,14 +28,14 @@ function rigGeo(key, defs) {
   return GEO['rig.' + key] = out;
 }
 // defs: [ad, ebeveyn, [x,y,z], geometri kurucu]. Geometri tür başına bir kez üretilir.
-function makeRig(key, defs, mat, scale) {
+function makeRig(key, defs, mat, scale, asHero) {
   var root = new THREE.Group(), body = new THREE.Group(), parts = { root: root, body: body }, bones = []; root.add(body); body.scale.setScalar(scale || 1);
   defs.forEach(function (d) {
     var o = new THREE.Group();
     o.position.set(d[2][0], d[2][1], d[2][2]); o.name = d[0]; (d[1] ? parts[d[1]] : body).add(o); parts[d[0]] = o; if (d[3]) bones.push(o);
   });
-  var skin = new THREE.Mesh(rigGeo(key, defs), mat); maskable(skin, mat, key === 'hero', bones); root.add(skin); // son çocuk: matrisler ondan önce güncel
-  root.userData.rig = { sc: scale || 1, foot: 0, type: key, p: parts, mat: mat, ph: artRnd() * 6, spd: 0, atk: 0, atkDur: 0.3, side: 1, lx: null, lz: null, hit: 0 };
+  var skin = new THREE.Mesh(rigGeo(key, defs), mat); maskable(skin, mat, asHero || key === 'hero', bones); root.add(skin); // son çocuk: matrisler ondan önce güncel
+  root.userData.rig = { sc: scale || 1, foot: 0, type: asHero || key === 'hero' ? 'hero' : key, p: parts, mat: mat, ph: artRnd() * 6, spd: 0, atk: 0, atkDur: 0.3, side: 1, lx: null, lz: null, hit: 0 };
   return root;
 }
 
@@ -62,15 +62,81 @@ var HERO_DEFS = [
   }],
   ['armL', 'torso', [-0.29, 0.50, 0], armorArm], ['armR', 'torso', [0.29, 0.50, 0], armorArm],
   ['weapon', 'armR', [0, -0.58, 0], null], ['off', 'armL', [-0.05, -0.40, 0.06], null],
-  ['lamp', 'torso', [0.25, 1.40, 0.64], function (S) { // demir kafesli fener
-    S.add(cyl(0.008, 0.008, 0.10, 4), PAL.iron, mat4(0, -0.05, 0), MET); S.add(cyl(0.025, 0.085, 0.06, 8), PAL.ironDk, mat4(0, -0.12, 0), MET); S.add(cyl(0.085, 0.07, 0.035, 8), PAL.ironDk, mat4(0, -0.345, 0), MET);
-    for (var i = 0; i < 6; i++) { var a = i / 6 * 6.283; S.add(cyl(0.006, 0.006, 0.20, 4), PAL.ironDk, mat4(Math.cos(a) * 0.075, -0.24, Math.sin(a) * 0.075), MET); }
-    S.add(cyl(0.050, 0.055, 0.15, 7), 0xffd9a0, mat4(0, -0.25, 0), { e: 1, k: 2.45 });
-  }]
+  ['lamp', 'torso', [0.25, 1.40, 0.64], heroLamp]
 ];
+function heroLamp(S) { // demir kafesli fener
+  S.add(cyl(0.008, 0.008, 0.10, 4), PAL.iron, mat4(0, -0.05, 0), MET); S.add(cyl(0.025, 0.085, 0.06, 8), PAL.ironDk, mat4(0, -0.12, 0), MET); S.add(cyl(0.085, 0.07, 0.035, 8), PAL.ironDk, mat4(0, -0.345, 0), MET);
+  for (var i = 0; i < 6; i++) { var a = i / 6 * 6.283; S.add(cyl(0.006, 0.006, 0.20, 4), PAL.ironDk, mat4(Math.cos(a) * 0.075, -0.24, Math.sin(a) * 0.075), MET); }
+  S.add(cyl(0.050, 0.055, 0.15, 7), 0xffd9a0, mat4(0, -0.25, 0), { e: 1, k: 2.45 });
+}
+function clothArm(S) { S.add(tube([[0, 0.03, 0], [0, -0.18, 0.01], [0, -0.36, 0.01], [0, -0.54, 0.02]], [0.07, 0.058, 0.05, 0.038], 7), PAL.clothDk, null, SM); S.add(lump(0.048, 0.9, 1.15, 0.75, 0.04), PAL.skin, mat4(0, -0.60, 0.02), SM); }
+function clothLeg(S) { S.add(tube([[0, 0.02, 0], [0.004, -0.28, 0.02], [0, -0.56, 0.0], [0, -0.82, 0]], [0.09, 0.072, 0.058, 0.046], 7), 0x3a342c, null, SM); S.add(tube([[0, -0.84, -0.05], [0, -0.85, 0.07], [0, -0.87, 0.18]], [[0.05, 0.04], [0.055, 0.04], [0.034, 0.02]], 6), PAL.woodDk, null, SM); }
+function lampHook(S) { S.add(tube([[0.05, 0.05, -0.24], [0.08, 0.80, -0.32], [0.14, 1.38, -0.20], [0.20, 1.58, 0.14], [0.24, 1.52, 0.50], [0.25, 1.40, 0.64]], [0.022, 0.024, 0.022, 0.02, 0.016, 0.012], 6, { k: 4 }), 0x4a3a2c, null, SM); }
+// Terzi: zırh yok, uzun bez önlük; belinde kısa makas. Fener aynı kancada.
+var TAILOR_DEFS = [
+  ['legL', 0, [-0.12, 0.90, 0], clothLeg], ['legR', 0, [0.12, 0.90, 0], clothLeg],
+  ['torso', 0, [0, 0.90, 0], function (S) {
+    S.add(tube([[0, -0.06, 0], [0, 0.18, 0.01], [0, 0.42, 0.02], [0, 0.58, 0.0], [0, 0.66, 0]], [[0.16, 0.12], [0.15, 0.11], [0.20, 0.14], [0.16, 0.11], [0.07, 0.07]], 9), 0x4a433b, null, SM);
+    S.add(drape({ r0: 0.16, r1: 0.28, h: 0.78, seed: 14, torn: 0.22, fold: 0.12, nf: 5 }), 0x6a5e50, mat4(0, 0.08, 0.02), sm({ g: 0x2a241e, w: function (x, y) { return y < -0.35 ? 0.35 : 0; } }));
+    S.add(new THREE.TorusGeometry(0.17, 0.018, 5, 12), PAL.woodDk, mat4(0, 0.06, 0, Math.PI / 2, 0, 0, 1, 0.78, 1), K2);
+    S.add(tube([[0.16, 0.10, 0.12], [0.20, -0.02, 0.14], [0.18, -0.16, 0.12]], [0.012, 0.010, 0.004], 4), PAL.steel, null, MS); // makas
+    S.add(tube([[0.20, 0.10, 0.12], [0.16, -0.02, 0.15], [0.19, -0.16, 0.13]], [0.012, 0.010, 0.004], 4), PAL.steel, null, MS);
+    lampHook(S);
+  }],
+  ['cape', 'torso', [0, 0.60, -0.02], function (S) { S.add(drape({ r0: 0.16, r1: 0.34, h: 0.92, arc: 1.55, seg: 14, rows: 8, seed: 18, torn: 0.28, fold: 0.11, nf: 6, p: 0.7, flat: 0.9 }), 0x5c5348, null, sm({ g: 0x241f1b, w: function (x, y) { return Math.pow(Math.max(0, -y) / 0.9, 1.3) * 0.7; } })); }],
+  ['head', 'torso', [0, 0.68, 0.03], function (S) {
+    S.add(lump(0.13, 0.86, 1.08, 0.96, 0.03), PAL.skin, mat4(0, 0.14, 0.02), sm({ g: PAL.skinDk }));
+    S.add(drape({ r0: 0.05, r1: 0.20, h: 0.40, arc: 2.4, seg: 12, rows: 6, seed: 19, torn: 0.12, fold: 0.05, p: 0.45, flat: 1.02 }), 0x6e655a, mat4(0, 0.36, 0.0, 0.08), sm({ g: 0x3a342e }));
+    [-1, 1].forEach(function (q) { S.add(lump(0.018, 1.1, 0.7, 0.4, 0, null, 5), 0x1a1410, mat4(q * 0.045, 0.16, 0.12), K2); });
+  }],
+  ['armL', 'torso', [-0.26, 0.50, 0], clothArm], ['armR', 'torso', [0.26, 0.50, 0], clothArm],
+  ['weapon', 'armR', [0, -0.58, 0], null], ['off', 'armL', [-0.04, -0.42, 0.05], null],
+  ['lamp', 'torso', [0.25, 1.40, 0.64], heroLamp]
+];
+// Tabutçu: sırtında kapağı aralık, içi boş tabut. Yürürken cape kemiğiyle sallanır.
+var COFFIN_DEFS = [
+  ['legL', 0, [-0.13, 0.90, 0], clothLeg], ['legR', 0, [0.13, 0.90, 0], clothLeg],
+  ['torso', 0, [0, 0.90, 0], function (S) {
+    S.add(tube([[0, -0.08, 0], [0, 0.16, 0.0], [0, 0.40, 0.01], [0, 0.56, -0.01], [0, 0.66, 0]], [[0.18, 0.13], [0.16, 0.12], [0.22, 0.15], [0.18, 0.12], [0.08, 0.08]], 9), 0x3e3830, null, SM);
+    S.add(drape({ r0: 0.17, r1: 0.30, h: 0.62, seed: 24, torn: 0.3, fold: 0.12, nf: 5 }), 0x4a4036, mat4(0, 0.02, 0), sm({ g: 0x1c1815, w: function (x, y) { return y < -0.25 ? 0.3 : 0; } }));
+    S.add(tube([[-0.16, 0.42, -0.08], [-0.10, 0.08, -0.16], [-0.06, -0.18, -0.10]], [0.018, 0.016, 0.014], 5), PAL.woodDk, null, SM);
+    S.add(tube([[0.16, 0.42, -0.08], [0.10, 0.08, -0.16], [0.06, -0.18, -0.10]], [0.018, 0.016, 0.014], 5), PAL.woodDk, null, SM);
+    lampHook(S);
+  }],
+  ['cape', 'torso', [0, 0.62, -0.22], function (S) { // chip tabandan yukarı uzar; üst kenar başın altında, yanlar omuzdan taşar
+    S.add(chip(0.40, 0.78, 0.12, 0.010, S.rnd, 0.004), 0x3a281c, mat4(0, -0.70, -0.07), K2);
+    S.add(chip(0.32, 0.70, 0.03, 0.006, S.rnd, 0.003), 0x120c08, mat4(0, -0.66, -0.01), K2); // boş iç
+    S.add(chip(0.36, 0.74, 0.028, 0.006, S.rnd, 0.003), PAL.wood, mat4(0.10, -0.68, 0.05, 0.15, 0.55, 0), K2); // yana aralık kapak
+    S.add(chip(0.42, 0.035, 0.14, 0.005, S.rnd, 0), PAL.iron, mat4(0, -0.48, -0.06), MET);
+    S.add(chip(0.42, 0.035, 0.14, 0.005, S.rnd, 0), PAL.iron, mat4(0, -0.10, -0.06), MET);
+  }],
+  ['head', 'torso', [0, 0.68, 0.03], function (S) {
+    S.add(lump(0.128, 0.88, 1.06, 0.96, 0.03), PAL.skinDk, mat4(0, 0.14, 0.02), sm({ g: 0x2a2420 }));
+    S.add(drape({ r0: 0.06, r1: 0.21, h: 0.38, arc: 2.3, seg: 12, rows: 6, seed: 27, torn: 0.16, fold: 0.05, p: 0.42, flat: 1.0 }), 0x4a433c, mat4(0, 0.34, 0.0, 0.1), sm({ g: 0x2a2622 }));
+  }],
+  ['armL', 'torso', [-0.28, 0.50, 0], clothArm], ['armR', 'torso', [0.28, 0.50, 0], clothArm],
+  ['weapon', 'armR', [0, -0.58, 0], null], ['off', 'armL', [-0.05, -0.40, 0.06], null],
+  ['lamp', 'torso', [0.25, 1.40, 0.64], heroLamp]
+];
+function heroLookId() {
+  var h = state.hero || (typeof currentHero === 'function' ? currentHero() : null);
+  return h && BALANCE.heroes[h.cls] ? h.cls : 'knight';
+}
 function buildHeroMesh() {
+  var id = heroLookId(), defs = id === 'tailor' ? TAILOR_DEFS : id === 'coffin' ? COFFIN_DEFS : HERO_DEFS;
   var m = inkMaterial({ body: true, rig: true, rim: 0.40, fill: 0.34, glow: 0xb8a48c, flash: 0xd2381c });
-  var g = makeRig('hero', HERO_DEFS, m, 1.10); player.weaponGroup = g.userData.rig.p.weapon; player.torchFlame = null; return g;
+  var g = makeRig(id === 'knight' ? 'hero' : 'hero.' + id, defs, m, 1.10, true);
+  g.userData.look = id; player.weaponGroup = g.userData.rig.p.weapon; player.torchFlame = null; return g;
+}
+function ensureHeroMesh() {
+  var id = heroLookId();
+  if (player.mesh && player.mesh.userData.look === id) return player.mesh;
+  if (player.mesh) {
+    if (player.mesh.parent) player.mesh.parent.remove(player.mesh);
+    if (player.mesh.userData.rig && player.mesh.userData.rig.mat) player.mesh.userData.rig.mat.dispose();
+  }
+  player.mesh = buildHeroMesh();
+  return player.mesh;
 }
 // Silahlar: +y yönünde uzanır
 function weaponGeo(slot, rarity, kind) {
@@ -305,7 +371,7 @@ function animRig(mesh, x, z, dt, t, extra) {
       else { yaw = -a * 1.15 * r.side; p.armR.rotation.set(-1.42, 0, -0.35 - a * 0.3 * r.side); W.rotation.set(1.5, 0, a * 0.5 * r.side); T.rotation.x = 0.2; }
     }
     if (e.bash > 0) { p.armL.rotation.set(-1.55, 0.35, 0); yaw = 0.5; T.rotation.x = 0.3; }
-    p.lamp.rotation.set(-T.rotation.x - 0.10 * run + Math.sin(t * 2.3) * 0.07 + s * 0.16 * run, 0, Math.sin(t * 1.7) * 0.06 + s * 0.10 * run); if (e.dash) { T.rotation.x = 0.6; p.legL.rotation.x = -0.9; p.legR.rotation.x = 0.8; }
+    p.lamp.rotation.set(-T.rotation.x - 0.10 * run + Math.sin(t * 2.3) * 0.07 + s * 0.16 * run, 0, Math.sin(t * 1.7) * 0.06 + s * 0.10 * run); if (p.cape) p.cape.rotation.x = 0.06 * run + Math.sin(t * 2.0 + r.ph) * 0.025 + s * 0.05 * run; if (e.dash) { T.rotation.x = 0.6; p.legL.rotation.x = -0.9; p.legR.rotation.x = 0.8; }
     r.mat.uniforms.uDrag.value = lerp(r.mat.uniforms.uDrag.value, Math.min(1.5, r.spd / 6), Math.min(1, dt * 8)); r.mat.uniforms.uPh.value = 0;
   } else if (boss) {
     p.armL.rotation.set(-0.30 - s * 0.26 * run, 0, 0.10); p.armR.rotation.set(-0.62 + s * 0.12 * run, 0, -0.10); p.weapon.rotation.set(0.72, 0, -0.06); p.head.rotation.y = Math.sin(t * 0.7) * 0.08; p.head.position.y = 1.52 + Math.sin(t * 0.9) * 0.03; p.head.rotation.z = Math.sin(t * 0.43) * 0.10;

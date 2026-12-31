@@ -89,7 +89,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 
 `updatePlaying` sırası: süreler, yürüme, hedef seçme ve vurma, atılma, kasırga, düşmanlar, `separateEnemies`, mermiler, alev izi, lanet patlamaları (`stepCurse`), ganimet, etkileşim kartı, kamera, `ART.frame`, mini harita. Vuruş duraksaması (`state.hitStop`) sırasında fonksiyon baştan döner.
 
-**Koordinatlar.** Zemin x-z düzlemidir. Bir karo 2 birimdir ve karo `(gx, gz)`'nin merkezi dünyada `(gx * 2, gz * 2)`'dir. Dünyadan karoya: `Math.floor(x / TILE_SIZE + 0.5)`. Kamera `(+16, +19, +16)` yönünden bakar: ekranda sağ `(+1, -1)`, ekranda aşağı `(+1, +1)`.
+**Koordinatlar.** Zemin x-z düzlemidir. Bir karo 2 birimdir ve karo `(gx, gz)`'nin merkezi dünyada `(gx * 2, gz * 2)`'dir. Dünyadan karoya: `Math.floor(x / TILE_SIZE + 0.5)`. Kamera `(+16, +19, +16)` yönünden bakar: ekranda sağ `(+1, -1)`, ekranda aşağı `(+1, +1)`. Koşuda `camYaw` bu ofseti oyuncunun çevresinde çevirir, `camZoom` yakınlaştırır. Bakış bırakılınca `camYaw` 0'a döner. Yürüme yönü `camScreenAxes` ile aynı açıya uyar. Mini harita ve büyük harita varsayılan yönde kalır.
 
 **Harita.** Hızlı modda 36x36 karo ve en çok 7 oda, diğerlerinde 44x44 ve en çok 10 oda. İlk oda başlangıçtır, odalar kurulunca başlangıca yürüme uzaklığına göre dizilir (`buildFloor`): `rooms[1]` en yakını, sonuncusu merdiveni tutanın odasıdır.
 
@@ -143,7 +143,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 - Oyuncunun ya da çizimin kendisi 30 kare üst üste bozulursa `broke` koşuyu durdurur ve "Fener söndü" ekranını açar. Bu sırada kayıt yazılmaz, `writeSave` da bozuk koşuyu reddeder, böylece son sağlam kayda dönülür.
 - Ekran kartı bağlantısı koparsa oyun duraklar, geri gelince sürer (`sahne.js`).
 
-**Karakterler.** Sınıflar `BALANCE.heroes`'da, karakter `state.hero`'dadır: `{ id, born, sec, cls, name, skill }`. `cls` ya da `name` eski kayıtta yoktur, bu yüzden hep `heroClass(h)` ve `heroName(h)` ile oku. Başlangıç ekranının hangi yüzü göstereceğini `menuView` söyler (`setMenu`), CSS onu `data-view`'dan okur. İsim oyuncunun yazdığı metindir: ekrana `textContent` ile yaz, günlüğe koyma.
+**Karakterler.** Sınıflar `BALANCE.heroes`'da, karakter `state.hero`'dadır: `{ id, born, sec, cls, name, skill }`. `cls` ya da `name` eski kayıtta yoktur, bu yüzden hep `heroClass(h)` ve `heroName(h)` ile oku. Görünüş `heroLookId` ile seçilir (`knight`, `tailor`, `coffin`); üçü de `lamp`, `weapon`, `off`, `armL`, `armR` ve `cape` kemiklerini taşır, `animRig` onları `hero` diye yürütür. Sınıf değişince `ensureHeroMesh` ağı yeniler. Başlangıç ekranının hangi yüzü göstereceğini `menuView` söyler (`setMenu`), CSS onu `data-view`'dan okur. İsim oyuncunun yazdığı metindir: ekrana `textContent` ile yaz, günlüğe koyma.
 
 **Koşu kaydı.** Yerler karaktere bağlıdır: `h:<id>` karakterin kendisi, `a:<id>` süren koşusu, `m:<id>:<sıra>` elle kayıtları (sınırsız). Bir kayıt düz veridir: `{ slot, v, savedAt, hero, run, player, floor }`.
 

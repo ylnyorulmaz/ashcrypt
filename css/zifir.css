@@ -29,6 +29,7 @@
 #start-screen { background: linear-gradient(90deg, rgba(3, 2, 2, .82) 0%, rgba(3, 2, 2, .45) 34%, rgba(3, 2, 2, 0) 58%); }
 .logo text { font-family: 'Grenze', Georgia, serif; font-weight: 300; font-size: 112px; letter-spacing: 0; fill: url(#emberInk); stroke: none; }
 .title-block .game-sub { font-size: 21px; color: var(--bone-dim); font-weight: 400; }
+.title-block .game-sub.story { font-size: 17px; color: var(--bone-dim); }
 .mode-grid .choice-card { border-color: rgba(201, 189, 166, .10) !important; } .mode-grid .c-icon { background: none; color: var(--bone-dim); --cut: #060505; clip-path: none; width: 34px; font-size: 21px; } .mode-grid .c-name { font-weight: 400; font-size: 27px; letter-spacing: .02em; } .mode-grid .c-desc { font-size: 16px; }
 .mode-grid .choice-card:hover, .mode-grid .choice-card:focus-visible { background: linear-gradient(90deg, rgba(185, 87, 28, .20), rgba(185, 87, 28, 0)); } .mode-grid .choice-card:hover .c-icon { background: none; color: var(--ember-lt); }
 .best-score-pill { font-weight: 400; } .controls-hint b { font-weight: 500; }

@@ -13,6 +13,9 @@ function setPause(paused) {
   if (paused && state.phase === 'playing') {
     state.phase = 'paused';
     endJoystick();
+    camDragStop();
+    camYaw = 0;
+    camLookHeld = false;
     document.getElementById('pause-hero').textContent = heroText(state.hero);
     document.getElementById('pause-skill').textContent = skillText(state.hero) || 'Neyi çok kullanırsan onda ustalaşırsın.';
     showScreen('pause-screen');
@@ -45,6 +48,7 @@ function startRun(mode, save, hero) {
   AudioSys.play('descend');
 
   endTitle();
+  resetPlayCam();
   resetPlayer();
   player.rotY = 0.35; // yüzü kameraya
   if (save) placeSave(save);
@@ -124,6 +128,7 @@ function openMutatorScreen(ids) {
 
 function endGame(victory) {
   state.phase = 'gameover';
+  resetPlayCam();
   state.outcome = victory ? 'Sağ çıktı' : 'Düştü' + (state.killedBy ? ', öldüren: ' + state.killedBy : '');
   LOG.info('koşu', state.outcome, 'kat ' + state.floor + ', skor ' + state.score);
   if (!victory) { heroFall(); AudioSys.play('heroDeath'); }
@@ -185,6 +190,7 @@ press(document.getElementById('pause-btn'), function () { setPause(true); });
 document.getElementById('resume-btn').addEventListener('click', function () { setPause(false); });
 function goMenu() {
   state.phase = 'menu';
+  resetPlayCam();
   if (state.outcome === 'Sürüyor') state.outcome = 'Yarıda bırakıldı';
   buildTitleScene();
   endJoystick();

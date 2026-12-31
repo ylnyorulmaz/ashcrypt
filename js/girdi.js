@@ -10,15 +10,15 @@ var joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0, maxR: 46 };
 // Son kullanılan girdi: 'touch' ve 'keys' menzildeki düşmana kendiliğinden vurur, 'mouse' tıklanana
 var control = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse', focusEnemy = null;
 var moveDir = { x: 0, z: 0 };
-// Kamera (+16, +19, +16) yönünde: ekran sağı (+1, -1), ekran aşağısı (+1, +1). Yön yoksa (0, 0).
+// Ekran yönü kameranın bakışına bağlıdır. Yön yoksa (0, 0).
 function readMoveDir() {
-  var x = 0, z = 0, mt = state.moveTarget;
-  if (joy.active && (joy.dx || joy.dy)) { x = (joy.dx + joy.dy) * 0.7071; z = (-joy.dx + joy.dy) * 0.7071; }
+  var x = 0, z = 0, mt = state.moveTarget, ax = camScreenAxes();
+  if (joy.active && (joy.dx || joy.dy)) { x = ax.rx * joy.dx + ax.dx * joy.dy; z = ax.rz * joy.dx + ax.dz * joy.dy; }
   else if (keysHeld()) {
-    if (keys.KeyW || keys.ArrowUp) { x -= 1; z -= 1; }
-    if (keys.KeyS || keys.ArrowDown) { x += 1; z += 1; }
-    if (keys.KeyA || keys.ArrowLeft) { x -= 1; z += 1; }
-    if (keys.KeyD || keys.ArrowRight) { x += 1; z -= 1; }
+    if (keys.KeyW || keys.ArrowUp) { x -= ax.dx; z -= ax.dz; }
+    if (keys.KeyS || keys.ArrowDown) { x += ax.dx; z += ax.dz; }
+    if (keys.KeyA || keys.ArrowLeft) { x -= ax.rx; z -= ax.rz; }
+    if (keys.KeyD || keys.ArrowRight) { x += ax.rx; z += ax.rz; }
     var l = Math.hypot(x, z); if (l) { x /= l; z /= l; }
   } else if (mt && !mt.enemy && !mt.barrel) { var wp = mt.step || mt; x = wp.x - player.x; z = wp.z - player.z; if (Math.hypot(x, z) < 0.35) x = z = 0; }
   moveDir.x = x; moveDir.z = z;
@@ -29,8 +29,8 @@ function keysHeld() { return !!(keys.KeyW || keys.ArrowUp || keys.KeyS || keys.A
 function paintControls(touch) {
   document.body.classList.toggle('touch', touch);
   var html = touch
-    ? '<b>Sol tarafa dokun ve sürükle, yürürsün</b><br/><span class="more">Yakındaki düşmana kendiliğinden vurursun.<br/>Küçük haritaya dokun, bütün kat açılır.<br/></span>Sağdaki butonlar: silah, İksir, Kaçın, özel yetenek'
-    : '<b>WASD</b> ile ya da <b>yere tıklayarak</b> yürü<br/><b>Düşmana tıkla</b>, vur. WASD ile yaklaşınca kendiliğinden vurursun<br/><b>Boşluk</b> kaçın · <b>Sağ tık</b> özel yetenek · <b>Q</b> iksir · <b>1 2 3</b> silah · <b>E</b> al · <b>M</b> harita';
+    ? '<b>Sol tarafa dokun ve sürükle, yürürsün</b><br/><span class="more">Yakındaki düşmana kendiliğinden vurursun.<br/>İki parmakla yaklaştır, yana kaydırınca bakış döner.<br/>Küçük haritaya dokun, bütün kat açılır.<br/></span>Sağdaki butonlar: silah, İksir, Kaçın, özel yetenek'
+    : '<b>WASD</b> ile ya da <b>yere tıklayarak</b> yürü<br/><b>Düşmana tıkla</b>, vur. WASD ile yaklaşınca kendiliğinden vurursun<br/><b>Tekerlek</b> yaklaştırır · <b>Orta tuş</b> basılıyken bakış döner<br/><b>Boşluk</b> kaçın · <b>Sağ tık</b> özel yetenek · <b>Q</b> iksir · <b>1 2 3</b> silah · <b>E</b> al · <b>M</b> harita';
   document.querySelectorAll('.controls-hint').forEach(function (h) { h.innerHTML = html; });
 }
 paintControls(control === 'touch');
@@ -81,15 +81,38 @@ function endJoystick() {
   joyBase.style.display = 'none';
 }
 
-// Touch-only mobile joystick
+// İki parmak: kıstırma yakınlaştırır, yatay kayma bakışı çevirir. Tek parmak yürür.
+var camTouch = { active: false, dist: 0, x: 0 };
+function touchSpan(ts) { return Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY); }
+function touchMidX(ts) { return (ts[0].clientX + ts[1].clientX) / 2; }
+function beginCamTouch(ts) {
+  endJoystick();
+  camTouch.active = true; camLookHeld = true;
+  camTouch.dist = touchSpan(ts); camTouch.x = touchMidX(ts);
+}
+function moveCamTouch(ts) {
+  var d = touchSpan(ts), x = touchMidX(ts);
+  if (camTouch.dist > 12) setCamZoom(camZoom * (d / camTouch.dist));
+  nudgeCamYaw((x - camTouch.x) * 0.0045);
+  camTouch.dist = d; camTouch.x = x;
+}
+function endCamTouch() { if (!camTouch.active) return; camTouch.active = false; releaseCamLook(); }
+function camDragStop() { camDrag.on = false; endCamTouch(); releaseCamLook(); }
+
 canvas.addEventListener('touchstart', function (e) {
   if (state.phase !== 'playing' || !e.changedTouches.length) return;
   e.preventDefault(); control = 'touch';
+  if (e.touches.length >= 2) { beginCamTouch(e.touches); return; }
+  if (camTouch.active) return;
   var t = e.changedTouches[0];
   if (!joy.active) startJoystick(t.clientX, t.clientY, t.identifier);
 }, { passive: false });
 
 window.addEventListener('touchmove', function (e) {
+  if (camTouch.active) {
+    if (e.touches.length >= 2) { if (e.cancelable) e.preventDefault(); moveCamTouch(e.touches); }
+    return;
+  }
   if (!joy.active) return;
   for (var i = 0; i < e.changedTouches.length; i++) {
     if (e.changedTouches[i].identifier === joy.id) {
@@ -97,15 +120,27 @@ window.addEventListener('touchmove', function (e) {
       break;
     }
   }
-}, { passive: true });
+}, { passive: false });
 
 window.addEventListener('touchend', function (e) {
+  if (camTouch.active) {
+    if (e.touches.length >= 2) moveCamTouch(e.touches);
+    else endCamTouch();
+    return;
+  }
   if (!joy.active) return;
   for (var i = 0; i < e.changedTouches.length; i++) {
     if (e.changedTouches[i].identifier === joy.id) { endJoystick(); break; }
   }
 });
-window.addEventListener('touchcancel', endJoystick);
+window.addEventListener('touchcancel', function () { endCamTouch(); endJoystick(); });
+
+var camDrag = { on: false, x: 0 };
+canvas.addEventListener('wheel', function (e) {
+  if (state.phase !== 'playing') return;
+  e.preventDefault();
+  setCamZoom(camZoom * (e.deltaY > 0 ? 0.94 : 1.06));
+}, { passive: false });
 
 // Desktop Diablo 1/2 Left-Click (Single = Walk/Engage, Double = Sprint/Engage)
 function pickWorldTarget(clientX, clientY) {
@@ -175,9 +210,20 @@ function issueDesktopClick(clientX, clientY, isDoubleClick) {
 
 canvas.addEventListener('mousedown', function (e) {
   if (state.phase !== 'playing') return;
+  if (e.button === 1) { e.preventDefault(); camDrag.on = true; camDrag.x = e.clientX; camLookHeld = true; return; }
   if (e.button === 2) { performSpecial(); return; }
   if (e.button === 0) issueDesktopClick(e.clientX, e.clientY, false);
 });
+window.addEventListener('mousemove', function (e) {
+  if (!camDrag.on) return;
+  nudgeCamYaw((e.clientX - camDrag.x) * 0.0045);
+  camDrag.x = e.clientX;
+});
+window.addEventListener('mouseup', function (e) {
+  if (e.button !== 1 || !camDrag.on) return;
+  camDrag.on = false; releaseCamLook();
+});
+window.addEventListener('blur', function () { if (camDrag.on) { camDrag.on = false; releaseCamLook(); } });
 canvas.addEventListener('dblclick', function (e) {
   if (state.phase !== 'playing' || e.button !== 0) return;
   issueDesktopClick(e.clientX, e.clientY, true);

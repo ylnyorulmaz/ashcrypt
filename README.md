@@ -1,6 +1,6 @@
 # ASHCRYPT
 
-Tarayıcıda oynanan, izometrik bir zindan aksiyon oyunu. Mezarların yarısı boş, biri ölüleri topluyor ve sen elinde bir fenerle aşağı iniyorsun.
+Tarayıcıda oynanan, izometrik bir zindan aksiyon oyunu. Mezarların yarısı boş, biri ölüleri topluyor. Ölünü çaldılar; sen de bir fenerle geri almaya iniyorsun.
 
 **Oyna:** <https://ylnyorulmaz.com/ashcrypt/>
 
@@ -73,6 +73,8 @@ Ganimet de her katta %18 güçlenir.
 | Duraklat | `Esc` | Üstteki duraklat butonu |
 | Bütün katın haritası | `M` | Küçük haritaya dokun |
 | Sesi kapat ya da aç | `N` | Üstteki ses butonu |
+| Yakınlaş, uzaklaş | Tekerlek | İki parmakla kıstır |
+| Sağa sola bak | Orta tuşu basılı tutup sürükle. Bırakınca bakış yerine döner | İki parmağı yana kaydır. Bırakınca bakış yerine döner |
 
 Kaçın gittiğin yöne atılır. Durduğunda yakındaki düşmanlardan uzağa atılır. Atılırken kısa bir an hasar almazsın.
 
@@ -109,6 +111,14 @@ Ustalık karakterine aittir. Ölünce eşyan gider, ustalığın kalır: **Tekra
 ### Karakterler
 
 Menüdeki **Karakterler**'den istediğin kadar karakter açarsın. Her birinin adı, ustalığı, süren koşusu ve elle kayıtları ayrıdır: birini yarıda bırakıp öbürüyle devam edebilirsin. Adını oradan sonradan da değiştirirsin.
+
+Yeni karakter açarken üçünden birini seçersin. Dövüşleri aynıdır; fark görünüşte ve niye indiklerinde durur.
+
+| Kim | Niye iniyor |
+|---|---|
+| **Şövalye** | Kardeşini arıyor |
+| **Terzi** | Kefenleri kendi dikmiş. Düşmanların üstünde kendi dikişini görüyor |
+| **Tabutçu** | Sırtındaki tabut boş. İçindekini geri getirecek |
 
 ### Düşmanlar
 

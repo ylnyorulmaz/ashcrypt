@@ -17,7 +17,9 @@ var BALANCE = {
   },
   // Oynanan karakterler. ad: sınıfın adı, desc: seçim ekranındaki cümle
   heroes: {
-    knight: { name: 'Şövalye', desc: 'Dengeli. Kalkanı var, her silahı taşır.' }
+    knight: { name: 'Şövalye', desc: 'Kardeşini arıyor. Kalkanı var, her silahı taşır.', enter: 'Kardeşini arıyorsun.' },
+    tailor: { name: 'Terzi', desc: 'Kefenleri kendi dikmiş. Düşmanların üstünde kendi dikişini görüyor.', enter: 'Kefenleri sen diktin. Dikişini tanıyorsun.' },
+    coffin: { name: 'Tabutçu', desc: 'Sırtındaki tabut boş. İçindekini geri getirecek.', enter: 'Sırtındaki tabut boş.' }
   },
   /* Kat planı: her satır bir kat.
      count: oda başına en az ve en çok düşman. İlk oda hep en azdan başlar.

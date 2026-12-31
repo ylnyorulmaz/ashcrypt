@@ -70,7 +70,7 @@ function buildTitleScene() {
   for (z = 5; z < 15; z++) for (x = 6; x < 16; x++) g[z * size + x] = 1; for (z = 15; z < 21; z++) { g[z * size + 9] = g[z * size + 10] = 1; } for (z = 8; z < 10; z++) for (x = 16; x < 20; x++) g[z * size + x] = 1;
   for (z = 1; z < size - 1; z++) for (x = 1; x < size - 1; x++) if (!g[z * size + x]) { var t = false; for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) if (g[(z + a) * size + x + b] === 1) t = true; if (t) g[z * size + x] = 2; }
   buildFloorArt({ size: size, grid: g, rooms: rooms });
-  player.x = 22.8; player.z = 22.4; player.rotY = 0.95; player.hp = player.maxHp = 100; if (!player.mesh) player.mesh = buildHeroMesh(); resetHeroLook(); player.mesh.position.set(player.x, 0, player.z); player.mesh.rotation.y = player.rotY; worldGroup.add(player.mesh); updateHeroWeaponMesh();
+  player.x = 22.8; player.z = 22.4; player.rotY = 0.95; player.hp = player.maxHp = 100; ensureHeroMesh(); resetHeroLook(); player.mesh.position.set(player.x, 0, player.z); player.mesh.rotation.y = player.rotY; worldGroup.add(player.mesh); updateHeroWeaponMesh();
   [[15, 13], [27.5, 13], [15, 25.5]].forEach(function (c, i) { var p = buildPillar(i === 2); p.position.set(c[0], 0, c[1]); worldGroup.add(p); state.pillars.push({ x: c[0], z: c[1], mesh: p }); });
   [[13, 20], [13.4, 21.6], [25, 11.6], [20, 27.6]].forEach(function (c) { var m = buildBarrelMesh(c[0], c[1]); m.position.set(c[0], 0, c[1]); worldGroup.add(m); state.barrels.push({ x: c[0], z: c[1], hp: 1, mesh: m }); });
   var bm = buildEnemyMesh('crypt_warden'); bm.position.set(19.3, 0, 18.9); bm.rotation.y = 0.80; worldGroup.add(bm); state.enemies.push({ type: 'crypt_warden', isBoss: true, x: 19.3, z: 18.9, hp: 1, burnTimer: 0, mesh: bm });

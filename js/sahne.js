@@ -15,6 +15,36 @@ var scene = new THREE.Scene();
 var camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 120);
 var CAM_OFFSET = new THREE.Vector3(16, 19, 16);
 var POST = null;
+// Koşu kamerası: zoom kalır, yatay bakış bırakılınca 0'a döner. Kapak sahnesi bunları kullanmaz.
+var CAM_ZOOM_MIN = 0.88, CAM_ZOOM_MAX = 1.22, CAM_YAW_MAX = 0.384; // yaklaşık ±22 derece
+var camYaw = 0, camZoom = 1, camLookHeld = false;
+function setCamZoom(z) {
+  camZoom = Math.max(CAM_ZOOM_MIN, Math.min(CAM_ZOOM_MAX, z));
+  if (state.phase === 'playing' && camera.zoom !== camZoom) { camera.zoom = camZoom; camera.updateProjectionMatrix(); }
+}
+function nudgeCamYaw(d) { camYaw = Math.max(-CAM_YAW_MAX, Math.min(CAM_YAW_MAX, camYaw + d)); }
+function releaseCamLook() { camLookHeld = false; }
+function resetPlayCam() {
+  camYaw = 0; camZoom = 1; camLookHeld = false;
+  if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
+}
+function stepCamLook(dt) {
+  if (camLookHeld) return;
+  if (Math.abs(camYaw) < 0.001) { camYaw = 0; return; }
+  camYaw += (0 - camYaw) * Math.min(1, dt * 7);
+}
+// yaw 0 iken ekran sağı (+1, -1), ekran aşağısı (+1, +1). Bakış açısı ikisini birlikte çevirir.
+function camScreenAxes() {
+  var c = Math.cos(camYaw), s = Math.sin(camYaw), k = 0.7071;
+  return { rx: (c + s) * k, rz: (-c + s) * k, dx: (c - s) * k, dz: (c + s) * k };
+}
+function placePlayCamera(sx, sz) {
+  var c = Math.cos(camYaw), s = Math.sin(camYaw);
+  var ox = CAM_OFFSET.x * c - CAM_OFFSET.z * s, oz = CAM_OFFSET.x * s + CAM_OFFSET.z * c;
+  camera.position.set(player.x + ox + sx, CAM_OFFSET.y, player.z + oz + sz);
+  camera.lookAt(player.x + sx, 0.5, player.z + sz);
+  if (camera.zoom !== camZoom) { camera.zoom = camZoom; camera.updateProjectionMatrix(); }
+}
 
 /* Görüntü kalitesi. Çözünürlük, çizilen milyon piksel bütçesiyle ölçülür; "Otomatik" kare süresine bakıp basamak çıkar ya da iner. */
 var GFX = { mode: depo.getItem('ashcrypt_gfx') || 'auto', level: 2, i: 4, cap: 7, n: 0, sum: 0, good: 0, scale: 1 };
