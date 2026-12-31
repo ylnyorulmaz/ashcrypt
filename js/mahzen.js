@@ -296,7 +296,7 @@ function buildFloorArt(d) {
       if (rnd() < 0.62) { var u = (rnd() - 0.5) * 1.2, p = toW(u, 0, 0.12 + rnd() * 0.1); ashMound(C, p.x, p.z, 1.2 + rnd() * 1.4, 0.75 + rnd() * 0.5, 0.14 + rnd() * 0.26, ry, rnd); }
       if (rnd() < 0.2) { p = toW((rnd() - 0.5) * 1.4, 0, 0.4); rubble(C, p.x, p.z, 3, rnd, 0.3); }
       if (rnd() < (th === 'ossuary' ? 0.4 : 0.12)) { p = toW((rnd() - 0.5), 0, 0.42); bones(C, p.x, p.z, rnd); }
-      if (rnd() < (th === 'hall' ? 0.035 : th === 'throne' ? 0 : 0.05)) { for (i = 0; i < 4; i++) { p = toW((rnd() - 0.5) * 0.9, 0, 0.28 + rnd() * 0.24); candle(C, p.x, p.z, 0.12 + rnd() * 0.3, fl, 0, p.x, p.z); } lights.push(light(toW(0, 0, 0.7), 3.4, 0.5, 0)); }
+      if (rnd() < (th === 'hall' ? 0.035 : th === 'throne' ? 0 : 0.05)) { var hx = 0, hz = 0; for (i = 0; i < 4; i++) { p = toW((rnd() - 0.5) * 0.9, 0, 0.28 + rnd() * 0.24); candle(C, p.x, p.z, 0.12 + rnd() * 0.3, fl, 0, p.x, p.z); hx += p.x; hz += p.z; } lights.push(light(toW(0, 0, 0.7), 3.4, 0.5, 0)); if (roomOf[k] > 0) state.hearths.push({ x: hx / 4, z: hz / 4, r: 1.35 }); }
       // tepe taşları
       if (H === WALL_TALL && rnd() < 0.4) { p = toW((rnd() - 0.5) * 1.2, 0, -0.25); C.add(chip(0.5 + rnd() * 0.5, 0.18 + rnd() * 0.2, 0.42, 0.07, rnd, 0.04), PAL.stoneDk, mat4(p.x, H - 0.02, p.z, 0, ry + (rnd() - 0.5) * 0.2, 0), {}); }
     });

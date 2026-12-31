@@ -37,6 +37,7 @@ var state = {
   tools: [], // yerde duran şamdanlar
   traps: [], // tuzak odalar (tuzak.js)
   shrines: [],
+  hearths: [], // yer mumlarının yaktığı küçük alan
   caches: [], // nişlerdeki iksir ve altın
   stairs: null,
   enemies: [],

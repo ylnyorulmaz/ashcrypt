@@ -72,7 +72,8 @@ Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin iç
 
 - **Ölü sarmaşık:** kuru, dikenli, kemik rengi kollar. Uçları hep hafif kıpırdar, tuttuğunda bacağa dolanır. Canlı yeşil yoktur.
 - **Kara çamur:** feneri yakalayan ıslak bir kıyı, içeri doğru süzülen halkalar, ara sıra bir kabarcık. Ortadaki gidere döner.
-- İkisi de can almaya başlarken damar damar kızarır. Bu, bütün tehlike işaretleriyle aynı dildir.
+- **Köz yatağı:** yerde sönük bir kül lekesi, üstünde birkaç küçük alev. Mum kümesi de aynı dilden yanar.
+- Hepsi can almaya başlarken kızarır. Bu, bütün tehlike işaretleriyle aynı dildir.
 
 ## Ses
 

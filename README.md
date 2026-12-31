@@ -44,14 +44,14 @@ Her katta merdiveni tutanı bul ve yen: üst katlarda iri bir **bekçi**, en alt
 
 3 dakika ve 7 dakika aynı katları, aynı zorlukla oynar. Süre yalnız sayaçtır: dolunca oyun durur, devam edersen aynı yerden sürer. Duraklatınca sayaç da durur. Eski Hızlı kayıtlar kendi 2 katını korur.
 
-Derine indikçe düşman sayısı, çeşidi ve gücü birlikte artar. İlk kat öğreticidir. Her katın ilk odaları sakindir ve yeni bir tür ilk kez orada, tek başına çıkar.
+Derine indikçe düşman sayısı, çeşidi ve gücü birlikte artar. İlk kat öğreticidir ama karşılaşmayı aratmaz: koridorlarda da düşman çıkar. Yakın odalar daha tenha, bekçiye yaklaştıkça odalar daha kalabalık ve daha çeşitli olur. Yeni bir tür ilk kez tek başına çıkar.
 
 | Standart | Oda başına | Yeni gelen | Merdiveni tutan | Can | Hasar |
 |---|---|---|---|---|---|
-| 1. kat | 2-4 | Savrulan, Kefenli | Kefenli Bekçi | %80 | %75 |
-| 2. kat | 3-4 | Kör Okçu, Sürünen, tuzak odalar | Kör Okçu Bekçi | %110 | %100 |
-| 3. kat | 4-5 | Şişkin, Kapak Taşıyan, seçkinler, pusu | Kapak Taşıyan Bekçi | %140 | %112 |
-| 4. kat | 4-6 | Ağıtçı | Mahzen Gardiyanı | %180 | %145 |
+| 1. kat | 3-5 | Savrulan, Kefenli | Kefenli Bekçi | %80 | %75 |
+| 2. kat | 4-6 | Kör Okçu, Sürünen, tuzak odalar | Kör Okçu Bekçi | %110 | %100 |
+| 3. kat | 5-7 | Şişkin, Kapak Taşıyan, seçkinler, pusu | Kapak Taşıyan Bekçi | %140 | %112 |
+| 4. kat | 5-8 | Ağıtçı | Mahzen Gardiyanı | %180 | %145 |
 
 - **Sonsuz:** dört katla başlar, sonra her katta can 28, hasar 18 puan artar ve odalar yavaşça kalabalıklaşır (en çok 9), seçkinler sıklaşır. Gardiyan dört katta bir çıkar.
 
@@ -148,12 +148,14 @@ Her saldırı vurmadan önce haber verir: beden gerilir, gözler kızarır, yerd
 
 ### Tuzak odalar
 
-2. kattan sonra bazı odaların kendisi düşmandır. İkisi de fenerde kıpırdar, basmadan önce görünür. Yavaşlatır ama kilitlemez, zarar başlamadan önce yer kızarır. Her odadan basmadan da geçilir. Düşmanlar da takılır ve can kaybeder.
+Bazı yerlerin kendisi tehlikedir. Fenerde görünürler, zarar başlamadan önce yer kızarır. Düşmanı üstüne çekip canını kırabilir, sonra işi sen bitirirsin.
 
 | Tuzak | Nerede | Ne yapar | Ne yapmalı |
 |---|---|---|---|
-| **Ölü sarmaşık** | Mezar odası | Ayağına dolanır, 1 saniye sonra sıkar | İki kez vur ya da Kaçın. Kürek, şamdan, fıçı ve özel yetenekler tek seferde söker |
-| **Kara çamur** | Yıkama odası | 1,5 saniye sonra can alır ve ortadaki gidere çeker | Kıyıya yürü ya da Kaçın. Düşmanı içine çek |
+| **Yer mumu** | Duvar dibi, ilk kattan | Üstünde duranı hafif yakar | Alevin içinden geçme, düşmanı üstüne sür |
+| **Köz yatağı** | Kül, kemik ve mezar odası | Belli bir alanda sana ve ölülere hafif hasar verir | Kenardan dolaş, kovalayanı içine çek |
+| **Ölü sarmaşık** | Mezar odası, 2. kattan | Ayağına dolanır, 1 saniye sonra sıkar | İki kez vur ya da Kaçın. Kürek, şamdan, fıçı ve özel yetenekler tek seferde söker |
+| **Kara çamur** | Yıkama odası, 2. kattan | 1,5 saniye sonra can alır ve ortadaki gidere çeker | Kıyıya yürü ya da Kaçın. Düşmanı içine çek |
 
 Bir yere tıklayınca kahraman tuzağın çevresinden dolaşır. Çamurun içine tıklarsan basar, sarmaşığa tıklarsan gidip keser.
 
@@ -164,7 +166,7 @@ Bir yere tıklayınca kahraman tuzağın çevresinden dolaşır. Çamurun içine
 - **Yer:** üç silah yeri (kürek ile balta aynı yeri paylaşır), bir de yüzük. Yenisini kuşanınca eskisi kaybolur.
 - **İksir:** üç tane ile başlarsın, her biri en yüksek canının %45'ini doldurur. Küp ve fıçılardan da çıkar.
 - **Altın:** şimdilik yalnız birikir, harcanacak yeri yok ve skora girmez. Bazı oda köşelerinde de altın ya da iksir durur; yaklaşınca alınır.
-- **Kat içi:** başlangıca yakın odalar daha seyrek, bekçiye yakın odalar daha kalabalık ve biraz daha dayanıklıdır. Temizlenen oda yeniden dolmaz.
+- **Kat içi:** başlangıca yakın odalar daha tenha, bekçiye yakın odalar daha kalabalık, daha çeşitli ve biraz daha dayanıklıdır. Koridorlarda da karşılaşma olur. Temizlenen oda yeniden dolmaz.
 
 ### Sunaklar
 

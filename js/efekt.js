@@ -181,5 +181,6 @@ ART.frame = function (dt, torchRadius) {
   if (state.stairs) for (j = 0; j < 4; j++) { f = state.stairs.mesh.userData.flames[j]; lv.push({ x: state.stairs.x + f.x, y: f.y, z: state.stairs.z + f.z, s: f.s, c: 1, id: j * 0.23 + 0.1 }); }
   for (i = 0; i < state.enemies.length; i++) { var e = state.enemies[i]; if (e.burnTimer > 0 && e.mesh.visible) lv.push({ x: e.x, y: 0.9, z: e.z, s: 1.1, c: 0, id: 0.4 + i * 0.07 }); }
   for (i = 0; i < state.hazards.length; i++) { var h = state.hazards[i]; for (j = 0; j < 5; j++) lv.push({ x: h.x + Math.cos(j * 1.257 + i) * 0.62, y: 0.02, z: h.z + Math.sin(j * 1.257 + i) * 0.62, s: 0.72 * Math.min(1, h.life * 2), c: 0, id: j * 0.17 + 0.05 }); }
+  for (i = 0; i < state.traps.length; i++) { var em = state.traps[i]; if (em.kind === 'ember') for (j = 0; j < 4; j++) lv.push({ x: em.x + Math.cos(j * 1.57 + i) * em.r * 0.35, y: 0.03, z: em.z + Math.sin(j * 1.57 + i) * em.r * 0.35, s: 0.34, c: 0, id: j * 0.19 + 0.08 }); }
   flames.flush(); FX.update(dt);
 };
