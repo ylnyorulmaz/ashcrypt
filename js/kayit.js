@@ -14,7 +14,7 @@ var SLOT_RE = /^([ha]):(\w+)$|^(m):(\w+):(\w+)$/, OLD_SLOTS = ['auto', 'k1', 'k2
 var MODE_NAME = { quick: '3 dakika', standard: '7 dakika', endless: 'Sonsuz İniş' };
 // Kayda girmeyenler. Gerisi (ileride eklenecek düz alanlar da) kendiliğinden girer ve geri gelir
 var RUN_SKIP = ['phase', 'hero', 'hitStop', 'shakeMag', 'bestScore', 'grid', 'gridSize', 'explored', 'rooms', 'chunks', 'pillars', 'barrels', 'tools', 'shrines', 'traps', 'stairs', 'enemies', 'boss', 'projectiles', 'loots', 'caches', 'hazards', 'curseBlasts', 'risers', 'ambush', 'plan', 'nearbyInteract', 'moveTarget'];
-var PLAYER_SKIP = ['maxHp', 'dashTimer', 'whirlwindTimer', 'whirlwindTick', 'swingAnim', 'invuln'];
+var PLAYER_SKIP = ['maxHp', 'dashTimer', 'whirlwindTimer', 'whirlwindTick', 'swingAnim', 'invuln', 'nock'];
 var ENEMY_SKIP = ['mesh', 'act', 'dead', 'bad', 'mired', 'hop', 'way', 'pathT', 'fuseMark', 'raised'];
 
 // Karakterle birlikte yaşayan, koşudan ayrı bilgi. Seviye ya da ustalık gelirse yeri burası

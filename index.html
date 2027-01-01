@@ -18,8 +18,8 @@
   import * as THREE from 'three';
   window.THREE = THREE;
 </script>
-<link rel="stylesheet" href="css/yerlesim.css?v=15">
-<link rel="stylesheet" href="css/zifir.css?v=15">
+<link rel="stylesheet" href="css/yerlesim.css?v=19">
+<link rel="stylesheet" href="css/zifir.css?v=19">
 </head>
 <body>
 <!-- Simge takımı: tek renk + kesikler -->
@@ -36,6 +36,8 @@
   <symbol id="i-bowl" viewBox="0 0 48 48"><path d="M5 20h38c0 10-7 16-15 17v4h7v4H13v-4h7v-4C12 36 5 30 5 20z"/><path d="M24 3c6 6 6 11 0 14-6-3-6-8 0-14z"/></symbol>
   <symbol id="i-steps" viewBox="0 0 48 48"><path d="M4 8h40v6H4zM9 18h30v6H9zM14 28h20v6H14zM19 38h10v6H19z"/></symbol>
   <symbol id="i-staff" viewBox="0 0 48 48"><path d="M8 45 5 42 24 21l4 4z"/><path d="M27 26c-6-5-6-14 0-19-1 9 5 15 14 14-5 6-10 8-14 5z"/><path d="m35 4 5 6-3 8-6-3-1-6z"/><path class="cut" d="M35 8v7M12 37l3 3"/></symbol>
+  <symbol id="i-bow" viewBox="0 0 48 48"><path d="M16 4c14 6 18 16 16 28-2 8-8 12-16 12 10-4 14-12 14-20S26 10 16 4z"/><path d="M14 6c-2 12-2 24 0 36"/><path class="cut" d="M16 24h22M34 20l6 4-6 4"/></symbol>
+  <symbol id="i-crossbow" viewBox="0 0 48 48"><path d="M6 22h28l4 4-4 4H6z"/><path d="M18 8c8 4 12 10 12 18s-4 14-12 18c6-6 8-12 8-18s-2-12-8-18z"/><path d="M30 20h12v4H30z"/><path class="cut" d="M10 26h16M36 18v12"/></symbol>
   <symbol id="i-bash" viewBox="0 0 48 48"><path d="M24 4 41 9c1 15-3 28-17 35C10 37 6 24 7 9z"/><path class="cut" d="M26 9l-4 9 6 5-7 8 4 8M22 18l-8-2M28 23l7 3"/></symbol>
   <symbol id="i-whirl" viewBox="0 0 48 48"><path d="M24 3c13 0 21 9 21 20-3-8-10-13-18-12 9 2 14 9 12 18-2 10-12 15-21 13 9-1 14-7 13-14-2 5-7 8-12 6C11 32 9 22 15 16 6 19 3 28 6 36-1 24 5 3 24 3z"/><path class="cut" d="M24 19a5 5 0 1 0 5 5"/></symbol>
   <symbol id="i-flame" viewBox="0 0 48 48"><path d="M25 2c3 9 14 14 14 27 0 9-7 16-15 16S9 38 9 29c0-7 4-10 6-16 3 3 4 5 4 9 5-5 7-11 6-20z"/><path class="cut" d="M25 24c1 6 6 7 6 12 0 4-3 6-7 6s-7-3-7-7 3-5 4-8c2 2 3 2 4-3z"/></symbol>
@@ -128,6 +130,7 @@
         <button class="w-tab active" data-slot="0" aria-label="Kılıç"><svg class="ico"><use href="#i-sword"/></svg><span>Kılıç</span><i class="key">1</i></button>
         <button class="w-tab" data-slot="1" aria-label="Balta"><svg class="ico"><use href="#i-axe"/></svg><span>Balta</span><i class="key">2</i></button>
         <button class="w-tab" data-slot="2" aria-label="Asa"><svg class="ico"><use href="#i-staff"/></svg><span>Asa</span><i class="key">3</i></button>
+        <button class="w-tab" data-slot="3" aria-label="Yay"><svg class="ico"><use href="#i-bow"/></svg><span>Yay</span><i class="key">4</i></button>
       </div>
     </div>
 
@@ -324,28 +327,28 @@
 </div>
 
 <!-- Sıra önemlidir: dosyalar aynı genel alanı paylaşır, sonraki öncekini kullanır. Yayına giren her değişiklikte v sayısını artır. -->
-<script defer src="js/hata.js?v=15"></script>
-<script defer src="js/depo.js?v=15"></script>
-<script defer src="js/denge.js?v=15"></script>
-<script defer src="js/ses.js?v=15"></script>
-<script defer src="js/sahne.js?v=15"></script>
-<script defer src="js/durum.js?v=15"></script>
-<script defer src="js/sanat.js?v=15"></script>
-<script defer src="js/mahzen.js?v=15"></script>
-<script defer src="js/karakter.js?v=15"></script>
-<script defer src="js/efekt.js?v=15"></script>
-<script defer src="js/kopru.js?v=15"></script>
-<script defer src="js/harita.js?v=15"></script>
-<script defer src="js/kat.js?v=15"></script>
-<script defer src="js/dusman.js?v=15"></script>
-<script defer src="js/dovus.js?v=15"></script>
-<script defer src="js/alet.js?v=15"></script>
-<script defer src="js/tuzak.js?v=15"></script>
-<script defer src="js/arayuz.js?v=15"></script>
-<script defer src="js/girdi.js?v=15"></script>
-<script defer src="js/akis.js?v=15"></script>
-<script defer src="js/plan.js?v=15"></script>
-<script defer src="js/dongu.js?v=15"></script>
-<script defer src="js/kayit.js?v=15"></script>
+<script defer src="js/hata.js?v=19"></script>
+<script defer src="js/depo.js?v=19"></script>
+<script defer src="js/denge.js?v=19"></script>
+<script defer src="js/ses.js?v=19"></script>
+<script defer src="js/sahne.js?v=19"></script>
+<script defer src="js/durum.js?v=19"></script>
+<script defer src="js/sanat.js?v=19"></script>
+<script defer src="js/mahzen.js?v=19"></script>
+<script defer src="js/karakter.js?v=19"></script>
+<script defer src="js/efekt.js?v=19"></script>
+<script defer src="js/kopru.js?v=19"></script>
+<script defer src="js/harita.js?v=19"></script>
+<script defer src="js/kat.js?v=19"></script>
+<script defer src="js/dusman.js?v=19"></script>
+<script defer src="js/dovus.js?v=19"></script>
+<script defer src="js/alet.js?v=19"></script>
+<script defer src="js/tuzak.js?v=19"></script>
+<script defer src="js/arayuz.js?v=19"></script>
+<script defer src="js/girdi.js?v=19"></script>
+<script defer src="js/akis.js?v=19"></script>
+<script defer src="js/plan.js?v=19"></script>
+<script defer src="js/dongu.js?v=19"></script>
+<script defer src="js/kayit.js?v=19"></script>
 </body>
 </html>

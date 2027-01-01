@@ -63,6 +63,7 @@ Sunak, diz çökmüş bir kefenlidir; başının üstünde tuttuğu kâsenin iç
 - **Ağıtçı:** baştan ayağa örtülü, elleri yüzünde. Ağlarken başı geri düşer, kolları açılır.
 - **Seçkin:** aynı beden, biraz iri; içinden köz dökülür ve çevresini turuncu aydınlatır. Köz burada tehlike demektir.
 - **Gürz ve Teber:** gürz kısa saplı; başı dilimli demir, elde ve yerde ayrı okunur. Teber uzun saplı: balta ağzı, saplama ucu, kanca. İkisi de ciddi durur.
+- **Yay ve arbalet:** yay koyu ağaç, kemik uç, gergin kiriş. Arbalet kısa gövde, enine yay, rayında cıvata. Elde değilken ikisi de sırtta asılıdır; yanında ok ya da cıvata dolu bir sadak durur. Oyuncunun oku köz gibi yanmaz. Kör Okçu'nun oku yanar, çünkü o tehlikedir.
 - **Niş ganimeti:** boş gömü nişinin yanında küçük bir iksir ya da birkaç altın. Süs değil, alınacak şey.
 - **Mezarcı küreği, şamdan, fıçı:** kahramanın çaresizliği. Şaka eşyanın ne olduğundadır, görüntüsünde değil: ağzı toprakla körelmiş kürek, eğri demir şamdan, omuzdan yüksekte tahta fıçı. Çizim hep ciddi kalır.
 - **Bekçi:** gardiyanın olmadığı katlarda merdiveni tutan iri Kefenli, Okçu ya da Kapak Taşıyan. Aynı beden, daha büyük; onu odası ve anahtar sesi ele verir.

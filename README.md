@@ -67,7 +67,7 @@ Ganimet de her katta %18 güçlenir.
 | Kaçın | `Boşluk` | **KAÇIN** |
 | Özel yetenek | Sağ tık ya da `Shift` | Büyük buton |
 | İksir | `Q` | **İKSİR** |
-| Silah değiştir | `1` `2` `3` | Silah sekmeleri |
+| Silah değiştir | `1` `2` `3` `4` | Silah sekmeleri |
 | Kuşan, kaldır, sunağı kullan, merdivenden in | `E` | Karttaki ilk buton |
 | Elindeki şamdanı ya da fıçıyı bırak | Sağ tık ya da `Shift` | **BIRAK** (büyük buton) |
 | Yerdeki eşyayı altına çevir | `F` | **ALTIN YAP** |
@@ -85,7 +85,7 @@ Sağ üstteki küçük harita yakın çevreni, gördüğün düşmanları ve ken
 
 ### Silahlar
 
-İlk üçü baştan sende, istediğin an geçersin. Küreği ilk odada yerde bulursun, baltanın yerini alır. Gürz kılıcın yerini, Teber baltanın yerini paylaşır; yerde bulununca o yerdeki silahın yerine geçer.
+İlk dördü baştan sende, istediğin an geçersin. Yay sırtında asılı durur, `4` ile ele alırsın. Küreği ilk odada yerde bulursun, baltanın yerini alır. Gürz kılıcın yerini, Teber baltanın yerini, Kaburga Arbaleti yayın yerini paylaşır; yerde bulununca o yerdeki silahın yerine geçer.
 
 Vuruşların yirmide biri kritiktir: hasar artar, ekran kısa titrer. Yirmide biri ıskadır: vuruş boşa gider, kısa süre yeniden vuramazsın ve o sırada daha çok hasar alırsın.
 
@@ -97,6 +97,8 @@ Vuruşların yirmide biri kritiktir: hasar artar, ekran kısa titrer. Yirmide bi
 | Mezarcı Küreği | 25-33 | 0,95 | 2,6 | **Göm:** önündekileri ezer ve sersemletir, canı %30'un altına ineni toprağa gömer (5 sn) |
 | Gürz | 18-24 | 1,15 | 2,2 | **İn:** yere iner, yakındakileri sersemletir (5 sn) |
 | Teber | 20-28 | 1,05 | 3,15 | **Çek:** öndekini kendine çeker ve keser (5,2 sn) |
+| Mezar Yayı | 12-16 | 1,42 | 10,6 | **Üç ok:** yelpaze gibi üç ok atar (5,2 sn) |
+| Kaburga Arbaleti | 22-28 | 0,78 | 9,4 | **Del:** cıvata sıradaki ölülerden geçer (5,6 sn) |
 
 Parantezdeki süre, yeteneğin yeniden dolma süresidir. Gardiyan sersemlemez. Kürek Kefenliye %35 fazla vurur ve her vuruşta savurur. Bekçi ve gardiyan gömülmez, gömülen Şişkin patlamaz.
 
@@ -109,7 +111,7 @@ Parantezdeki süre, yeteneğin yeniden dolma süresidir. Gardiyan sersemlemez. K
 
 ### Ustalık
 
-Neyi kullanırsan onda gelişirsin: kılıç, balta, kürek, asa, şamdan ve fıçı ayrı sayılır. Beş kademe var (Eli yatkın, Kalfa, Usta, Azılı, Efsane), her biri o şeyle verdiğin hasarı %3 artırır. Kademelerin duraklat ve bitiş ekranında yazar.
+Neyi kullanırsan onda gelişirsin: kılıç, balta, kürek, asa, yay, arbalet, şamdan ve fıçı ayrı sayılır. Beş kademe var (Eli yatkın, Kalfa, Usta, Azılı, Efsane), her biri o şeyle verdiğin hasarı %3 artırır. Kademelerin duraklat ve bitiş ekranında yazar.
 
 Ustalık karakterine aittir. Ölünce eşyan gider, ustalığın kalır: **Tekrar Oyna** aynı karakterle başlar. Sıfırdan başlamak için yeni bir karakter aç.
 
@@ -163,7 +165,7 @@ Bir yere tıklayınca kahraman tuzağın çevresinden dolaşır. Çamurun içine
 
 - **Nadirlik:** beyaz, mavi (bir ek özellik) ve sarı (iki ek özellik ve bir benzersiz güç). Bekçi ve gardiyan her zaman sarı eşya düşürür.
 - **Benzersiz güçler:** vuruşta can çalma, atılınca alev izi bırakma, kritik vuruşta sıçrayan kıvılcım, ölen düşmandan saçılan kemik.
-- **Yer:** üç silah yeri (kürek ile balta aynı yeri paylaşır), bir de yüzük. Yenisini kuşanınca eskisi kaybolur.
+- **Yer:** dört silah yeri (kürek ile balta, arbalet ile yay aynı yeri paylaşır), bir de yüzük. Yenisini kuşanınca eskisi kaybolur.
 - **İksir:** üç tane ile başlarsın, her biri en yüksek canının %45'ini doldurur. Küp ve fıçılardan da çıkar.
 - **Altın:** şimdilik yalnız birikir, harcanacak yeri yok ve skora girmez. Bazı oda köşelerinde de altın ya da iksir durur; yaklaşınca alınır.
 - **Kat içi:** başlangıca yakın odalar daha tenha, bekçiye yakın odalar daha kalabalık, daha çeşitli ve biraz daha dayanıklıdır. Koridorlarda da karşılaşma olur. Temizlenen oda yeniden dolmaz.

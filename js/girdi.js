@@ -30,7 +30,7 @@ function paintControls(touch) {
   document.body.classList.toggle('touch', touch);
   var html = touch
     ? '<b>Sol tarafa dokun ve sürükle, yürürsün</b><br/><span class="more">Yakındaki düşmana kendiliğinden vurursun.<br/>İki parmakla yaklaştır, yana kaydırınca bakış döner.<br/>Küçük haritaya dokun, bütün kat açılır.<br/></span>Sağdaki butonlar: silah, İksir, Kaçın, özel yetenek'
-    : '<b>WASD</b> ile ya da <b>yere tıklayarak</b> yürü<br/><b>Düşmana tıkla</b>, vur. WASD ile yaklaşınca kendiliğinden vurursun<br/><b>Tekerlek</b> yaklaştırır · <b>Orta tuş</b> basılıyken bakış döner<br/><b>Boşluk</b> kaçın · <b>Sağ tık</b> özel yetenek · <b>Q</b> iksir · <b>1 2 3</b> silah · <b>E</b> al · <b>M</b> harita';
+    : '<b>WASD</b> ile ya da <b>yere tıklayarak</b> yürü<br/><b>Düşmana tıkla</b>, vur. WASD ile yaklaşınca kendiliğinden vurursun<br/><b>Tekerlek</b> yaklaştırır · <b>Orta tuş</b> basılıyken bakış döner<br/><b>Boşluk</b> kaçın · <b>Sağ tık</b> özel yetenek · <b>Q</b> iksir · <b>1 2 3 4</b> silah · <b>E</b> al · <b>M</b> harita';
   document.querySelectorAll('.controls-hint').forEach(function (h) { h.innerHTML = html; });
 }
 paintControls(control === 'touch');
@@ -251,6 +251,7 @@ window.addEventListener('keydown', function (e) {
   if (e.code === 'Digit1') switchWeapon(0);
   if (e.code === 'Digit2') switchWeapon(1);
   if (e.code === 'Digit3') switchWeapon(2);
+  if (e.code === 'Digit4') switchWeapon(3);
   if (e.code === 'Space') { e.preventDefault(); performDash(); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') performSpecial();
   if (e.code === 'KeyQ') usePotion();
