@@ -51,7 +51,7 @@ var GFX = { mode: depo.getItem('ashcrypt_gfx') || 'auto', level: 2, i: 4, cap: 7
 var GFX_LABEL = { auto: 'Otomatik', high: 'Yüksek', medium: 'Orta', low: 'Düşük' }, GFX_MP = [0.35, 0.55, 0.8, 1.15, 1.6, 2.3, 3.3, 5.2];
 function gfxScale() {
   var d = window.devicePixelRatio || 1, mp = GFX.mode === 'high' ? 5.2 : GFX.mode === 'medium' ? 1.9 : GFX.mode === 'low' ? 0.5 : GFX_MP[GFX.i];
-  var s = Math.sqrt(mp * 1e6 / (window.innerWidth * window.innerHeight)); return GFX.scale = Math.max(0.6, Math.min(d < 1.5 ? d * 1.6 : Math.min(d, 3), s));
+  var s = Math.sqrt(mp * 1e6 / (window.innerWidth * window.innerHeight)); return GFX.scale = Math.max(0.6, Math.min(1.5, d < 1.5 ? d * 1.6 : d, s));
 }
 function applyGfx(mode) {
   GFX.mode = GFX_LABEL[mode] ? mode : 'auto'; GFX.n = GFX.sum = GFX.good = 0; GFX.cap = 7; GFX.i = ('ontouchstart' in window) ? 2 : 6;

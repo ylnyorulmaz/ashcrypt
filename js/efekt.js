@@ -149,12 +149,26 @@ function beamMat(hex, k) {
 function glyphMat(hex) {
   return glyphMats[hex] || (glyphMats[hex] = overlayBlend(new THREE.ShaderMaterial({ uniforms: { uT: U.uT, c: { value: new THREE.Color(hex) } }, vertexShader: 'varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform vec3 c; uniform float uT; void main(){ float r=length(v), a=atan(v.y,v.x); float br=.45+.55*smoothstep(-.35,.25,sin(a*5.+1.)+sin(a*11.)*.6); float o=(1.-smoothstep(.0,.035,abs(r-.62-.012*sin(a*7.))))*.62*br+smoothstep(.66,.0,r)*.20*(.8+.2*sin(uT*2.)); gl_FragColor=vec4(c*o,o*.6); }' })));
 }
+var glowTex = (function () {
+  var c = document.createElement('canvas'), g, grd; c.width = c.height = 64; g = c.getContext('2d');
+  grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,0.9)'); grd.addColorStop(0.28, 'rgba(255,255,255,0.32)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+  var t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t;
+})();
+var glowMats = {};
+function glowSprite(hex, scale, opacity) {
+  var key = hex + ':' + opacity, m = glowMats[key] || (glowMats[key] = new THREE.SpriteMaterial({ map: glowTex, color: hex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: opacity }));
+  var s = new THREE.Sprite(m); s.scale.setScalar(scale); s.renderOrder = 6; return s;
+}
+var lanternGlow = null;
 function buildLootMesh(item, hex) {
   var g = new THREE.Group(), inner = new THREE.Group(), rare = item.rarity === 'rare', m = rare || item.rarity === 'magic' ? 1 : 0.6;
   var it = new THREE.Mesh(item.slot === 'weapon' ? weaponGeo(item.weaponSlot, item.rarity, item.kind) : geo('ring_' + item.rarity, function (S) { S.add(new THREE.TorusGeometry(0.26, 0.055, 6, 14), PAL.gold, null, { k: 1 }); S.add(new THREE.OctahedronGeometry(0.15, 0), hex, mat4(0, 0.33, 0, 0, 0, 0, 1, 1.15, 1), { e: 0.7, k: 4 }); }), glowMat);
   if (item.slot === 'weapon') { var bowish = item.kind === 'bow' || item.kind === 'crossbow'; it.scale.setScalar(item.kind === 'mace' ? 1.18 : bowish ? 0.72 : 0.85); it.position.y = bowish ? -0.05 : -0.35; it.rotation.z = item.kind === 'mace' ? 0.08 : bowish ? 0.15 : 0.35; if (item.kind === 'mace') it.rotation.y = 0.7; if (bowish) it.rotation.y = 0.9; } inner.position.y = 0.85; inner.add(it); inner.name = 'item'; g.add(inner);
   var gl = new THREE.Mesh(glyphGeo, glyphMat(hex)); gl.rotation.x = -Math.PI / 2; gl.position.y = 0.045; gl.renderOrder = 3; g.add(gl);
   var b = new THREE.Mesh(beamGeo, beamMat(hex, m)); b.frustumCulled = false; b.renderOrder = 7; g.add(b);
+  if (item.rarity !== 'common') { var glow = glowSprite(hex, rare ? 3.4 : 2.4, rare ? 0.72 : 0.5); glow.position.y = 0.95; g.add(glow); }
   g.userData.light = { x: 0, y: 0.7, z: 0, r: rare ? 4.5 : 3.2, c: new THREE.Color(hex).multiplyScalar(rare ? 0.9 : 0.55) }; return g;
 }
 
@@ -166,6 +180,9 @@ ART.frame = function (dt, torchRadius) {
   if (player.mesh) {
     player.mesh.updateMatrixWorld(true); heroBrazier.set(0, -0.24, 0); player.mesh.userData.rig.p.lamp.localToWorld(heroBrazier);
     flameHero.x = heroBrazier.x; flameHero.y = heroBrazier.y - 0.02; flameHero.z = heroBrazier.z; flameHero.s = 0.24 * (1 - 0.35 * U.uFear.value * artRnd());
+    if (!lanternGlow || !lanternGlow.parent) { lanternGlow = glowSprite(0xffb15a, 2.8, 0.7); worldGroup.add(lanternGlow); }
+    lanternGlow.visible = player.mesh.visible && ART.heroLit !== false;
+    lanternGlow.position.copy(heroBrazier);
   }
   // Alev huzursuzlanır: ışığın dışında biri yaklaştıkça fener titrer ve kısılır
   var REACH = (torchRadius || 14.5) * 0.61, threat = 0, wake = 0, q0;

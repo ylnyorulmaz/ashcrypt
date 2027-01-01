@@ -14,6 +14,7 @@ function interactPrimary() {
     sh.used = true;
     var gem = sh.mesh.getObjectByName('shrineGem');
     if (gem) gem.visible = false;
+    var shrineGlow = sh.mesh.getObjectByName('shrineGlow'); if (shrineGlow) shrineGlow.visible = false;
     AudioSys.play('shrine');
     FX.area('wave', sh.x, 0.09, sh.z, 4.5, 0.9, SHRINE_COL[sh.type][0]);
     FX.burst(sh.x, 2.0, sh.z, SHRINE_COL[sh.type][0], 22, { kind: 0, sp: 2.4, up: 3, g: 1, s: 0.13, life: 1.1, drag: 1 });
