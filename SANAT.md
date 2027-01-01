@@ -15,6 +15,7 @@ Mezarların yarısı boş. Biri ölüleri topluyor. Ölünü çaldılar; sen bir
 ## Karanlık haksız olmasın
 
 - Vuruş menzilindeki düşman her zaman aydınlıktır ve kenar ışığı alır.
+- Kahraman zeminden açık tonda ayrılır: kumaş kemiğe yakın, zırh demir kalır ama bir kademe açıktır. Renk yine solgun kahverengi ve kemiktir. Işığın dışı karanlık kalır.
 - Yerdeki uyarılar (halka, nişan çizgisi) kendi ışığını taşır, fenerin değmediği yerde de okunur. Saldıranın gözü kızarır.
 - Haritada yalnız ışığın değdiği düşman görünür.
 - Menüde ve duraklat ekranında "Parlaklık" ayarı var (Normal, Açık, Çok açık). Aydınlık odada telefon için.
