@@ -156,7 +156,7 @@ var glowTex = (function () {
   g.fillStyle = grd; g.fillRect(0, 0, 32, 32);
   var t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t;
 })();
-var lanternMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xffb15a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.42 });
+var lanternMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xffb15a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.42, toneMapped: false });
 var lanternGlow = null;
 function buildLootMesh(item, hex) {
   var g = new THREE.Group(), inner = new THREE.Group(), rare = item.rarity === 'rare', m = rare || item.rarity === 'magic' ? 1 : 0.6;

@@ -337,10 +337,32 @@ function updateReveal(dt) {
   }
 }
 
-/* ---------- Son işlem yok: sahne doğrudan ekrana çizilir ---------- */
-POST = {
-  comp: { defines: { OUT: 0 }, uniforms: { hurt: { value: 0 }, gam: { value: 1 } }, needsUpdate: false },
-  on: false, bloom: false,
-  resize: function () {},
-  render: function () { renderer.setRenderTarget(null); renderer.render(scene, camera); ART.info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; }
-};
+/* ---------- Tek geçiş: filmik eğri ve parlaklık. Bloom, maske ve ikinci sahne çizimi yok. ---------- */
+POST = (function () {
+  var cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene();
+  var tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  var mesh = new THREE.Mesh(tri); mesh.frustumCulled = false; sc.add(mesh);
+  var rt = null;
+  var comp = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false,
+    uniforms: { t: { value: null }, gam: { value: 1 }, hurt: { value: 0 } },
+    vertexShader: 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }',
+    fragmentShader: 'varying vec2 v; uniform sampler2D t; uniform float gam,hurt; void main(){ vec3 col=texture2D(t,v).rgb; col=1.-exp(-col*1.55); float y=dot(col,vec3(.3,.55,.15)); col=mix(vec3(y),col,.88); col=col*(.78+.42*y); col=pow(max(col,0.),vec3(gam)); vec2 q=v-.5; col=mix(col,vec3(.34,.015,.008),hurt*(1.-smoothstep(.25,.75,1.-length(q)*1.15))*.8); gl_FragColor=vec4(col,1.); }'
+  });
+  mesh.material = comp;
+  return {
+    comp: comp, on: true, bloom: false,
+    resize: function (w, h, s) {
+      if (rt) rt.dispose();
+      var W = Math.max(2, Math.round(w * s)), H = Math.max(2, Math.round(h * s));
+      rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, stencilBuffer: false, generateMipmaps: false });
+      comp.uniforms.t.value = rt.texture;
+    },
+    render: function () {
+      if (!rt) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
+      renderer.setRenderTarget(rt); renderer.render(scene, camera);
+      renderer.setRenderTarget(null); renderer.render(sc, cam);
+      ART.info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
+    }
+  };
+})();
