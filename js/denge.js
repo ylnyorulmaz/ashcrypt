@@ -121,8 +121,11 @@ var BALANCE = {
   weapons: [
     { id: 'sword_shield', slot: 0, name: 'Kılıç & Kalkan', icon: 'bash', spLabel: 'KALKAN', baseDmg: [14, 18], atkSpd: 1.65, range: 2.35, cd: 4.5 },
     { id: 'executioner_axe', slot: 1, name: 'Cellat Baltası', icon: 'whirl', spLabel: 'KASIRGA', baseDmg: [24, 32], atkSpd: 0.95, range: 2.75, cd: 5.5 },
-    { id: 'ember_staff', slot: 2, name: 'Köz Asası', icon: 'flame', spLabel: 'ALEV', baseDmg: [16, 21], atkSpd: 1.30, range: 9.2, cd: 5.0 }
+    { id: 'ember_staff', slot: 2, name: 'Köz Asası', icon: 'flame', spLabel: 'ALEV', baseDmg: [16, 21], atkSpd: 1.30, range: 9.2, cd: 5.0 },
+    { id: 'grave_bow', slot: 3, kind: 'bow', name: 'Mezar Yayı', icon: 'bow', spLabel: 'ÜÇ OK', baseDmg: [12, 16], atkSpd: 1.42, range: 10.6, cd: 5.2 }
   ],
+  // Arbalet yayın yuvasına girer. Daha yavaş kurulur, cıvatası daha sert ve biraz daha kısa gider.
+  crossbow: { kind: 'crossbow', slot: 3, name: 'Kaburga Arbaleti', icon: 'crossbow', spLabel: 'DEL', baseDmg: [22, 28], atkSpd: 0.78, range: 9.4, cd: 5.6 },
   // Kürek baltanın yuvasına girer. blunt: Kefenliye hasar çarpanı, knock: savurma, bury: Göm'ün toprağa soktuğu can oranı
   shovel: { kind: 'shovel', slot: 1, name: 'Mezarcı Küreği', icon: 'shovel', spLabel: 'GÖM', baseDmg: [25, 33], atkSpd: 0.95, range: 2.6, cd: 5.0, blunt: 1.35, knock: 2.0, bury: 0.30, buryRadius: 2.5 },
   mace: { kind: 'mace', slot: 0, name: 'Gürz', icon: 'bash', spLabel: 'İN', baseDmg: [18, 24], atkSpd: 1.15, range: 2.2, cd: 5.0 },

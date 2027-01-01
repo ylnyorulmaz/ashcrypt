@@ -374,7 +374,7 @@ function spawnLoot(x, z, guaranteedRare) {
   var item;
 
   if (isWeapon) {
-    var tpls = BALANCE.weapons.concat(BALANCE.shovel, BALANCE.mace, BALANCE.halberd);
+    var tpls = BALANCE.weapons.concat(BALANCE.shovel, BALANCE.mace, BALANCE.halberd, BALANCE.crossbow);
     item = weaponItem(tpls[Math.floor(Math.random() * tpls.length)], rarity, floorMult);
   } else {
     var rTpl = BALANCE.rings[Math.floor(Math.random() * BALANCE.rings.length)];

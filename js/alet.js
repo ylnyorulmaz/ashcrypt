@@ -5,7 +5,7 @@
    =========================================================
    player.held geçici bir şeydir: { id: 'candle' | 'barrel', hits }. Doluyken silahın yerine o kullanılır, silahın yuvasında bekler.
    Kürek ise baltanın yuvasına giren gerçek bir silahtır (item.kind === 'shovel'). */
-function weaponKind(slot) { var w = player.weapons[slot]; return w && w.kind || ['sword', 'axe', 'staff'][slot]; }
+function weaponKind(slot) { var w = player.weapons[slot]; return w && w.kind || ['sword', 'axe', 'staff', 'bow'][slot]; }
 function gearKind() { return player.held ? player.held.id : weaponKind(player.activeSlot); }
 function isWood(b) { return b.kind === 'barrel'; } // yalnız tahta fıçı kaldırılır, küpler kırılır
 
@@ -18,6 +18,8 @@ var SKILL = {
   staff: ['Asa', 'Köz artık parmağını yakmıyor.'],
   mace: ['Gürz', 'Gürz indiği yeri unutmuyor.'],
   halberd: ['Teber', 'Teber hem kesiyor hem çekiyor.'],
+  bow: ['Yay', 'Kiriş artık parmağını kesmiyor.'],
+  crossbow: ['Arbalet', 'Kurmak yavaş, cıvata durmuyor.'],
   candle: ['Şamdan', 'Şamdanla dövüşüyorsun. Kimseye anlatma.'],
   barrel: ['Fıçı', 'Fıçı uçmaz derler. Uçuyor.']
 };

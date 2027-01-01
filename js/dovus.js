@@ -275,8 +275,30 @@ function breakBarrelFx(x, z, wood) {
   updateHUD();
 }
 
+function looseShot(nock) {
+  var fx = Math.sin(player.rotY), fz = Math.cos(player.rotY), kind = nock.kind, shots = nock.fan ? [-0.20, 0, 0.20] : [0];
+  AudioSys.play(kind === 'crossbow' ? 'crossbow' : 'bow', { x: player.x, z: player.z });
+  for (var i = 0; i < shots.length; i++) {
+    var a = player.rotY + shots[i], sx = Math.sin(a), sz = Math.cos(a), mesh = buildProjectile(kind === 'crossbow' ? 'quarrel' : 'shaft', sx, sz);
+    mesh.position.set(player.x + sx * 0.7, 1.15, player.z + sz * 0.7); worldGroup.add(mesh);
+    state.projectiles.push({
+      fromPlayer: true, mesh: mesh, skill: kind, pierce: nock.pierce || 0, struck: [],
+      x: mesh.position.x, z: mesh.position.z,
+      vx: sx * (kind === 'crossbow' ? 16.5 : 15.2), vz: sz * (kind === 'crossbow' ? 16.5 : 15.2),
+      dmg: nock.dmg * (nock.fan ? 0.72 : 1), isCrit: nock.crit, life: kind === 'crossbow' ? 0.85 : 0.95,
+      knock: kind === 'crossbow' ? 0.12 : 0.05
+    });
+  }
+}
+function stepNock(dt) {
+  if (!player.nock) return;
+  if (state.phase !== 'playing' || player.held) { player.nock = null; return; }
+  player.nock.t -= dt;
+  if (player.nock.t > 0) return;
+  var nock = player.nock; player.nock = null; looseShot(nock);
+}
 function performBasicAttack() {
-  if (player.atkCd > 0 || player.recover > 0 || state.phase !== 'playing') return;
+  if (player.atkCd > 0 || player.recover > 0 || player.nock || state.phase !== 'playing') return;
   var st = getPlayerStats(), kind = gearKind(), heavy = kind === 'axe' || kind === 'shovel' || kind === 'mace' || kind === 'halberd';
   if (kind === 'barrel') { throwBarrel(); return; }
   player.atkCd = 1 / st.atkSpd;
@@ -296,6 +318,11 @@ function performBasicAttack() {
 
   var fx = Math.sin(player.rotY), fz = Math.cos(player.rotY);
 
+  if (kind === 'bow' || kind === 'crossbow') {
+    player.nock = { t: kind === 'crossbow' ? 0.16 : 0.26, dmg: baseDmg, crit: isCrit, kind: kind, fan: 0, pierce: 0 };
+    startAttack(player.mesh, kind === 'crossbow' ? 0.40 : 0.50);
+    return;
+  }
   if (kind === 'staff') {
     // Ember Staff Bolt
     AudioSys.play('fire');
@@ -334,7 +361,7 @@ function performBasicAttack() {
 
 function performSpecial() {
   if (player.held) { if (state.phase === 'playing') dropHeld(); return; }
-  if (player.specialCd > 0 || state.phase !== 'playing') return;
+  if (player.specialCd > 0 || player.nock || state.phase !== 'playing') return;
   var st = getPlayerStats();
   var w = player.weapons[player.activeSlot];
   player.specialCd = w.cd;
@@ -342,6 +369,12 @@ function performSpecial() {
   var dmg = (st.minDmg + st.maxDmg) * 0.5;
   var fx = Math.sin(player.rotY), fz = Math.cos(player.rotY);
 
+  if (weaponKind(player.activeSlot) === 'bow' || weaponKind(player.activeSlot) === 'crossbow') {
+    var rk = weaponKind(player.activeSlot);
+    player.nock = { t: rk === 'crossbow' ? 0.18 : 0.30, dmg: dmg * (rk === 'crossbow' ? 1.35 : 1), crit: false, kind: rk, fan: rk === 'bow' ? 1 : 0, pierce: rk === 'crossbow' ? 4 : 0 };
+    startAttack(player.mesh, rk === 'crossbow' ? 0.44 : 0.56);
+    return;
+  }
   if (weaponKind(player.activeSlot) === 'mace') {
     AudioSys.play('bash');
     heroFx.bash = 0.32;
@@ -450,7 +483,8 @@ function usePotion() {
 }
 
 function switchWeapon(slot) {
-  if (slot < 0 || slot > 2) return;
+  if (slot < 0 || slot > 3) return;
+  player.nock = null;
   if (player.held) dropHeld(); // eldeki yere konur
   if (slot !== player.activeSlot && state.phase === 'playing') AudioSys.play('select');
   player.activeSlot = slot;
@@ -458,7 +492,7 @@ function switchWeapon(slot) {
 }
 // Silah sekmeleri ve özel yetenek butonu eldekini söyler
 function paintGear() {
-  var slot = player.activeSlot, kind = weaponKind(slot), c = kind === 'shovel' ? BALANCE.shovel : kind === 'mace' ? BALANCE.mace : kind === 'halberd' ? BALANCE.halberd : BALANCE.weapons[slot];
+  var slot = player.activeSlot, kind = weaponKind(slot), c = kind === 'shovel' ? BALANCE.shovel : kind === 'mace' ? BALANCE.mace : kind === 'halberd' ? BALANCE.halberd : kind === 'crossbow' ? BALANCE.crossbow : BALANCE.weapons[slot];
   document.getElementById('special-icon').innerHTML = icon(player.held ? 'drop' : c.icon);
   document.getElementById('special-label').textContent = player.held ? 'BIRAK' : c.spLabel;
   var tabs = document.querySelectorAll('.w-tab');
@@ -469,4 +503,6 @@ function paintGear() {
   tabs[0].querySelector('span').textContent = k0 === 'mace' ? 'Gürz' : 'Kılıç'; tabs[0].setAttribute('aria-label', k0 === 'mace' ? 'Gürz' : 'Kılıç');
   tabs[1].querySelector('use').setAttribute('href', k1 === 'shovel' ? '#i-shovel' : '#i-axe');
   tabs[1].querySelector('span').textContent = k1 === 'shovel' ? 'Kürek' : k1 === 'halberd' ? 'Teber' : 'Balta'; tabs[1].setAttribute('aria-label', tabs[1].querySelector('span').textContent);
+  var k3 = weaponKind(3);
+  if (tabs[3]) { tabs[3].querySelector('use').setAttribute('href', k3 === 'crossbow' ? '#i-crossbow' : '#i-bow'); tabs[3].querySelector('span').textContent = k3 === 'crossbow' ? 'Arbalet' : 'Yay'; tabs[3].setAttribute('aria-label', tabs[3].querySelector('span').textContent); }
 }

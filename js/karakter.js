@@ -159,6 +159,25 @@ function weaponGeo(slot, rarity, kind) {
       var hb = new THREE.Shape(); hb.moveTo(0.0, 1.42); hb.lineTo(0.28, 1.36); hb.quadraticCurveTo(0.40, 1.18, 0.30, 1.02); hb.lineTo(0.0, 1.12); hb.closePath();
       S.add(extr(hb, 0.03, 0.01), tint, mat4(0, 0, -0.015), MET); S.add(extr(polyShape([[-0.03, 1.78], [0.03, 1.78], [0.02, 2.05], [0, 2.22], [-0.02, 2.05]]), 0.02, 0.006), edge, mat4(0, 0, -0.01), MET);
       S.add(tube([[0, 1.55, 0], [-0.16, 1.62, 0], [-0.22, 1.48, 0]], [0.016, 0.014, 0.006], 5), PAL.iron, null, MS);
+    } else if (kind === 'bow') { // mezar yayı: kalın kol, kemik uç, okunur kiriş
+      S.add(cyl(0.042, 0.048, 0.34, 7), PAL.woodDk, mat4(0, 0, 0), K2);
+      S.add(cyl(0.050, 0.050, 0.05, 7), 0x3a2a20, mat4(0, 0.10, 0), K2); S.add(cyl(0.050, 0.050, 0.05, 7), 0x3a2a20, mat4(0, -0.10, 0), K2);
+      S.add(tube([[0, 0.16, 0.02], [0.06, 0.46, 0.10], [-0.08, 0.78, 0.20], [0.10, 1.04, 0.06], [0.03, 1.22, -0.12]], [0.040, 0.034, 0.026, 0.020, 0.014], 6), PAL.wood, null, SM);
+      S.add(tube([[0, -0.16, 0.02], [-0.06, -0.46, 0.10], [0.08, -0.78, 0.20], [-0.09, -1.04, 0.06], [-0.02, -1.22, -0.12]], [0.040, 0.034, 0.026, 0.020, 0.014], 6), PAL.wood, null, SM);
+      S.add(lump(0.028, 0.8, 1.6, 0.8, 0), PAL.bone, mat4(0.03, 1.24, -0.12), K2); S.add(lump(0.028, 0.8, 1.6, 0.8, 0), PAL.bone, mat4(-0.02, -1.24, -0.12), K2);
+      S.add(tube([[0.03, 1.20, -0.12], [0.02, 0.48, -0.26], [0, 0, -0.32], [0.02, -0.48, -0.26], [-0.02, -1.20, -0.12]], [0.010, 0.009, 0.009, 0.009, 0.010], 4), 0xd2c6ae, null, K2);
+      if (em) S.add(cyl(0.052, 0.052, 0.035, 7), edge, mat4(0, 0.02, 0), { k: 1, e: em });
+    } else if (kind === 'crossbow') { // kaburga arbaleti: geniş gövde, enine yay, rayda cıvata
+      S.add(tube([[0, -0.42, 0], [0.01, 0.08, 0.02], [0, 0.70, 0]], [0.055, 0.062, 0.042], 6), PAL.woodDk, null, SM);
+      S.add(chip(0.12, 0.62, 0.07, 0.01, r, 0.004), PAL.wood, mat4(0, 0.06, 0.04), K2);
+      S.add(chip(0.14, 0.24, 0.09, 0.012, r, 0.004), 0x3a2a20, mat4(0, -0.28, 0.02), K2);
+      S.add(tube([[-0.78, 0.68, 0.03], [-0.40, 0.76, 0.14], [0, 0.78, 0.06], [0.40, 0.76, 0.14], [0.78, 0.68, 0.03]], [0.022, 0.034, 0.040, 0.034, 0.022], 6), PAL.wood, null, SM);
+      S.add(cyl(0.028, 0.018, 0.07, 5), tint, mat4(-0.78, 0.68, 0.03, 0, 0, 1.57), MET); S.add(cyl(0.028, 0.018, 0.07, 5), tint, mat4(0.78, 0.68, 0.03, 0, 0, 1.57), MET);
+      S.add(tube([[-0.76, 0.68, 0.03], [0, 0.68, -0.16], [0.76, 0.68, 0.03]], [0.010, 0.010, 0.010], 4), 0xd2c6ae, null, K2);
+      S.add(tube([[-0.12, 0.78, 0.04], [-0.14, 0.98, 0.04], [0.14, 0.98, 0.04], [0.12, 0.78, 0.04]], [0.018, 0.018, 0.018, 0.018], 5), PAL.iron, null, MET);
+      S.add(cyl(0.020, 0.020, 0.46, 5), PAL.bone, mat4(0, 0.50, 0.07, 1.5708), K2); S.add(new THREE.ConeGeometry(0.042, 0.12, 4), edge, mat4(0, 0.78, 0.07, 1.5708), MET);
+      S.add(chip(0.028, 0.09, 0.036, 0.004, r, 0), PAL.ironDk, mat4(0, -0.08, -0.06), MET);
+      if (em) S.add(chip(0.07, 0.18, 0.024, 0.004, r, 0), edge, mat4(0, 0.20, 0.08), { k: 1, e: em });
     } else if (slot === 0) { // uzun, kertikli kılıç
       S.add(extr(polyShape([[-0.055, 0.08], [0.055, 0.08], [0.052, 0.5], [0.038, 0.53], [0.05, 0.56], [0.044, 1.02], [0.030, 1.05], [0.04, 1.09], [0.030, 1.28], [0, 1.44], [-0.034, 1.26], [-0.05, 0.6]]), 0.018, 0.008), tint, mat4(0, 0, -0.009), MET);
       S.add(chip(0.014, 1.02, 0.034, 0.002, r, 0), edge, mat4(0, 0.12, 0), { k: 1, e: em });
@@ -176,6 +195,20 @@ function weaponGeo(slot, rarity, kind) {
       S.add(tube([[0, -0.52, 0], [0.03, 0.1, 0.01], [-0.03, 0.7, 0], [0.02, 1.25, 0.02]], [0.028, 0.034, 0.030, 0.045], 6, { j: 0.12 }), 0x2c221c, null, SM);
       [0, 1, 2, 3].forEach(function (i) { var a = i * 1.571 + 0.4, c = Math.cos(a), s = Math.sin(a); S.add(tube([[0.02, 1.22, 0.02], [c * 0.13, 1.40, s * 0.13], [c * 0.10, 1.60, s * 0.10], [c * 0.02, 1.70 + i * 0.03, s * 0.02]], [0.026, 0.022, 0.015, 0.004], 5), 0x2c221c, null, SM); });
       S.add(lump(0.085, 1, 1.25, 1, 0.12), rarity === 'common' ? PAL.ember : edge, mat4(0.01, 1.45, 0.01), { e: 1, k: 2, smooth: true });
+    }
+  });
+}
+function quiverGeo(kind) {
+  return geo('quiver_' + kind, function (S, r) {
+    S.add(cyl(0.055, 0.070, 0.42, 7), 0x3a2c22, mat4(0, 0, 0), K2);
+    S.add(cyl(0.074, 0.074, 0.03, 7), PAL.ironDk, mat4(0, 0.20, 0), MET);
+    S.add(tube([[0.04, 0.16, 0], [0.10, 0.02, -0.02], [0.02, -0.16, 0.02]], [0.012, 0.010, 0.008], 4), PAL.woodDk, null, SM);
+    var n = kind === 'crossbow' ? 3 : 4;
+    for (var i = 0; i < n; i++) {
+      var x = (i - (n - 1) / 2) * 0.028, tall = kind === 'crossbow' ? 0.28 : 0.46;
+      S.add(cyl(0.008, 0.008, tall, 4), PAL.bone, mat4(x, 0.22 + tall * 0.35, 0.01), K2);
+      if (kind === 'crossbow') S.add(new THREE.ConeGeometry(0.016, 0.05, 4), PAL.iron, mat4(x, 0.22 + tall * 0.78, 0.01), MET);
+      else { S.add(chip(0.05, 0.012, 0.05, 0.002, r, 0), PAL.boneDk, mat4(x, 0.22 + tall * 0.72, 0.01), K2); S.add(chip(0.012, 0.05, 0.05, 0.002, r, 0), 0x4a4036, mat4(x, 0.22 + tall * 0.72, 0.01), K2); }
     }
   });
 }
@@ -205,10 +238,29 @@ function updateHeroWeaponMesh() {
   if (!player.mesh) return; var p = player.mesh.userData.rig.p, m, s = player.activeSlot;
   if (!gearMat) { gearMat = inkMaterial({ body: true }); } gearMat.uniforms = player.mesh.userData.rig.mat.uniforms; m = gearMat;
   while (p.weapon.children.length) p.weapon.remove(p.weapon.children[0]); while (p.off.children.length) p.off.remove(p.off.children[0]);
+  if (!p.back) { p.back = new THREE.Group(); p.torso.add(p.back); }
+  while (p.back.children.length) p.back.remove(p.back.children[0]);
   if (carried) { carried.parent.remove(carried); carried = null; }
+  var ranged = player.weapons[3], rk = ranged ? (ranged.kind || 'bow') : null, holdingRanged = !player.held && s === 3 && rk;
+  if (rk) {
+    var coffin = heroLookId() === 'coffin';
+    if (!holdingRanged) {
+      var sl = new THREE.Mesh(weaponGeo(3, ranged.rarity, rk), m); sl.scale.setScalar(rk === 'crossbow' ? 1.02 : 0.98);
+      sl.position.set(coffin ? 0.22 : 0.02, coffin ? 0.16 : 0.22, coffin ? -0.52 : -0.36);
+      sl.rotation.set(rk === 'crossbow' ? 0.35 : 0.12, coffin ? 0.7 : 0.25, rk === 'crossbow' ? 1.15 : 0.72);
+      maskable(sl, m, true); p.back.add(sl);
+    }
+    var qv = new THREE.Mesh(quiverGeo(rk), m); qv.scale.setScalar(1.28); qv.position.set(coffin ? -0.34 : -0.30, 0.34, coffin ? -0.44 : -0.32); qv.rotation.set(0.35, 0.1, 0.55); maskable(qv, m, true); p.back.add(qv);
+  }
   if (player.held) {
     if (player.held.id === 'barrel') { carried = new THREE.Mesh(buildBarrelMesh(0, 0, 'barrel').geometry, m); carried.scale.setScalar(0.85); carried.position.set(0, 1.18, 0.10); carried.rotation.z = 0.10; p.torso.add(carried); }
     else { var cn = new THREE.Mesh(candleGeo(), m); cn.position.y = -0.50; cn.rotation.y = -Math.PI / 2; maskable(cn, m, true); p.weapon.add(cn); }
+    return;
+  }
+  if (holdingRanged) {
+    var rw = new THREE.Mesh(weaponGeo(3, ranged.rarity, rk), m);
+    if (rk === 'crossbow') { rw.scale.setScalar(1.12); rw.rotation.set(1.42, 0.08, 0); rw.position.set(0.02, 0.02, 0.10); maskable(rw, m, true); p.weapon.add(rw); }
+    else { rw.scale.setScalar(1.02); rw.rotation.set(-0.05, 1.25, -0.2); rw.position.set(-0.10, 0.04, 0.18); maskable(rw, m, true); p.off.add(rw); }
     return;
   }
   var w = new THREE.Mesh(weaponGeo(s, player.weapons[s].rarity, player.weapons[s].kind), m); w.rotation.y = s === 0 ? -Math.PI / 2 : s === 1 ? -0.75 : -0.2; maskable(w, m, true); p.weapon.add(w);
@@ -388,15 +440,21 @@ function animRig(mesh, x, z, dt, t, extra) {
   var T = p.torso, lean = hero ? 0.16 * run : boss ? 0.05 : 0.12 * run + 0.06, k = 0, yaw = s * 0.1 * run, a;
   T.rotation.x = lean; p.head.rotation.x = -lean * 0.7 + idle * 0.03; p.head.rotation.y = 0;
   var aL = -s * 0.5 * run, aR = s * 0.35 * run;
-  if (r.atk > 0) { r.atk -= dt; k = 1 - Math.max(0, r.atk) / r.atkDur; a = k < 0.28 ? -ease(k / 0.28) : lerp(-1, 1, ease((k - 0.28) / 0.34)); if (k > 0.78) a *= 1 - (k - 0.78) / 0.22; lunge = a * (boss ? 0.55 : bloat ? 0 : r.type === 'bone_archer' || hero && player.activeSlot === 2 && !player.held ? -0.16 : 0.34); crouch = Math.max(0, a) * 0.10 + (a < 0 ? -a * 0.05 : 0); if (run < 0.4 && !bloat) { p.legL.rotation.x = -a * 0.55 * r.side; p.legR.rotation.x = a * 0.55 * r.side; } }
+  if (r.atk > 0) { r.atk -= dt; k = 1 - Math.max(0, r.atk) / r.atkDur; a = k < 0.28 ? -ease(k / 0.28) : lerp(-1, 1, ease((k - 0.28) / 0.34)); if (k > 0.78) a *= 1 - (k - 0.78) / 0.22; lunge = a * (boss ? 0.55 : bloat ? 0 : r.type === 'bone_archer' || hero && (player.activeSlot === 2 || player.activeSlot === 3) && !player.held ? -0.16 : 0.34); crouch = Math.max(0, a) * 0.10 + (a < 0 ? -a * 0.05 : 0); if (run < 0.4 && !bloat) { p.legL.rotation.x = -a * 0.55 * r.side; p.legR.rotation.x = a * 0.55 * r.side; } }
   p.body.position.y = step * (boss ? 0.09 : 0.115) * run + idle * 0.018 - crouch; p.body.position.z = lunge;
   if (hero) {
     var slot = player.held ? 0 : player.activeSlot, W = p.weapon, mace = !player.held && weaponKind(0) === 'mace' && slot === 0; p.armR.rotation.set(-0.55 + aR, 0, -0.14); W.rotation.set(mace ? 0.42 : slot === 0 ? 0.95 : slot === 1 ? 0.62 : 0.5, 0, mace ? -0.18 : slot === 0 ? -0.5 : -0.16); p.armL.rotation.set(-0.7 + aL * 0.4, 0, 0.18);
     if (slot === 1) { p.armR.rotation.set(-0.85 + aR * 0.5, 0, -0.1); p.armL.rotation.set(-0.9 + aL * 0.4, -0.5, 0.1); }
+    if (slot === 3 && !player.held) {
+      if (weaponKind(3) === 'crossbow') { p.armR.rotation.set(-1.15 + aR * 0.2, 0, -0.08); p.armL.rotation.set(-1.05 + aL * 0.2, -0.35, 0.15); T.rotation.x = lean * 0.6; }
+      else { p.armL.rotation.set(-1.55 + aL * 0.1, 0.12, 0.28); p.armR.rotation.set(-1.05 + aR * 0.1, -0.55, -0.2); yaw = -0.16; }
+    }
     if (player.held && player.held.id === 'barrel') { p.armR.rotation.set(-2.85 + aR * 0.15, 0, 0.30); p.armL.rotation.set(-2.85 + aL * 0.15, 0, -0.30); T.rotation.x = lean * 0.5; }
     else if (e.spin) { p.armR.rotation.set(-1.45, 0, -0.5); W.rotation.set(1.45, 0, 0); p.armL.rotation.set(-1.2, 0, 0.8); T.rotation.x = 0.1; }
     else if (r.atk > 0) {
-      if (slot === 2) { var th2 = k < 0.22 ? ease(k / 0.22) : 1 - ease((k - 0.22) / 0.78); p.armR.rotation.set(lerp(-0.6, -2.05, th2), 0, -0.1); W.rotation.x = lerp(0.5, 1.75, th2); T.rotation.x = lerp(0.05, 0.34, th2); p.armL.rotation.set(lerp(-0.7, -1.5, th2), -0.35 * th2, 0.3); yaw = -0.5 * th2; }
+      if (slot === 3 && weaponKind(3) === 'crossbow') { var ck = k < 0.38 ? ease(k / 0.38) : k < 0.55 ? 1 : 1 - ease((k - 0.55) / 0.45); var kick = k > 0.38 && k < 0.62 ? ease((k - 0.38) / 0.12) * (k < 0.5 ? 1 : 1 - (k - 0.5) / 0.12) : 0; p.armR.rotation.set(lerp(-1.15, -1.55, ck) + kick * 0.35, 0, -0.06); p.armL.rotation.set(lerp(-1.05, -1.42, ck), -0.4, 0.12); T.rotation.x = lerp(0.04, 0.16, ck) - kick * 0.12; yaw = -0.2 * ck; }
+      else if (slot === 3) { var drw = k < 0.52 ? ease(k / 0.52) : 1 - ease((k - 0.52) / 0.2); p.armL.rotation.set(-1.72 - 0.06 * drw, 0.08, 0.2); p.armR.rotation.set(lerp(-1.05, -1.85, drw), lerp(-0.55, -1.35, drw), lerp(-0.2, -0.7, drw)); T.rotation.x = lean - 0.18 * drw; p.head.rotation.x = 0.16 * drw; yaw = -0.16 - 0.38 * drw; }
+      else if (slot === 2) { var th2 = k < 0.22 ? ease(k / 0.22) : 1 - ease((k - 0.22) / 0.78); p.armR.rotation.set(lerp(-0.6, -2.05, th2), 0, -0.1); W.rotation.x = lerp(0.5, 1.75, th2); T.rotation.x = lerp(0.05, 0.34, th2); p.armL.rotation.set(lerp(-0.7, -1.5, th2), -0.35 * th2, 0.3); yaw = -0.5 * th2; }
       else if (slot === 1) { p.armR.rotation.set(lerp(-2.7, -0.7, (a + 1) / 2), 0, 0.1); p.armL.rotation.set(lerp(-2.5, -0.8, (a + 1) / 2), -0.4, 0); W.rotation.x = lerp(0.2, 1.7, (a + 1) / 2); T.rotation.x = lerp(-0.25, 0.42, (a + 1) / 2); yaw = -a * 0.4 * r.side; }
       else { yaw = -a * 1.15 * r.side; p.armR.rotation.set(-1.42, 0, -0.35 - a * 0.3 * r.side); W.rotation.set(1.5, 0, a * 0.5 * r.side); T.rotation.x = 0.2; }
     }

@@ -81,8 +81,10 @@ function stepProjectile(pr, dt) {
       var te = state.enemies[pe];
       if (te.dead) continue;
       if (Math.hypot(te.x - pr.x, te.z - pr.z) < (te.isBoss ? 1.1 : 0.65)) {
-        if (!pr.barrel) { damageEnemy(te, pr.dmg, pr.isCrit, pr.vx * 0.05, pr.vz * 0.05, 0); train('staff', 1); }
-        hit = true; break;
+        if (pr.struck && pr.struck.indexOf(te) !== -1) continue;
+        if (!pr.barrel) { damageEnemy(te, pr.dmg, pr.isCrit, pr.vx * (pr.knock || 0.05), pr.vz * (pr.knock || 0.05), 0); train(pr.skill || 'staff', 1); }
+        if (pr.pierce > 0) { pr.pierce--; (pr.struck || (pr.struck = [])).push(te); }
+        else { hit = true; break; }
       }
     }
   } else if (!hit && !pr.fromPlayer) {
@@ -91,7 +93,7 @@ function stepProjectile(pr, dt) {
       hit = true;
     }
   }
-  if (hit) { if (pr.barrel) barrelHit(pr); else { projectileHitFx(pr); AudioSys.play(pr.mesh.userData.kind === 'arrow' ? 'arrowHit' : 'boltHit', { x: pr.x, z: pr.z }); } }
+  if (hit) { if (pr.barrel) barrelHit(pr); else { projectileHitFx(pr); var pk = pr.mesh.userData.kind; AudioSys.play(pk === 'arrow' || pk === 'shaft' || pk === 'quarrel' ? 'arrowHit' : 'boltHit', { x: pr.x, z: pr.z }); } }
   return hit;
 }
 function stepProjectiles(dt) {
@@ -233,7 +235,7 @@ function updatePlaying(dt) {
     }
   }
   var targetBarrel = null;
-  if (!bestTarget && gearKind() !== 'staff' && gearKind() !== 'barrel') {
+  if (!bestTarget && gearKind() !== 'staff' && gearKind() !== 'bow' && gearKind() !== 'crossbow' && gearKind() !== 'barrel') {
     for (var bi = 0; bi < state.barrels.length; bi++) {
       var br = state.barrels[bi];
       if (!isWood(br) && Math.hypot(br.x - player.x, br.z - player.z) < st.range) { // fıçı kendiliğinden kırılmaz, kaldırılsın diye durur
@@ -320,6 +322,7 @@ function updatePlaying(dt) {
   guard('düşman', separateEnemies, dt);
   processDeaths();
 
+  guard('atış', stepNock, dt);
   guard('mermi', stepProjectiles, dt);
   guard('iz', stepHazards, dt);
   guard('tuzak', stepTraps, dt);

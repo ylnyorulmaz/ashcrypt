@@ -78,7 +78,7 @@ var player = {
 
 function createInitialWeapon(slotIdx) {
   var tpl = BALANCE.weapons[slotIdx];
-  return {
+  var it = {
     slot: 'weapon',
     weaponSlot: slotIdx,
     name: tpl.name,
@@ -91,10 +91,13 @@ function createInitialWeapon(slotIdx) {
     affixes: [],
     unique: null
   };
+  if (tpl.kind) it.kind = tpl.kind;
+  return it;
 }
 
 function resetPlayer() {
-  player.weapons = [createInitialWeapon(0), createInitialWeapon(1), createInitialWeapon(2)];
+  player.weapons = [createInitialWeapon(0), createInitialWeapon(1), createInitialWeapon(2), createInitialWeapon(3)];
+  player.nock = null;
   player.ring = null;
   player.held = null;
   player.activeSlot = 0;

@@ -219,7 +219,7 @@ beginAttack(e, a);          // gerisini her karede stepAttack yürütür
 
 **Yeni efekt ağı.** `FX` içinde ağı kurmak yetmez, `attach` ve `meshes` listelerine de ekle. Yoksa hesaplanır ama hiç çizilmez.
 
-**Yeni silah.** Üç silah yeri birçok yerde sabittir, dördüncü yer küçük bir ekleme değildir, önce sor. Var olan yere yeni tür eklemek için kürek örnektir: `BALANCE.shovel`, `weaponGeo`'da `kind`, `performBasicAttack`, `performSpecial`, `paintGear`, `SKILL`, `spawnLoot`.
+**Yeni silah.** Dört silah yeri vardır. Dördüncü yer menzillidir: yay baştan durur, arbalet onun yerini alır (`BALANCE.crossbow`). Kullanılmayan menzilli silah sırtta asılıdır, sadak da oradadır. Var olan yere yeni tür eklemek için kürek örnektir: `BALANCE.shovel`, `weaponGeo`'da `kind`, `performBasicAttack`, `performSpecial`, `paintGear`, `SKILL`, `spawnLoot`. Beşinci yer küçük bir ekleme değildir, önce sor.
 
 **Yeni taşınan şey.** `BALANCE`'a sayıları, `alet.js`'te `takeTool` ve `dropHeld`, `updateHeroWeaponMesh`'e görüntüsü, `updateInteractCard`'a kartı, `SKILL`'e ustalığı.
 

@@ -128,6 +128,8 @@ function buildProjectile(kind, vx, vz) {
   var m = new THREE.Mesh(geo('pr_' + kind, function (S) {
     if (kind === 'bolt') { S.add(new THREE.OctahedronGeometry(0.2, 0), PAL.emberLt, mat4(0, 0, 0, 0, 0, 0, 0.9, 0.9, 1.7), { e: 1, k: 2 }); S.add(new THREE.ConeGeometry(0.17, 0.7, 5), PAL.ember, mat4(0, 0, -0.45, -Math.PI / 2), { e: 1, k: 2 }); }
     else if (kind === 'arrow') { S.add(cyl(0.028, 0.028, 0.95, 5), PAL.bone, mat4(0, 0, -0.1, Math.PI / 2), { k: 2, e: 0.5 }); S.add(new THREE.ConeGeometry(0.1, 0.34, 4), 0xff7a28, mat4(0, 0, 0.48, Math.PI / 2, 0, 0, 0.7, 1, 0.7), { e: 1, k: 2 });[0, 1.57].forEach(function (r) { S.add(chip(0.26, 0.02, 0.26, 0.005, S.rnd, 0), PAL.boneDk, mat4(0, 0, -0.5, 0, 0, r), { k: 2 }); }); }
+    else if (kind === 'shaft') { S.add(cyl(0.030, 0.030, 1.05, 5), PAL.bone, mat4(0, 0, -0.04, Math.PI / 2), { k: 2 }); S.add(new THREE.ConeGeometry(0.07, 0.22, 4), PAL.steel, mat4(0, 0, 0.55, Math.PI / 2), { k: 1 }); [0, 1.57].forEach(function (r) { S.add(chip(0.22, 0.018, 0.22, 0.004, S.rnd, 0), 0x4a4036, mat4(0, 0, -0.50, 0, 0, r), { k: 2 }); }); }
+    else if (kind === 'quarrel') { S.add(cyl(0.034, 0.038, 0.62, 5), PAL.woodDk, mat4(0, 0, -0.02, Math.PI / 2), { k: 2 }); S.add(new THREE.ConeGeometry(0.08, 0.20, 4), PAL.steel, mat4(0, 0, 0.36, Math.PI / 2), { k: 1 }); S.add(chip(0.12, 0.018, 0.12, 0.004, S.rnd, 0), PAL.boneDk, mat4(0, 0, -0.30), { k: 2 }); }
     else { S.add(lump(0.21, 1, 1, 1, 0.14, null, 9), 0xa8200c, null, { e: 0.9, k: 2 }); S.add(lump(0.13, 1, 1, 1, 0.1, null, 7), 0xffc890, mat4(0, 0.05, 0.05), { e: 1, k: 2 }); }
   }), glowMat);
   m.rotation.y = Math.atan2(vx, vz); m.userData.kind = kind; if (kind === 'bolt') m.userData.light = { r: 5.5, c: new THREE.Color(1.0, 0.5, 0.16) }; if (kind === 'arrow') m.userData.light = { r: 3.4, c: new THREE.Color(0.85, 0.28, 0.06) };
@@ -136,7 +138,7 @@ function buildProjectile(kind, vx, vz) {
 function trailProjectile(p, dt) {
   if (p.barrel) { flyBarrel(p); return; }
   var k = p.mesh.userData.kind; if (k === 'orb') { p.mesh.rotation.z += dt * 7; }
-  if (artRnd() < dt * (k === 'bolt' ? 60 : 32)) FX.burst(p.x, 1.1, p.z, k === 'orb' ? PAL.vermil : PAL.ember, 1, { kind: 0, sp: 0.4, up: 0.4, g: -0.6, s: k === 'bolt' ? 0.17 : 0.11, life: 0.35 });
+  if (k !== 'shaft' && k !== 'quarrel' && artRnd() < dt * (k === 'bolt' ? 60 : 32)) FX.burst(p.x, 1.1, p.z, k === 'orb' ? PAL.vermil : PAL.ember, 1, { kind: 0, sp: 0.4, up: 0.4, g: -0.6, s: k === 'bolt' ? 0.17 : 0.11, life: 0.35 });
 }
 
 /* ---------- Ganimet ---------- */
@@ -150,7 +152,7 @@ function glyphMat(hex) {
 function buildLootMesh(item, hex) {
   var g = new THREE.Group(), inner = new THREE.Group(), rare = item.rarity === 'rare', m = rare || item.rarity === 'magic' ? 1 : 0.6;
   var it = new THREE.Mesh(item.slot === 'weapon' ? weaponGeo(item.weaponSlot, item.rarity, item.kind) : geo('ring_' + item.rarity, function (S) { S.add(new THREE.TorusGeometry(0.26, 0.055, 6, 14), PAL.gold, null, { k: 1 }); S.add(new THREE.OctahedronGeometry(0.15, 0), hex, mat4(0, 0.33, 0, 0, 0, 0, 1, 1.15, 1), { e: 0.7, k: 4 }); }), glowMat);
-  if (item.slot === 'weapon') { it.scale.setScalar(item.kind === 'mace' ? 1.18 : 0.85); it.position.y = -0.35; it.rotation.z = item.kind === 'mace' ? 0.08 : 0.35; if (item.kind === 'mace') it.rotation.y = 0.7; } inner.position.y = 0.85; inner.add(it); inner.name = 'item'; g.add(inner);
+  if (item.slot === 'weapon') { var bowish = item.kind === 'bow' || item.kind === 'crossbow'; it.scale.setScalar(item.kind === 'mace' ? 1.18 : bowish ? 0.72 : 0.85); it.position.y = bowish ? -0.05 : -0.35; it.rotation.z = item.kind === 'mace' ? 0.08 : bowish ? 0.15 : 0.35; if (item.kind === 'mace') it.rotation.y = 0.7; if (bowish) it.rotation.y = 0.9; } inner.position.y = 0.85; inner.add(it); inner.name = 'item'; g.add(inner);
   var gl = new THREE.Mesh(glyphGeo, glyphMat(hex)); gl.rotation.x = -Math.PI / 2; gl.position.y = 0.045; gl.renderOrder = 3; g.add(gl);
   var b = new THREE.Mesh(beamGeo, beamMat(hex, m)); b.frustumCulled = false; b.renderOrder = 7; g.add(b);
   g.userData.light = { x: 0, y: 0.7, z: 0, r: rare ? 4.5 : 3.2, c: new THREE.Color(hex).multiplyScalar(rare ? 0.9 : 0.55) }; return g;

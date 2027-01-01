@@ -59,12 +59,12 @@ function slashFx(range, slot) {
 var whirlT = 0;
 function whirlFx(dt) { whirlT -= dt; if (whirlT <= 0) { whirlT = 0.13; var o = FX.area('slash', player.x, 0.8 + artRnd() * 0.6, player.z, 3.15, 0.3, artRnd() < 0.5 ? PAL.ember : 0xf2c27a, player.mesh.rotation.y, true); o.m.rotation.x = (artRnd() - 0.5) * 0.16; var a = artRnd() * 6.28; FX.burst(player.x + Math.cos(a) * 2, 0.2, player.z + Math.sin(a) * 2, PAL.ash, 2, { kind: 2, sp: 2, up: 1, g: 0, s: 0.4, gr: 1.2, life: 0.4, drag: 3, vr: 2, al: 0.6 }); } }
 function dashFx() { FX.burst(player.x, 0.35, player.z, PAL.ash, 9, { kind: 2, sp: 1.6, up: 0.9, g: 0, s: 0.55, gr: 1, life: 0.5, drag: 3, vr: 1.5, al: 0.85, dx: -player.dashDirX * 1.5, dz: -player.dashDirZ * 1.5 }); FX.burst(player.x, 0.9, player.z, PAL.ember, 9, { kind: 0, sp: 1, up: 0.8, g: 0, s: 0.12, life: 0.5, dx: player.dashDirX * 5, dz: player.dashDirZ * 5, drag: 3 }); }
-function projectileHitFx(p) { var k = p.mesh.userData.kind, c = k === 'orb' ? PAL.vermil : PAL.ember; FX.burst(p.x, 1.1, p.z, c, 7, { kind: 0, sp: 3, up: 1.5, g: 3, s: 0.14, life: 0.4 }); FX.streaks(p.x, 1.1, p.z, c, 5, 8); FX.flash(p.x, 1.1, p.z, 4, c, 0.9, 0.2); }
+function projectileHitFx(p) { var k = p.mesh.userData.kind, c = k === 'orb' ? PAL.vermil : k === 'shaft' || k === 'quarrel' ? PAL.bone : PAL.ember; FX.burst(p.x, 1.1, p.z, c, 7, { kind: 0, sp: 3, up: 1.5, g: 3, s: 0.14, life: 0.4 }); FX.streaks(p.x, 1.1, p.z, c, 5, 8); FX.flash(p.x, 1.1, p.z, 4, c, 0.9, 0.2); }
 
 /* ---------- Kapak sahnesi: şövalye, Gardiyan'ın karşısında ---------- */
 function buildTitleScene() {
   var size = 24, g = new Uint8Array(size * size), x, z, rooms = [{ x: 3, z: 17, w: 2, h: 2, cx: 4, cz: 18 }, { x: 6, z: 5, w: 10, h: 10, cx: 11, cz: 10 }];
-  if (!player.weapons.length) player.weapons = [createInitialWeapon(0), createInitialWeapon(1), createInitialWeapon(2)];
+  if (!player.weapons.length) player.weapons = [createInitialWeapon(0), createInitialWeapon(1), createInitialWeapon(2), createInitialWeapon(3)];
   player.held = null; player.activeSlot = 0; state.floor = 1; state.gridSize = size; state.grid = g; state.explored = new Uint8Array(size * size).fill(1); state.rooms = rooms;
   clearWorld();
   for (z = 5; z < 15; z++) for (x = 6; x < 16; x++) g[z * size + x] = 1; for (z = 15; z < 21; z++) { g[z * size + 9] = g[z * size + 10] = 1; } for (z = 8; z < 10; z++) for (x = 16; x < 20; x++) g[z * size + x] = 1;
