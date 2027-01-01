@@ -41,24 +41,24 @@ function makeRig(key, defs, mat, scale, asHero) {
 
 
 /* ---------- Kül Şövalyesi: isli miğfer, kül rengi pelerin; feneri sırtındaki kancadan önüne sarkar ---------- */
-function armorArm(S) { S.add(tube([[0, 0.03, 0], [0, -0.16, 0], [0, -0.32, 0.01]], [0.085, 0.075, 0.06], 7), PAL.clothDk, null, SM); S.add(tube([[0, -0.27, 0], [0, -0.42, 0.01], [0, -0.54, 0.01]], [0.075, 0.07, 0.05], 7), PAL.iron, null, { k: 1, smooth: true, vary: 0 }); S.add(lump(0.065, 0.9, 1.1, 0.9, 0.05), PAL.ironDk, mat4(0, -0.60, 0.01), { k: 1, smooth: true, vary: 0 }); }
-function heroLeg(S) { S.add(tube([[0, 0.02, 0], [0.005, -0.24, 0.02], [0, -0.46, 0.0]], [0.115, 0.09, 0.07], 7), PAL.clothDk, null, SM); S.add(tube([[0, -0.40, 0.01], [0, -0.60, -0.01], [0, -0.82, 0]], [0.082, 0.075, 0.055], 7), PAL.ironDk, null, { k: 1, smooth: true, vary: 0 }); S.add(tube([[0, -0.84, -0.06], [0, -0.85, 0.08], [0, -0.88, 0.22]], [[0.06, 0.05], [0.065, 0.05], [0.04, 0.025]], 6), PAL.ironDk, null, { k: 1, smooth: true, vary: 0 }); }
+function armorArm(S) { S.add(tube([[0, 0.03, 0], [0, -0.16, 0], [0, -0.32, 0.01]], [0.085, 0.075, 0.06], 7), 0x4a433c, null, SM); S.add(tube([[0, -0.27, 0], [0, -0.42, 0.01], [0, -0.54, 0.01]], [0.075, 0.07, 0.05], 7), 0x6a6560, null, { k: 1, smooth: true, vary: 0 }); S.add(lump(0.065, 0.9, 1.1, 0.9, 0.05), 0x3e3a37, mat4(0, -0.60, 0.01), { k: 1, smooth: true, vary: 0 }); }
+function heroLeg(S) { S.add(tube([[0, 0.02, 0], [0.005, -0.24, 0.02], [0, -0.46, 0.0]], [0.115, 0.09, 0.07], 7), 0x4a433c, null, SM); S.add(tube([[0, -0.40, 0.01], [0, -0.60, -0.01], [0, -0.82, 0]], [0.082, 0.075, 0.055], 7), 0x3e3a37, null, { k: 1, smooth: true, vary: 0 }); S.add(tube([[0, -0.84, -0.06], [0, -0.85, 0.08], [0, -0.88, 0.22]], [[0.06, 0.05], [0.065, 0.05], [0.04, 0.025]], 6), 0x3e3a37, null, { k: 1, smooth: true, vary: 0 }); }
 var MS = { k: 1, smooth: true, vary: 0 };
 var HERO_DEFS = [
   ['legL', 0, [-0.13, 0.90, 0], heroLeg], ['legR', 0, [0.13, 0.90, 0], heroLeg],
   ['torso', 0, [0, 0.90, 0], function (S) {
-    S.add(tube([[0, -0.08, 0], [0, 0.16, 0.0], [0, 0.40, 0.01], [0, 0.56, -0.01], [0, 0.66, 0]], [[0.19, 0.14], [0.17, 0.13], [0.24, 0.17], [0.20, 0.14], [0.08, 0.08]], 10), PAL.ironDk, null, MS);
-    S.add(drape({ r0: 0.18, r1: 0.31, h: 0.60, seed: 3, torn: 0.35, fold: 0.13, nf: 6 }), 0x4a433b, mat4(0, 0.02, 0), sm({ g: 0x1c1815, w: function (x, y) { return y < -0.25 ? 0.3 : 0; } }));
+    S.add(tube([[0, -0.08, 0], [0, 0.16, 0.0], [0, 0.40, 0.01], [0, 0.56, -0.01], [0, 0.66, 0]], [[0.19, 0.14], [0.17, 0.13], [0.24, 0.17], [0.20, 0.14], [0.08, 0.08]], 10), 0x3e3a37, null, MS);
+    S.add(drape({ r0: 0.18, r1: 0.31, h: 0.60, seed: 3, torn: 0.35, fold: 0.13, nf: 6 }), 0x6e6458, mat4(0, 0.02, 0), sm({ g: 0x3a342e, w: function (x, y) { return y < -0.25 ? 0.3 : 0; } }));
     S.add(new THREE.TorusGeometry(0.185, 0.03, 5, 12), PAL.woodDk, mat4(0, 0.03, 0, Math.PI / 2, 0, 0, 1, 0.76, 1), K2);
-    [-1, 1].forEach(function (s) { S.add(lump(0.15, 1.0, 0.72, 1.05, 0.03), PAL.iron, mat4(s * 0.27, 0.54, 0, 0, 0, -s * 0.5), MS); S.add(lump(0.12, 1.0, 0.6, 1.0, 0.03), PAL.ironDk, mat4(s * 0.33, 0.45, 0, 0, 0, -s * 0.7), MS); });
+    [-1, 1].forEach(function (s) { S.add(lump(0.15, 1.0, 0.72, 1.05, 0.03), 0x6a6560, mat4(s * 0.27, 0.54, 0, 0, 0, -s * 0.5), MS); S.add(lump(0.12, 1.0, 0.6, 1.0, 0.03), 0x3e3a37, mat4(s * 0.33, 0.45, 0, 0, 0, -s * 0.7), MS); });
     // fener kancası: sırttan başın üstüne, oradan öne
     S.add(tube([[0.05, 0.05, -0.24], [0.08, 0.80, -0.32], [0.14, 1.38, -0.20], [0.20, 1.58, 0.14], [0.24, 1.52, 0.50], [0.25, 1.40, 0.64]], [0.022, 0.024, 0.022, 0.02, 0.016, 0.012], 6, { k: 4 }), 0x4a3a2c, null, SM);
   }],
-  ['cape', 'torso', [0, 0.62, -0.02], function (S) { S.add(drape({ r0: 0.20, r1: 0.46, h: 1.36, arc: 1.75, seg: 16, rows: 9, seed: 9, torn: 0.34, fold: 0.12, nf: 7, p: 0.62, flat: 0.86 }), 0x8d857a, null, sm({ g: 0x322d29, w: function (x, y) { return Math.pow(Math.max(0, -y) / 1.3, 1.4) * 0.9; } })); }],
+  ['cape', 'torso', [0, 0.62, -0.02], function (S) { S.add(drape({ r0: 0.20, r1: 0.46, h: 1.36, arc: 1.75, seg: 16, rows: 9, seed: 9, torn: 0.34, fold: 0.12, nf: 7, p: 0.62, flat: 0.86 }), PAL.linen, null, sm({ g: 0x4a433c, w: function (x, y) { return Math.pow(Math.max(0, -y) / 1.3, 1.4) * 0.9; } })); }],
   ['head', 'torso', [0, 0.68, 0.03], function (S) {
-    S.add(cyl(0.125, 0.145, 0.30, 12), PAL.iron, mat4(0, 0.13, 0.02), { k: 1, vary: 0.03 }); S.add(cyl(0.10, 0.128, 0.045, 12), PAL.ironDk, mat4(0, 0.30, 0.02), { k: 1 });
-    S.add(chip(0.20, 0.022, 0.04, 0.004, S.rnd, 0), 0x050303, mat4(0, 0.165, 0.135), K2); S.add(chip(0.022, 0.24, 0.03, 0.004, S.rnd, 0), PAL.ironDk, mat4(0, 0.0, 0.15), MET);
-    S.add(drape({ r0: 0.05, r1: 0.215, h: 0.42, arc: 2.35, seg: 14, rows: 7, seed: 4, torn: 0.08, fold: 0.05, p: 0.42, flat: 1.05 }), 0x90887d, mat4(0, 0.39, 0.0, 0.10), sm({ g: 0x5a534b })); // kukuleta
+    S.add(cyl(0.125, 0.145, 0.30, 12), 0x6a6560, mat4(0, 0.13, 0.02), { k: 1, vary: 0.03 }); S.add(cyl(0.10, 0.128, 0.045, 12), 0x3e3a37, mat4(0, 0.30, 0.02), { k: 1 });
+    S.add(chip(0.20, 0.022, 0.04, 0.004, S.rnd, 0), 0x050303, mat4(0, 0.165, 0.135), K2); S.add(chip(0.022, 0.24, 0.03, 0.004, S.rnd, 0), 0x3e3a37, mat4(0, 0.0, 0.15), MET);
+    S.add(drape({ r0: 0.05, r1: 0.215, h: 0.42, arc: 2.35, seg: 14, rows: 7, seed: 4, torn: 0.08, fold: 0.05, p: 0.42, flat: 1.05 }), 0xa39888, mat4(0, 0.39, 0.0, 0.10), sm({ g: 0x6e665c })); // kukuleta
   }],
   ['armL', 'torso', [-0.29, 0.50, 0], armorArm], ['armR', 'torso', [0.29, 0.50, 0], armorArm],
   ['weapon', 'armR', [0, -0.58, 0], null], ['off', 'armL', [-0.05, -0.40, 0.06], null],
@@ -69,24 +69,24 @@ function heroLamp(S) { // demir kafesli fener
   for (var i = 0; i < 6; i++) { var a = i / 6 * 6.283; S.add(cyl(0.006, 0.006, 0.20, 4), PAL.ironDk, mat4(Math.cos(a) * 0.075, -0.24, Math.sin(a) * 0.075), MET); }
   S.add(cyl(0.050, 0.055, 0.15, 7), 0xffd9a0, mat4(0, -0.25, 0), { e: 1, k: 2.45 });
 }
-function clothArm(S) { S.add(tube([[0, 0.03, 0], [0, -0.18, 0.01], [0, -0.36, 0.01], [0, -0.54, 0.02]], [0.07, 0.058, 0.05, 0.038], 7), PAL.clothDk, null, SM); S.add(lump(0.048, 0.9, 1.15, 0.75, 0.04), PAL.skin, mat4(0, -0.60, 0.02), SM); }
-function clothLeg(S) { S.add(tube([[0, 0.02, 0], [0.004, -0.28, 0.02], [0, -0.56, 0.0], [0, -0.82, 0]], [0.09, 0.072, 0.058, 0.046], 7), 0x3a342c, null, SM); S.add(tube([[0, -0.84, -0.05], [0, -0.85, 0.07], [0, -0.87, 0.18]], [[0.05, 0.04], [0.055, 0.04], [0.034, 0.02]], 6), PAL.woodDk, null, SM); }
+function clothArm(S) { S.add(tube([[0, 0.03, 0], [0, -0.18, 0.01], [0, -0.36, 0.01], [0, -0.54, 0.02]], [0.07, 0.058, 0.05, 0.038], 7), 0x4e463e, null, SM); S.add(lump(0.048, 0.9, 1.15, 0.75, 0.04), PAL.skin, mat4(0, -0.60, 0.02), SM); }
+function clothLeg(S) { S.add(tube([[0, 0.02, 0], [0.004, -0.28, 0.02], [0, -0.56, 0.0], [0, -0.82, 0]], [0.09, 0.072, 0.058, 0.046], 7), 0x5a5146, null, SM); S.add(tube([[0, -0.84, -0.05], [0, -0.85, 0.07], [0, -0.87, 0.18]], [[0.05, 0.04], [0.055, 0.04], [0.034, 0.02]], 6), PAL.woodDk, null, SM); }
 function lampHook(S) { S.add(tube([[0.05, 0.05, -0.24], [0.08, 0.80, -0.32], [0.14, 1.38, -0.20], [0.20, 1.58, 0.14], [0.24, 1.52, 0.50], [0.25, 1.40, 0.64]], [0.022, 0.024, 0.022, 0.02, 0.016, 0.012], 6, { k: 4 }), 0x4a3a2c, null, SM); }
 // Terzi: zırh yok, uzun bez önlük; belinde kısa makas. Fener aynı kancada.
 var TAILOR_DEFS = [
   ['legL', 0, [-0.12, 0.90, 0], clothLeg], ['legR', 0, [0.12, 0.90, 0], clothLeg],
   ['torso', 0, [0, 0.90, 0], function (S) {
-    S.add(tube([[0, -0.06, 0], [0, 0.18, 0.01], [0, 0.42, 0.02], [0, 0.58, 0.0], [0, 0.66, 0]], [[0.16, 0.12], [0.15, 0.11], [0.20, 0.14], [0.16, 0.11], [0.07, 0.07]], 9), 0x4a433b, null, SM);
-    S.add(drape({ r0: 0.16, r1: 0.28, h: 0.78, seed: 14, torn: 0.22, fold: 0.12, nf: 5 }), 0x6a5e50, mat4(0, 0.08, 0.02), sm({ g: 0x2a241e, w: function (x, y) { return y < -0.35 ? 0.35 : 0; } }));
+    S.add(tube([[0, -0.06, 0], [0, 0.18, 0.01], [0, 0.42, 0.02], [0, 0.58, 0.0], [0, 0.66, 0]], [[0.16, 0.12], [0.15, 0.11], [0.20, 0.14], [0.16, 0.11], [0.07, 0.07]], 9), 0x6e6458, null, SM);
+    S.add(drape({ r0: 0.16, r1: 0.28, h: 0.78, seed: 14, torn: 0.22, fold: 0.12, nf: 5 }), 0x8a7d6c, mat4(0, 0.08, 0.02), sm({ g: 0x3e3830, w: function (x, y) { return y < -0.35 ? 0.35 : 0; } }));
     S.add(new THREE.TorusGeometry(0.17, 0.018, 5, 12), PAL.woodDk, mat4(0, 0.06, 0, Math.PI / 2, 0, 0, 1, 0.78, 1), K2);
     S.add(tube([[0.16, 0.10, 0.12], [0.20, -0.02, 0.14], [0.18, -0.16, 0.12]], [0.012, 0.010, 0.004], 4), PAL.steel, null, MS); // makas
     S.add(tube([[0.20, 0.10, 0.12], [0.16, -0.02, 0.15], [0.19, -0.16, 0.13]], [0.012, 0.010, 0.004], 4), PAL.steel, null, MS);
     lampHook(S);
   }],
-  ['cape', 'torso', [0, 0.60, -0.02], function (S) { S.add(drape({ r0: 0.16, r1: 0.34, h: 0.92, arc: 1.55, seg: 14, rows: 8, seed: 18, torn: 0.28, fold: 0.11, nf: 6, p: 0.7, flat: 0.9 }), 0x5c5348, null, sm({ g: 0x241f1b, w: function (x, y) { return Math.pow(Math.max(0, -y) / 0.9, 1.3) * 0.7; } })); }],
+  ['cape', 'torso', [0, 0.60, -0.02], function (S) { S.add(drape({ r0: 0.16, r1: 0.34, h: 0.92, arc: 1.55, seg: 14, rows: 8, seed: 18, torn: 0.28, fold: 0.11, nf: 6, p: 0.7, flat: 0.9 }), 0x7a6e60, null, sm({ g: 0x3a342e, w: function (x, y) { return Math.pow(Math.max(0, -y) / 0.9, 1.3) * 0.7; } })); }],
   ['head', 'torso', [0, 0.68, 0.03], function (S) {
     S.add(lump(0.13, 0.86, 1.08, 0.96, 0.03), PAL.skin, mat4(0, 0.14, 0.02), sm({ g: PAL.skinDk }));
-    S.add(drape({ r0: 0.05, r1: 0.20, h: 0.40, arc: 2.4, seg: 12, rows: 6, seed: 19, torn: 0.12, fold: 0.05, p: 0.45, flat: 1.02 }), 0x6e655a, mat4(0, 0.36, 0.0, 0.08), sm({ g: 0x3a342e }));
+    S.add(drape({ r0: 0.05, r1: 0.20, h: 0.40, arc: 2.4, seg: 12, rows: 6, seed: 19, torn: 0.12, fold: 0.05, p: 0.45, flat: 1.02 }), 0x8a7e70, mat4(0, 0.36, 0.0, 0.08), sm({ g: 0x524a42 }));
     [-1, 1].forEach(function (q) { S.add(lump(0.018, 1.1, 0.7, 0.4, 0, null, 5), 0x1a1410, mat4(q * 0.045, 0.16, 0.12), K2); });
   }],
   ['armL', 'torso', [-0.26, 0.50, 0], clothArm], ['armR', 'torso', [0.26, 0.50, 0], clothArm],
@@ -97,8 +97,8 @@ var TAILOR_DEFS = [
 var COFFIN_DEFS = [
   ['legL', 0, [-0.13, 0.90, 0], clothLeg], ['legR', 0, [0.13, 0.90, 0], clothLeg],
   ['torso', 0, [0, 0.90, 0], function (S) {
-    S.add(tube([[0, -0.08, 0], [0, 0.16, 0.0], [0, 0.40, 0.01], [0, 0.56, -0.01], [0, 0.66, 0]], [[0.18, 0.13], [0.16, 0.12], [0.22, 0.15], [0.18, 0.12], [0.08, 0.08]], 9), 0x3e3830, null, SM);
-    S.add(drape({ r0: 0.17, r1: 0.30, h: 0.62, seed: 24, torn: 0.3, fold: 0.12, nf: 5 }), 0x4a4036, mat4(0, 0.02, 0), sm({ g: 0x1c1815, w: function (x, y) { return y < -0.25 ? 0.3 : 0; } }));
+    S.add(tube([[0, -0.08, 0], [0, 0.16, 0.0], [0, 0.40, 0.01], [0, 0.56, -0.01], [0, 0.66, 0]], [[0.18, 0.13], [0.16, 0.12], [0.22, 0.15], [0.18, 0.12], [0.08, 0.08]], 9), 0x5c5348, null, SM);
+    S.add(drape({ r0: 0.17, r1: 0.30, h: 0.62, seed: 24, torn: 0.3, fold: 0.12, nf: 5 }), 0x6a5e50, mat4(0, 0.02, 0), sm({ g: 0x3a342e, w: function (x, y) { return y < -0.25 ? 0.3 : 0; } }));
     S.add(tube([[-0.16, 0.42, -0.08], [-0.10, 0.08, -0.16], [-0.06, -0.18, -0.10]], [0.018, 0.016, 0.014], 5), PAL.woodDk, null, SM);
     S.add(tube([[0.16, 0.42, -0.08], [0.10, 0.08, -0.16], [0.06, -0.18, -0.10]], [0.018, 0.016, 0.014], 5), PAL.woodDk, null, SM);
     lampHook(S);
@@ -112,7 +112,7 @@ var COFFIN_DEFS = [
   }],
   ['head', 'torso', [0, 0.68, 0.03], function (S) {
     S.add(lump(0.128, 0.88, 1.06, 0.96, 0.03), PAL.skinDk, mat4(0, 0.14, 0.02), sm({ g: 0x2a2420 }));
-    S.add(drape({ r0: 0.06, r1: 0.21, h: 0.38, arc: 2.3, seg: 12, rows: 6, seed: 27, torn: 0.16, fold: 0.05, p: 0.42, flat: 1.0 }), 0x4a433c, mat4(0, 0.34, 0.0, 0.1), sm({ g: 0x2a2622 }));
+    S.add(drape({ r0: 0.06, r1: 0.21, h: 0.38, arc: 2.3, seg: 12, rows: 6, seed: 27, torn: 0.16, fold: 0.05, p: 0.42, flat: 1.0 }), 0x6e6458, mat4(0, 0.34, 0.0, 0.1), sm({ g: 0x3e3832 }));
   }],
   ['armL', 'torso', [-0.28, 0.50, 0], clothArm], ['armR', 'torso', [0.28, 0.50, 0], clothArm],
   ['weapon', 'armR', [0, -0.58, 0], null], ['off', 'armL', [-0.05, -0.40, 0.06], null],
@@ -124,7 +124,7 @@ function heroLookId() {
 }
 function buildHeroMesh() {
   var id = heroLookId(), defs = id === 'tailor' ? TAILOR_DEFS : id === 'coffin' ? COFFIN_DEFS : HERO_DEFS;
-  var m = inkMaterial({ body: true, rig: true, rim: 0.40, fill: 0.34, glow: 0xb8a48c, flash: 0xd2381c });
+  var m = inkMaterial({ body: true, rig: true, rim: 0.58, fill: 0.34, glow: 0xc9bda6, flash: 0xd2381c });
   var g = makeRig(id === 'knight' ? 'hero' : 'hero.' + id, defs, m, 1.10, true);
   g.userData.look = id; player.weaponGroup = g.userData.rig.p.weapon; player.torchFlame = null; return g;
 }
