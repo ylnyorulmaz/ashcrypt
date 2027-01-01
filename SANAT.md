@@ -89,12 +89,12 @@ Bütün sesler `AudioSys` içinde kodla sentezlenir, kayıt dosyası yoktur.
 
 - Bir figürün bütün parçaları tek çizimdir (`makeRig`, parça matrisleri `uB`). Zemin izleri türüne göre birleşiktir, keşfedilmemiş parçalar çizilmez.
 - Fenerin değmediği piksel gölgelendiricide erken biter.
-- "Otomatik" görüntü ayarı çözünürlüğü kare süresine göre değiştirir (`GFX_MP` piksel bütçeleri): hızlı cihazda en çok 1,5 piksel oranına çıkar, kare süresi 21 ms'yi aşınca iner.
-- Fener, sunak kâsesi ve mavi/sarı ganimet, paylaşılan bir radyal dokulu sprite ile hafifçe parlar. Gerçek bloom kütüphanesi yok; mevcut köz parlaması çeyrek çözünürlüklü kendi geçişidir. Temas gölgesi de tek çizimde yumuşak lekedir, `shadowMap` kapalıdır. Kenar karartması son işlemde durur.
+- Çözünürlük en çok 1 piksel oranındadır. Görüntü ayarı bu tavanı yükseltmez.
+- Yalnız fenerin küçük bir hale sprite'ı vardır. Temas gölgesi tek çizimde yumuşak lekedir, `shadowMap` kapalıdır. Sahne doğrudan ekrana çizilir; kontur, köz parlaması ve kenar karartması geçişi yoktur.
 
 ## Kod haritası (`js/`)
 
-- **`sanat.js`:** palet, geometri birleştirici (`Sculpt`), ortak gölgelendirici, görüş gölgesi, ışık haritası, son işlem
+- **`sanat.js`:** palet, geometri birleştirici (`Sculpt`), ortak gölgelendirici, görüş gölgesi, ışık haritası
 - **`mahzen.js`:** mahzen (döşeme, duvar gözleri, yerdeki izler, alevler, sütun, küp, sunak, merdiven)
 - **`alet.js`:** şamdan ve fıçının oyundaki işi; ağları `karakter.js` ve `mahzen.js`'te
 - **`tuzak.js`:** ölü sarmaşık ve kara çamur: yerleşimi, işi ve görüntüsü
