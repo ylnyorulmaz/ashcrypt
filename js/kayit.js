@@ -86,7 +86,7 @@ function placeSave(s) {
   (f.shrines || []).forEach(function (q) {
     if (!SHRINE_COL[q.type]) return;
     state.shrines.push(put(buildShrineMesh(q.type), q));
-    if (q.used) { q.mesh.getObjectByName('shrineGem').visible = false; var glow = q.mesh.getObjectByName('shrineGlow'); if (glow) glow.visible = false; }
+    if (q.used) q.mesh.getObjectByName('shrineGem').visible = false;
   });
   (f.traps || []).forEach(function (q) { if (BALANCE.traps[q.kind] && q.r > 0) putTrap(q); });
   (f.loots || []).forEach(function (q) { if (goodItem(q.item)) state.loots.push(put(buildLootMesh(q.item, BALANCE.rarities[q.item.rarity].hex), q)); });

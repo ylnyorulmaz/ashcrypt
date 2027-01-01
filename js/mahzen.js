@@ -380,7 +380,6 @@ function buildShrineMesh(type) { // diz çökmüş kefenli, başı eğik, kâsey
   gem.position.set(BOWL[0], BOWL[1], BOWL[2]); gem.name = 'shrineGem'; body.add(gem); g.userData.ownMat = gem.material;
   var ca = Math.cos(0.62), sa = Math.sin(0.62), bx = BOWL[2] * sa, bz = BOWL[2] * ca;
   g.userData.light = { x: bx * 1.3, y: 2.2, z: bz * 1.3, r: 5.2, c: new THREE.Color(c[0]).multiplyScalar(0.9) }; g.userData.flame = type === 'eye' ? null : { x: bx, y: BOWL[1], z: bz, s: type === 'blood' ? 0.30 : 0.44, c: c[1] };
-  var sg = glowSprite(c[0], type === 'eye' ? 2.2 : 2.8, 0.62); sg.position.set(BOWL[0], BOWL[1], BOWL[2]); sg.name = 'shrineGlow'; g.add(sg);
   return g;
 }
 function buildStairsMesh() {

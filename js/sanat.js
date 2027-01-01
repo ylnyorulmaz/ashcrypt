@@ -337,54 +337,10 @@ function updateReveal(dt) {
   }
 }
 
-/* ---------- Son işlem: mürekkep konturu, köz parlaması, baskı rengi ---------- */
-POST = (function () {
-  var gl2 = renderer.capabilities.isWebGL2, cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene();
-  var tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
-  var mesh = new THREE.Mesh(tri); mesh.frustumCulled = false; sc.add(mesh);
-  var rt, rm, b0, b1, scale = 1, VS = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
-  var bright = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, p: { value: new THREE.Vector2() } }, vertexShader: VS, fragmentShader:
-    'varying vec2 v; uniform sampler2D t; uniform vec2 p; vec3 s(vec2 o){ vec3 c=texture2D(t,v+o*p).rgb; float l=max(c.r,max(c.g,c.b)); return c*smoothstep(.55,1.0,l); } void main(){ gl_FragColor=vec4((s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.25,1.); }' });
-  var blur = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, p: { value: new THREE.Vector2() } }, vertexShader: VS, fragmentShader:
-    'varying vec2 v; uniform sampler2D t; uniform vec2 p; void main(){ vec3 c=texture2D(t,v).rgb*.2; for(int i=1;i<5;i++){ float w=.14-.022*float(i); vec2 o=p*(float(i)*1.5-.5); c+=(texture2D(t,v+o).rgb+texture2D(t,v-o).rgb)*w; } gl_FragColor=vec4(c,1.); }' });
-  var comp = new THREE.ShaderMaterial({ defines: { OUT: 7 }, depthTest: false, depthWrite: false, uniforms: { t: { value: null }, d: { value: null }, b: { value: null }, mk: { value: null }, p: { value: new THREE.Vector2() }, res: { value: new THREE.Vector2() }, uT: U.uT, uFear: U.uFear, bl: { value: 1 }, hurt: { value: 0 }, lw: { value: 1 }, dim: { value: 0 }, gam: { value: 1 }, g: { value: grainTex } }, vertexShader: VS, fragmentShader: [
-    'varying vec2 v; uniform sampler2D t,b,g,mk; uniform highp sampler2D d; uniform vec2 p,res; uniform float uT,bl,hurt,lw,dim,uFear,gam;',
-    'float z(vec2 o){ return texture2D(d,v+o*p*lw).r*119.9; }',
-    'void main(){ vec3 col=texture2D(t,v).rgb; float lum=dot(col,vec3(.35,.5,.15));',
-    // Engel arkasında kalan şövalye: sönük köz lekesi
-    ' vec4 m0=texture2D(mk,v); float xr=step(.5,m0.r)*step(z(vec2(0.))/119.9+.028,m0.b); col=mix(col,vec3(.42,.17,.05),xr*.55);',
-    ' col+=texture2D(b,v).rgb*bl*(1.-col*.5);',
-    ' vec2 q=v-.5; float vg=smoothstep(.86-.16*uFear,.20,length(q*vec2(1.,.94))); col*=mix(.18,1.,vg);',
-    ' float y=dot(col,vec3(.3,.55,.15));',
-    ' col=1.-exp(-col*1.65); y=dot(col,vec3(.3,.55,.15)); col=mix(vec3(y),col,.78); col=col*(.62+.70*y); ',
-    ' col=pow(max(col,0.),vec3(gam));',
-    ' col=mix(col,vec3(.34,.015,.008),hurt*(1.-smoothstep(.25,.75,1.-length(q)*1.15))*.8);',
-    ' float gr=texture2D(g,v*res/(256.*max(1.,lw))+fract(uT*vec2(3.1,1.7))).a-.5; col+=gr*(.012+.055*sqrt(max(y,0.))*(1.-y));',
-    ' col=mix(col,vec3(.008),dim); gl_FragColor=vec4(col,1.); }'].join('\n') });
-  function draw(m, target) { mesh.material = m; renderer.setRenderTarget(target); renderer.render(sc, cam); }
-  return {
-    comp: comp, on: gl2, bloom: true,
-    resize: function (w, h, s) {
-      if (!gl2) return; scale = s;
-      [rt, rm, b0, b1].forEach(function (x) { if (x) { if (x.depthTexture) x.depthTexture.dispose(); x.dispose(); } });
-      var W = Math.max(2, Math.round(w * s)), H = Math.max(2, Math.round(h * s)), bw = Math.max(2, W >> 2), bh = Math.max(2, H >> 2);
-      rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, stencilBuffer: false, generateMipmaps: false });
-      rt.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter;
-      rm = new THREE.WebGLRenderTarget(Math.ceil(W / 2), Math.ceil(H / 2), { stencilBuffer: false, generateMipmaps: false }); comp.uniforms.mk.value = rm.texture;
-      b0 = new THREE.WebGLRenderTarget(bw, bh, { depthBuffer: false, stencilBuffer: false, generateMipmaps: false }); b1 = b0.clone();
-      comp.uniforms.t.value = rt.texture; comp.uniforms.d.value = rt.depthTexture; comp.uniforms.b.value = b0.texture; comp.uniforms.p.value.set(1 / W, 1 / H); comp.uniforms.res.value.set(W, H);
-      comp.uniforms.lw.value = Math.max(0.8, Math.min(2.5, H / h * 0.95));
-    },
-    render: function () {
-      if (!gl2) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
-      renderer.setRenderTarget(rt); renderer.render(scene, camera);
-      MASK.depthTest = true; scene.matrixWorldAutoUpdate = false; scene.overrideMaterial = MASK; camera.layers.set(1); renderer.setRenderTarget(rm); renderer.render(scene, camera); camera.layers.set(0); scene.overrideMaterial = null; scene.matrixWorldAutoUpdate = true;
-      ART.info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
-      if (this.bloom) {
-        bright.uniforms.t.value = rt.texture; bright.uniforms.p.value.set(1 / rt.width, 1 / rt.height); draw(bright, b0);
-        for (var i = 0; i < 2; i++) { blur.uniforms.t.value = b0.texture; blur.uniforms.p.value.set((1 + i) / b0.width, 0); draw(blur, b1); blur.uniforms.t.value = b1.texture; blur.uniforms.p.value.set(0, (1 + i) / b0.height); draw(blur, b0); }
-      }
-      comp.uniforms.bl.value = this.bloom ? 0.7 : 0; draw(comp, null);
-    }
-  };
-})();
+/* ---------- Son işlem yok: sahne doğrudan ekrana çizilir ---------- */
+POST = {
+  comp: { defines: { OUT: 0 }, uniforms: { hurt: { value: 0 }, gam: { value: 1 } }, needsUpdate: false },
+  on: false, bloom: false,
+  resize: function () {},
+  render: function () { renderer.setRenderTarget(null); renderer.render(scene, camera); ART.info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; }
+};

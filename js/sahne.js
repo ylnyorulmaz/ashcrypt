@@ -9,6 +9,9 @@ var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, power
 renderer.setPixelRatio(1);
 renderer.setClearColor(0x020202, 0);
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = false;
 renderer.info.autoReset = false;
 
 var scene = new THREE.Scene();
@@ -46,12 +49,11 @@ function placePlayCamera(sx, sz) {
   if (camera.zoom !== camZoom) { camera.zoom = camZoom; camera.updateProjectionMatrix(); }
 }
 
-/* Görüntü kalitesi. Çözünürlük, çizilen milyon piksel bütçesiyle ölçülür; "Otomatik" kare süresine bakıp basamak çıkar ya da iner. */
+/* Görüntü kalitesi. Çözünürlük en çok 1 piksel oranıdır. "Otomatik" kare süresine bakıp efekt basamağını değiştirir. */
 var GFX = { mode: depo.getItem('ashcrypt_gfx') || 'auto', level: 2, i: 4, cap: 7, n: 0, sum: 0, good: 0, scale: 1 };
 var GFX_LABEL = { auto: 'Otomatik', high: 'Yüksek', medium: 'Orta', low: 'Düşük' }, GFX_MP = [0.35, 0.55, 0.8, 1.15, 1.6, 2.3, 3.3, 5.2];
 function gfxScale() {
-  var d = window.devicePixelRatio || 1, mp = GFX.mode === 'high' ? 5.2 : GFX.mode === 'medium' ? 1.9 : GFX.mode === 'low' ? 0.5 : GFX_MP[GFX.i];
-  var s = Math.sqrt(mp * 1e6 / (window.innerWidth * window.innerHeight)); return GFX.scale = Math.max(0.6, Math.min(1.5, d < 1.5 ? d * 1.6 : d, s));
+  var d = window.devicePixelRatio || 1; return GFX.scale = Math.min(d, 1.0);
 }
 function applyGfx(mode) {
   GFX.mode = GFX_LABEL[mode] ? mode : 'auto'; GFX.n = GFX.sum = GFX.good = 0; GFX.cap = 7; GFX.i = ('ontouchstart' in window) ? 2 : 6;
@@ -83,7 +85,7 @@ function updateCameraProjection() {
   camera.updateProjectionMatrix();
   var s = gfxScale();
   renderer.setPixelRatio(s); renderer.setSize(w, h);
-  if (POST) { POST.resize(w, h, s); POST.bloom = GFX.level > 0; var tp = GFX.level === 2 ? 7 : 5; if (POST.comp.defines.OUT !== tp) { POST.comp.defines.OUT = tp; POST.comp.needsUpdate = true; } U.uPx.value = frustumSize / (h * s); }
+  if (POST) { POST.resize(w, h, s); U.uPx.value = frustumSize / (h * s); }
 }
 
 // Ekran kartı bağlantısı kopabilir (telefonda arka plana atılan sekme, sürücü çökmesi). Three.js geri gelince sahneyi kendisi yeniden yükler
