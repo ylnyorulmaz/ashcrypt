@@ -90,7 +90,7 @@ Bütün sesler `AudioSys` içinde kodla sentezlenir, kayıt dosyası yoktur.
 - Bir figürün bütün parçaları tek çizimdir (`makeRig`, parça matrisleri `uB`). Zemin izleri türüne göre birleşiktir, keşfedilmemiş parçalar çizilmez.
 - Fenerin değmediği piksel gölgelendiricide erken biter.
 - Çözünürlük en çok 1 piksel oranındadır. Görüntü ayarı bu tavanı yükseltmez.
-- Yalnız fenerin küçük bir hale sprite'ı vardır. Temas gölgesi tek çizimde yumuşak lekedir, `shadowMap` kapalıdır. Sahne doğrudan ekrana çizilir; kontur, köz parlaması ve kenar karartması geçişi yoktur.
+- Yalnız fenerin küçük bir hale sprite'ı vardır. Temas gölgesi tek çizimde yumuşak lekedir, `shadowMap` kapalıdır. Sahne bir kez çizilir, üstüne tek bir filmik eğri geçer. Bloom ve ikinci sahne çizimi yoktur.
 
 ## Kod haritası (`js/`)
 

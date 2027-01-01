@@ -412,7 +412,7 @@ ENEMY_DEFS.mourner = [
 // boy, kenar rengi, kenar gücü, iç ışıma tabanı
 var ENEMY_LOOK = { rag_runner: [0.92, 0x8b8f92, 0.10, 1], skeleton_warrior: [1.10, 0x8b8f92, 0.10, 1], bone_archer: [1.12, 0x8b8f92, 0.10, 0.0], bloat_zombie: [1.06, 0x8b8f92, 0.09, 0.0], crypt_warden: [1.0, 0x8b8f92, 0.10, 0.0], crawler: [1.12, 0x8b8f92, 0.10, 1], lid_bearer: [1.20, 0x8b8f92, 0.10, 1], mourner: [1.14, 0x8b8f92, 0.10, 1] };
 function buildEnemyMesh(type, size, elite) { // elite: kenarı közle yanar
-  var L = ENEMY_LOOK[type], m = inkMaterial({ body: true, rig: true, rim: elite ? 0.95 : L[2], glow: elite ? 0xc0601f : L[1], ph: artRnd() * 6, em: L[3], fill: 0 }), g = makeRig(type, ENEMY_DEFS[type], m, L[0] * (size || 1));
+  var L = ENEMY_LOOK[type], m = inkMaterial({ body: true, rig: true, rim: elite ? 0.95 : L[2], glow: elite ? 0xc0601f : L[1], ph: artRnd() * 6, em: L[3], fill: 0.18 }), g = makeRig(type, ENEMY_DEFS[type], m, L[0] * (size || 1));
   g.userData.ownMat = m; if (elite) g.userData.light = { x: 0, y: 0.6, z: 0, r: 4.2, c: new THREE.Color(1.5, 0.52, 0.12) };
   if (type === 'crypt_warden') { g.userData.rig.p.bossEmbers.visible = false; g.userData.light = { x: 0, y: 2.6, z: 0, r: 8, c: new THREE.Color(0, 0, 0) }; }
   return g;

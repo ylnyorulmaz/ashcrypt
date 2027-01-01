@@ -62,7 +62,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 | `ses.js` | Ses sentezi, efektler, müzik | `AudioSys` (`play`, `start`, `tick`, `toggleMute`), `DEF` |
 | `sahne.js` | Çizici, kamera, görüntü kalitesi | `renderer`, `CAM_OFFSET`, `GFX`, `applyGfx`, `watchFrameTime` |
 | `durum.js` | Oyun durumu ve oyuncu | `state`, `player`, `resetPlayer`, `getPlayerStats` |
-| `sanat.js` | Palet, geometri, gölgelendirici, ışık, doğrudan çizim | `PAL`, `artRnd`, `Sculpt`, `U`, `inkMaterial`, `overlayBlend`, `castPolar`, `POST` |
+| `sanat.js` | Palet, geometri, gölgelendirici, ışık, tek geçişli eğri | `PAL`, `artRnd`, `Sculpt`, `U`, `inkMaterial`, `overlayBlend`, `castPolar`, `POST` |
 | `mahzen.js` | Kat görseli, sütun, küp, sunak, merdiven | `buildFloorArt`, `GEO`, `geo`, `SHRINE_COL` |
 | `karakter.js` | Karakterler ve hareket | `HERO_DEFS`, `ENEMY_DEFS`, `ENEMY_LOOK`, `makeRig`, `weaponGeo`, `animRig` |
 | `efekt.js` | Efektler, gözler, mermiler, ganimet görüntüsü | `FX`, `buildProjectile`, `buildLootMesh`, `ART.frame` |
@@ -85,7 +85,7 @@ open('index.html', 'w', encoding='utf8').write(re.sub(r'\?v=\d+', '?v=%d' % v, s
 
 **Evreler.** `state.phase` altı değerden biridir: `menu`, `playing`, `paused`, `mutator`, `gameover`, `broken` (koşu bir hatayla durdu). Oyun yalnız `playing` iken ilerler.
 
-**Kare.** `animate` her karede evreye göre `updatePlaying`, `titleFrame` ya da `endFrame` çağırır, sonra sesi günceller ve `POST.render()` ile sahneyi doğrudan ekrana çizer. `dt` en çok 0,05 saniyedir: saniyede 20 karenin altında oyun atlamaz, ağır çekime girer.
+**Kare.** `animate` her karede evreye göre `updatePlaying`, `titleFrame` ya da `endFrame` çağırır, sonra sesi günceller ve `POST.render()` ile sahneyi bir kez çizip filmik eğriyi uygular. `dt` en çok 0,05 saniyedir: saniyede 20 karenin altında oyun atlamaz, ağır çekime girer.
 
 `updatePlaying` sırası: süreler, yürüme, hedef seçme ve vurma, atılma, kasırga, düşmanlar, `separateEnemies`, mermiler, alev izi, lanet patlamaları (`stepCurse`), ganimet, etkileşim kartı, kamera, `ART.frame`, mini harita. Vuruş duraksaması (`state.hitStop`) sırasında fonksiyon baştan döner.
 

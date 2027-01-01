@@ -9,8 +9,6 @@ var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, power
 renderer.setPixelRatio(1);
 renderer.setClearColor(0x020202, 0);
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = false;
 renderer.info.autoReset = false;
 
