@@ -89,7 +89,8 @@ Bütün sesler `AudioSys` içinde kodla sentezlenir, kayıt dosyası yoktur.
 
 - Bir figürün bütün parçaları tek çizimdir (`makeRig`, parça matrisleri `uB`). Zemin izleri türüne göre birleşiktir, keşfedilmemiş parçalar çizilmez.
 - Fenerin değmediği piksel gölgelendiricide erken biter.
-- "Otomatik" görüntü ayarı çözünürlüğü kare süresine göre değiştirir (`GFX_MP` piksel bütçeleri): hızlı cihazda ekranın kendi çözünürlüğüne çıkar, kare süresi 21 ms'yi aşınca iner.
+- "Otomatik" görüntü ayarı çözünürlüğü kare süresine göre değiştirir (`GFX_MP` piksel bütçeleri): hızlı cihazda en çok 1,5 piksel oranına çıkar, kare süresi 21 ms'yi aşınca iner.
+- Fener, sunak kâsesi ve mavi/sarı ganimet, paylaşılan bir radyal dokulu sprite ile hafifçe parlar. Gerçek bloom kütüphanesi yok; mevcut köz parlaması çeyrek çözünürlüklü kendi geçişidir. Temas gölgesi de tek çizimde yumuşak lekedir, `shadowMap` kapalıdır. Kenar karartması son işlemde durur.
 
 ## Kod haritası (`js/`)
 
